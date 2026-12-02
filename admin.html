@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة Ourika Shopping | لوحة الأدمن</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <style>
+    body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding-bottom: 40px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="text-gray-800">
+  <div id="authSection" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-md border border-gray-100 space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 bg-emerald-600 text-white font-extrabold rounded-xl flex items-center justify-center mx-auto text-xl mb-2">OS</div>
+        <h1 class="text-lg font-bold">لوحة تحكم الأدمن</h1>
+        <p class="text-xs text-gray-500">Ourika Shopping</p>
+      </div>
+      <div id="envWarning" class="hidden bg-amber-50 text-amber-800 border border-amber-200 text-xs p-2.5 rounded-xl text-center"></div>
+      <div id="authError" class="hidden bg-red-50 text-red-600 border border-red-200 text-xs p-2.5 rounded-xl text-center"></div>
+      <form onsubmit="loginAdmin(event)" class="space-y-3">
+        <input id="loginEmail" type="email" required placeholder="البريد الإلكتروني" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm text-gray-900">
+        <input id="loginPass" type="password" required placeholder="كلمة المرور" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm text-gray-900">
+        <button id="loginBtn" type="submit" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">دخول للوحة التحكم</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminSection" class="hidden">
+    <header class="bg-gray-900 text-white sticky top-0 z-40 shadow">
+      <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div>
+          <h1 class="font-bold text-base">⚙️ إدارة Ourika Shopping</h1>
+          <p class="text-[11px] text-gray-400">متصل بـ ourika-shopping</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="index.html" target="_blank" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">👁️ السوق</a>
+          <button onclick="logoutAdmin()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">خروج</button>
+        </div>
+      </div>
+      <div class="max-w-2xl mx-auto grid grid-cols-3 text-center bg-gray-800 text-xs font-bold">
+        <button onclick="switchAdminTab('publish')" id="atab-publish" class="py-2.5 border-b-2 border-emerald-400 text-emerald-400">➕ نشر عرض</button>
+        <button onclick="switchAdminTab('manage')" id="atab-manage" class="py-2.5 border-b-2 border-transparent text-gray-300">📦 العروض (<span id="postsCount">0</span>)</button>
+        <button onclick="switchAdminTab('orders')" id="atab-orders" class="py-2.5 border-b-2 border-transparent text-gray-300">🚚 الطلبات (<span id="ordersCount">0</span>)</button>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto p-4 space-y-4">
+      <section id="asec-publish" class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-bold text-emerald-800">📢 لصق سريع من قناة الواتساب:</label>
+          <textarea id="quickPaste" rows="3" placeholder="الصق نص منشور قناة الواتساب هنا..." class="w-full bg-white border rounded-xl p-2 text-xs"></textarea>
+          <button type="button" onclick="parseWhatsAppPost()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">تعبئة الحقول تلقائياً</button>
+        </div>
+        <form onsubmit="publishPost(event)" class="space-y-3">
+          <input id="pTitle" required type="text" placeholder="عنوان المنتج أو الخدمة" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="pCat" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+              <option value="بيع وشراء">بيع وشراء</option>
+              <option value="منتجات محلية">منتجات محلية</option>
+              <option value="نقل وتوصيل">نقل وتوصيل</option>
+              <option value="عقار وكراء">عقار وكراء</option>
+            </select>
+            <input id="pPrice" required type="text" placeholder="الثمن (مثال: 150 درهم)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="pLocation" type="text" value="أوريكا" placeholder="المنطقة" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <input id="pImage" type="url" placeholder="رابط الصورة (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+          </div>
+          <textarea id="pDesc" required rows="3" placeholder="تفاصيل المنتج أو التوصيل..." class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm"></textarea>
+          <button type="submit" id="publishBtn" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">🚀 نشر للجميع في التطبيق</button>
+        </form>
+      </section>
+      <section id="asec-manage" class="hidden space-y-3"></section>
+      <section id="asec-orders" class="hidden space-y-3"></section>
+    </main>
+  </div>
+
+  <script>
+    const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
+    let auth = null, db = null;
+    function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
+    if (!['http:', 'https:'].includes(window.location.protocol)) showEnvWarning("⚠️ افتح الملف من رابط GitHub Pages في Chrome وليس محلياً.");
+    try {
+      if (typeof firebase === 'undefined') showEnvWarning("⚠️ تعذر تحميل Firebase. تحقق من الإنترنت.");
+      else {
+        firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore();
+        auth.onAuthStateChanged(u => {
+          document.getElementById('authSection').classList.toggle('hidden', !!u);
+          document.getElementById('adminSection').classList.toggle('hidden', !u);
+          if (u) startAdminListeners();
+        });
+      }
+    } catch (e) { showEnvWarning("⚠️ خطأ في Firebase: " + e.message); }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    async function loginAdmin(e) {
+      e.preventDefault(); const errBox = document.getElementById('authError'), btn = document.getElementById('loginBtn'); errBox.classList.add('hidden');
+      if (!auth) { errBox.innerText = "⚠️ افتح الصفحة عبر رابط GitHub Pages في Chrome."; errBox.classList.remove('hidden'); return; }
+      btn.disabled = true; btn.innerText = "⏳ جاري التحقق...";
+      try { await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value); }
+      catch (err) {
+        let m = "خطأ: ";
+        if (err.code === 'auth/operation-not-supported-in-this-environment') m = "⚠️ افتح الصفحة عبر Chrome من رابط GitHub Pages.";
+        else if (err.code === 'auth/operation-not-allowed') m = "فعّل Email/Password في Firebase Authentication.";
+        else if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err.code)) m = "الإيميل أو كلمة المرور غير صحيحة.";
+        else m += err.message;
+        errBox.innerText = m; errBox.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.innerText = "دخول للوحة التحكم";
+    }
+    function logoutAdmin() { if (auth) auth.signOut(); }
+    function switchAdminTab(t) { ['publish', 'manage', 'orders'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "py-2.5 border-b-2 border-transparent text-gray-300"; }); document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "py-2.5 border-b-2 border-emerald-400 text-emerald-400"; }
+    function parseWhatsAppPost() {
+      const t = document.getElementById('quickPaste').value.trim(); if (!t) return;
+      const lines = t.split('\n').filter(l => l.trim() !== ''), pm = t.match(/(\d+\s*(درهم|dh|mad))/i);
+      document.getElementById('pTitle').value = lines[0] || '';
+      if (pm) document.getElementById('pPrice').value = pm[0];
+      document.getElementById('pDesc').value = lines.slice(1).join('\n') || t;
+    }
+    async function publishPost(e) {
+      e.preventDefault(); const b = document.getElementById('publishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
+      try {
+        await db.collection('posts').add({ title: document.getElementById('pTitle').value.trim(), category: document.getElementById('pCat').value, price: document.getElementById('pPrice').value.trim(), location: document.getElementById('pLocation').value.trim() || "أوريكا", image: document.getElementById('pImage').value.trim(), description: document.getElementById('pDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        e.target.reset(); document.getElementById('quickPaste').value = ''; alert("✅ تم النشر بنجاح!");
+      } catch (err) { alert("❌ تعذر النشر: " + err.message); }
+      b.disabled = false; b.innerText = "🚀 نشر للجميع في التطبيق";
+    }
+    function startAdminListeners() {
+      db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات بعد.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)} • ${escapeHtml(p.location)}</p></div><button onclick="deletePost('${d.id}')" class="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-xl text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      });
+      db.collection('orders').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('ordersCount').innerText = snap.size; const c = document.getElementById('asec-orders');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد طلبات واردة حالياً.</div>' : snap.docs.map(d => { const o = d.data(), wp = (o.customerPhone || '').replace(/\s+/g, '').replace(/^0/, '212'); return `<div class="bg-white p-4 rounded-2xl shadow-sm border space-y-2"><div class="flex justify-between items-center text-xs"><span class="font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(o.orderKind)}</span><select onchange="updateOrderStatus('${d.id}', this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-gray-50"><option value="قيد الانتظار" ${o.status === 'قيد الانتظار' ? 'selected' : ''}>⏳ قيد الانتظار</option><option value="جاري التوصيل" ${o.status === 'جاري التوصيل' ? 'selected' : ''}>🚚 جاري التوصيل</option><option value="تم التسليم" ${o.status === 'تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option></select></div><h3 class="font-bold text-sm">${escapeHtml(o.productTitle)}</h3><p class="text-xs text-gray-600">👤 الزبون: <b>${escapeHtml(o.customerName)}</b> | 📞 ${escapeHtml(o.customerPhone)}</p><p class="text-xs text-gray-500">${escapeHtml(o.details)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${escapeHtml(o.customerPhone)}" class="flex-1 text-center bg-gray-100 text-gray-800 py-1.5 rounded-lg text-xs font-bold border">📞 اتصال</a><a href="https://wa.me/${wp}" target="_blank" class="flex-1 text-center bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold">💬 واتساب</a><button onclick="deleteOrder('${d.id}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold border border-red-200">🗑️</button></div></div>`; }).join('');
+      });
+    }
+    async function deletePost(id) { if (confirm("حذف هذا العرض؟")) await db.collection('posts').doc(id).delete(); }
+    async function updateOrderStatus(id, status) { await db.collection('orders').doc(id).update({ status }); }
+    async function deleteOrder(id) { if (confirm("حذف هذا الطلب نهائياً؟")) await db.collection('orders').doc(id).delete(); }
+  </script>
+</body>
+    </html>
