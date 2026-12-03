@@ -30,18 +30,7 @@
     </div>
   </header>
 
-  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
-    <!-- مساحة الإعلان (AdMob / بانر إعلاني) -->
-    <div id="adBannerSlot" class="hidden bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200">
-      <div class="bg-amber-50 px-3 py-1 flex justify-between items-center text-[10px] text-amber-700 font-bold">
-        <span>إعلان ممول</span><span id="admobTag"></span>
-      </div>
-      <a id="adBannerLink" href="#" target="_blank" class="block">
-        <img id="adBannerImg" src="" onerror="this.style.display='none'" class="hidden w-full max-h-28 object-cover" alt="إعلان">
-        <p id="adBannerText" class="hidden p-3 text-xs font-bold text-gray-800 text-center"></p>
-      </a>
-    </div>
-
+  <main class="max-w-md mx-auto px-4 pt-4">
     <section id="tab-home" class="space-y-4">
       <div class="relative">
         <input id="searchInput" type="text" oninput="renderPosts()" placeholder="ابحث عن منتج، خدمة، توصيل في أوريكا..." class="w-full bg-white border border-gray-200 rounded-xl py-2.5 pr-10 pl-4 text-sm shadow-sm focus:outline-none">
@@ -90,30 +79,9 @@
         <a href="https://wa.me/212715911036" target="_blank" class="block w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">💬 تواصل معنا على واتساب</a>
         <a href="tel:0715911036" class="block w-full bg-gray-800 text-white font-bold py-3 rounded-xl shadow">📞 اتصل بنا: 0715911036</a>
       </div>
-      <!-- مكان التحقق من تحديث التطبيق -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-gray-800">🔄 تحديث التطبيق</p>
-          <p class="text-[11px] text-gray-500">الإصدار الحالي: <span id="currentVerLabel">1.0</span></p>
-        </div>
-        <button onclick="checkAppUpdate(true)" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl">فحص التحديثات</button>
-      </div>
     </section>
   </main>
 
-  <!-- نافذة تحديث التطبيق -->
-  <div id="updateModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-5 text-center space-y-3 shadow-xl">
-      <div class="text-4xl">🚀</div>
-      <h3 class="font-bold text-lg text-gray-900">تحديث جديد متوفر!</h3>
-      <p id="updateVerText" class="text-xs font-bold text-emerald-700 bg-emerald-50 inline-block px-3 py-1 rounded-full"></p>
-      <p id="updateMsgText" class="text-xs text-gray-600 leading-relaxed"></p>
-      <a id="updateDownloadBtn" href="#" target="_blank" class="block w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">⬇️ تحديث التطبيق الآن</a>
-      <button id="updateLaterBtn" onclick="document.getElementById('updateModal').classList.add('hidden')" class="w-full text-xs text-gray-400 font-bold py-2">لاحقاً</button>
-    </div>
-  </div>
-
-  <!-- نافذة طلب المنتج -->
   <div id="orderModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3">
       <div class="flex justify-between items-center">
@@ -140,56 +108,23 @@
 
   <script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
-    const APP_VERSION = "1.0", ADMIN_WHATSAPP = "212715911036", ADMIN_PHONE = "0715911036";
-    let db = null, posts = [], appSettings = null, currentCategory = 'الكل', selectedProductForOrder = null;
-    document.getElementById('currentVerLabel').innerText = APP_VERSION;
+    const ADMIN_WHATSAPP = "212715911036", ADMIN_PHONE = "0715911036";
+    let db = null, posts = [], currentCategory = 'الكل', selectedProductForOrder = null;
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     try {
-      if (typeof firebase === 'undefined') { document.getElementById('postsContainer').innerHTML = '<div class="text-center py-8 bg-amber-50 text-amber-800 rounded-xl p-4 text-xs">⚠️ تعذر الاتصال بالإنترنت.</div>'; }
+      if (typeof firebase === 'undefined') { document.getElementById('postsContainer').innerHTML = '<div class="text-center py-8 bg-amber-50 text-amber-800 rounded-xl p-4 text-xs">⚠️ تعذر الاتصال بالإنترنت أو بخدمة Firebase.</div>'; }
       else {
         firebase.initializeApp(firebaseConfig); db = firebase.firestore();
         db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(s => { posts = s.docs.map(d => ({ id: d.id, ...d.data() })); renderPosts(); },
-          () => { document.getElementById('postsContainer').innerHTML = '<div class="text-center py-8 bg-red-50 text-red-600 rounded-xl p-4 text-xs">⚠️ تأكد من قواعد Firestore Rules.</div>'; });
-        db.collection('settings').doc('app').onSnapshot(doc => { if (doc.exists) { appSettings = doc.data(); applyAppSettings(); } }, () => {});
+          () => { document.getElementById('postsContainer').innerHTML = '<div class="text-center py-8 bg-red-50 text-red-600 rounded-xl p-4 text-xs">⚠️ تعذر تحميل العروض. تأكد من قواعد Firestore Rules.</div>'; });
       }
-    } catch (e) {}
-
-    function applyAppSettings() {
-      if (!appSettings) return;
-      // تطبيق الإعلانات (AdMob + بانر الويب)
-      window.OURIKA_ADMOB = { appId: appSettings.admobAppId || "", bannerId: appSettings.admobBannerId || "", interstitialId: appSettings.admobInterstitialId || "" };
-      if (window.AndroidAds && appSettings.adsEnabled && appSettings.admobBannerId) {
-        try { window.AndroidAds.loadBanner(appSettings.admobBannerId); } catch(e) {}
-      }
-      const slot = document.getElementById('adBannerSlot');
-      if (appSettings.adsEnabled && (appSettings.adBannerImg || appSettings.adBannerText)) {
-        slot.classList.remove('hidden');
-        document.getElementById('adBannerLink').href = appSettings.adBannerLink || "#";
-        const img = document.getElementById('adBannerImg'), txt = document.getElementById('adBannerText');
-        if (appSettings.adBannerImg) { img.src = appSettings.adBannerImg; img.classList.remove('hidden'); img.style.display = 'block'; } else img.classList.add('hidden');
-        if (appSettings.adBannerText) { txt.innerText = appSettings.adBannerText; txt.classList.remove('hidden'); } else txt.classList.add('hidden');
-        document.getElementById('admobTag').innerText = appSettings.admobBannerId ? "AdMob Ready" : "";
-      } else { slot.classList.add('hidden'); }
-      checkAppUpdate(false);
-    }
-
-    function checkAppUpdate(manual) {
-      if (!appSettings || !appSettings.updateEnabled) { if (manual) alert("✅ تطبيقك محدث لأحدث إصدار (" + APP_VERSION + ")"); return; }
-      if (appSettings.latestVersion && appSettings.latestVersion !== APP_VERSION) {
-        document.getElementById('updateVerText').innerText = "الإصدار الجديد: " + appSettings.latestVersion;
-        document.getElementById('updateMsgText').innerText = appSettings.updateMessage || "يتوفر تحديث جديد يتضمن تحسينات وإضافات جديدة.";
-        document.getElementById('updateDownloadBtn').href = appSettings.updateUrl || "#";
-        document.getElementById('updateLaterBtn').classList.toggle('hidden', !!appSettings.forceUpdate);
-        document.getElementById('updateModal').classList.remove('hidden');
-      } else if (manual) { alert("✅ أنت تستخدم أحدث إصدار (" + APP_VERSION + ")"); }
-    }
-
+    } catch (e) { document.getElementById('postsContainer').innerHTML = '<div class="text-center py-8 bg-red-50 text-red-600 rounded-xl p-4 text-xs">خطأ: ' + escapeHtml(e.message) + '</div>'; }
     function switchTab(tab) { ['home', 'delivery', 'channel'].forEach(t => { document.getElementById('tab-' + t).classList.add('hidden'); document.getElementById('nav-' + t).className = "text-gray-400 flex flex-col items-center"; }); document.getElementById('tab-' + tab).classList.remove('hidden'); document.getElementById('nav-' + tab).className = "text-emerald-600 flex flex-col items-center"; }
     function setCategory(cat) { currentCategory = cat; document.querySelectorAll('.cat-btn').forEach(b => { b.className = b.getAttribute('data-cat') === cat ? "cat-btn bg-emerald-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap" : "cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap"; }); renderPosts(); }
     function renderPosts() {
       const c = document.getElementById('postsContainer'), q = (document.getElementById('searchInput').value || '').toLowerCase();
       const filtered = posts.filter(p => (currentCategory === 'الكل' || p.category === currentCategory) && ((p.title || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q) || (p.location || '').toLowerCase().includes(q)));
-      if (!filtered.length) { c.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm bg-white rounded-2xl border p-6">لا توجد عروض منشورة حالياً.</div>'; return; }
+      if (!filtered.length) { c.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm bg-white rounded-2xl border p-6">لا توجد عروض منشورة حالياً.<br><span class="text-xs">أضف أول عرض من لوحة الأدمن ليظهر هنا فوراً.</span></div>'; return; }
       c.innerHTML = filtered.map(p => {
         const tm = p.createdAt && p.createdAt.toDate ? p.createdAt.toDate().toLocaleDateString('ar-MA') : 'الآن';
         return `<article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">${p.image ? `<img src="${escapeHtml(p.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-gray-100">` : ''}<div class="p-4 space-y-2"><div class="flex items-center justify-between text-[11px]"><span class="bg-emerald-50 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(p.category)}</span><span class="text-gray-400">📅 ${tm}</span></div><h3 class="font-bold text-base text-gray-900">${escapeHtml(p.title)}</h3><p class="text-xs text-gray-600 leading-relaxed whitespace-pre-line">${escapeHtml(p.description)}</p><div class="pt-2 border-t border-gray-100 space-y-2"><div class="flex items-center justify-between"><p class="text-emerald-600 font-extrabold text-sm">${escapeHtml(p.price)}</p><p class="text-[11px] text-gray-400">📍 ${escapeHtml(p.location || 'أوريكا')}</p></div><div class="grid grid-cols-3 gap-1.5"><button onclick="openOrderModal('${p.id}')" class="bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">🛒 اطلب</button><a href="https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent('السلام عليكم، أود الاستفسار عن: ' + p.title)}" target="_blank" class="bg-green-50 text-green-700 border border-green-200 text-center text-xs font-bold py-2 rounded-xl">💬 واتساب</a><a href="tel:${ADMIN_PHONE}" class="bg-gray-100 text-gray-800 text-center text-xs font-bold py-2 rounded-xl border">📞 اتصال</a></div></div></div></article>`;
@@ -203,7 +138,7 @@
       try {
         await db.collection('orders').add({ orderKind: "شراء منتج", productTitle: selectedProductForOrder.title, price: selectedProductForOrder.price, customerName: document.getElementById('ordName').value.trim(), customerPhone: document.getElementById('ordPhone').value.trim(), details: "العنوان: " + document.getElementById('ordAddress').value.trim(), status: "قيد الانتظار", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         closeOrderModal(); e.target.reset(); alert("✅ تم إرسال طلبك بنجاح! سيتصل بك فريق Ourika Shopping قريباً.");
-      } catch (err) { alert("تعذر إرسال الطلب، يمكنك الطلب عبر واتساب مباشرة."); }
+      } catch (err) { alert("تعذر إرسال الطلب داخل التطبيق، يمكنك الطلب عبر واتساب مباشرة."); }
       b.disabled = false; b.innerText = "إرسال الطلب";
     }
     async function submitDelivery(e) {
@@ -216,4 +151,4 @@
     }
   </script>
 </body>
-          </html>
+  </html>
