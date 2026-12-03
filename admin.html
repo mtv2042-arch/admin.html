@@ -12,6 +12,7 @@
   <style>
     body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding-bottom: 40px; }
     .hidden { display: none !important; }
+    .aspect-9-16 { aspect-ratio: 9 / 16; }
   </style>
 </head>
 <body class="text-gray-800">
@@ -71,12 +72,11 @@
           </div>
           <input id="pLocation" type="text" value="أوريكا" placeholder="المنطقة" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
 
-          <!-- اختيار صورة من الهاتف أو رابط -->
           <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-            <label class="block text-xs font-bold text-gray-700">📸 صورة المنتج (اختر من هاتفك):</label>
+            <label class="block text-xs font-bold text-gray-700">📸 صورة المنتج (جودة HD وأبعاد 9:16):</label>
             <input id="pImageFile" type="file" accept="image/*" onchange="handleImageFile(event)" class="w-full text-xs text-gray-600">
             <p id="imgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
-            <img id="imgPreview" class="hidden w-full h-36 object-cover rounded-xl border" alt="">
+            <img id="imgPreview" class="hidden w-44 mx-auto aspect-9-16 object-cover rounded-xl border bg-gray-100" alt="">
             <input id="pImage" type="text" placeholder="أو الصق رابط صورة مباشر https://... (اختياري)" class="w-full bg-white border rounded-xl p-2 text-xs">
           </div>
 
@@ -110,21 +110,22 @@
     function handleImageFile(e) {
       const file = e.target.files[0]; if (!file) return;
       const status = document.getElementById('imgStatus');
-      status.innerText = "⏳ جاري تجهيز وضغط الصورة...";
+      status.innerText = "⏳ جاري تجهيز الصورة بجودة HD 9:16...";
       const reader = new FileReader();
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const canvas = document.createElement('canvas'), maxW = 700;
-          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(720 / img.width, 1280 / img.height, 1);
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.65);
+          let compressed = canvas.toDataURL('image/jpeg', 0.82);
+          if (compressed.length > 750000) compressed = canvas.toDataURL('image/jpeg', 0.65);
           document.getElementById('pImage').value = compressed;
           const prev = document.getElementById('imgPreview');
           prev.src = compressed; prev.classList.remove('hidden');
-          status.innerText = "✅ الصورة جاهزة للنشر!";
+          status.innerText = "✅ الصورة جاهزة بجودة عالية!";
         };
         img.src = ev.target.result;
       };
@@ -158,10 +159,7 @@
       e.preventDefault(); const b = document.getElementById('publishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
       try {
         await db.collection('posts').add({ title: document.getElementById('pTitle').value.trim(), category: document.getElementById('pCat').value, price: document.getElementById('pPrice').value.trim(), location: document.getElementById('pLocation').value.trim() || "أوريكا", image: document.getElementById('pImage').value.trim(), description: document.getElementById('pDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        e.target.reset();
-        document.getElementById('quickPaste').value = '';
-        document.getElementById('imgStatus').innerText = '';
-        document.getElementById('imgPreview').classList.add('hidden');
+        e.target.reset(); document.getElementById('quickPaste').value = ''; document.getElementById('imgStatus').innerText = ''; document.getElementById('imgPreview').classList.add('hidden');
         alert("✅ تم النشر بنجاح!");
       } catch (err) { alert("❌ تعذر النشر: " + err.message); }
       b.disabled = false; b.innerText = "🚀 نشر للجميع في التطبيق";
@@ -169,7 +167,7 @@
     function startAdminListeners() {
       db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
         document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
-        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات بعد.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-12 h-12 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)} • ${escapeHtml(p.location)}</p></div></div><button onclick="deletePost('${d.id}')" class="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-xl text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات بعد.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-10 aspect-9-16 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)} • ${escapeHtml(p.location)}</p></div></div><button onclick="deletePost('${d.id}')" class="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-xl text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
       });
       db.collection('orders').orderBy('createdAt', 'desc').onSnapshot(snap => {
         document.getElementById('ordersCount').innerText = snap.size; const c = document.getElementById('asec-orders');
@@ -181,4 +179,4 @@
     async function deleteOrder(id) { if (confirm("حذف هذا الطلب نهائياً؟")) await db.collection('orders').doc(id).delete(); }
   </script>
 </body>
-  </html>
+</html>
