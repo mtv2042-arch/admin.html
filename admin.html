@@ -13,22 +13,20 @@
     body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding-bottom: 40px; }
     .hidden { display: none !important; }
     .aspect-9-16 { aspect-ratio: 9 / 16; }
+    .inp { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; font-size: 14px; outline: none; }
+    .btn-main { width: 100%; background: #059669; color: #fff; font-weight: 700; padding: 12px; border-radius: 12px; }
   </style>
 </head>
 <body class="text-gray-800">
   <div id="authSection" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-md border border-gray-100 space-y-4">
-      <div class="text-center">
-        <div class="w-12 h-12 bg-emerald-600 text-white font-extrabold rounded-xl flex items-center justify-center mx-auto text-xl mb-2">OS</div>
-        <h1 class="text-lg font-bold">لوحة تحكم الأدمن</h1>
-        <p class="text-xs text-gray-500">Ourika Shopping</p>
-      </div>
+    <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-md border space-y-4">
+      <div class="text-center"><div class="w-12 h-12 bg-emerald-600 text-white font-extrabold rounded-xl flex items-center justify-center mx-auto text-xl mb-2">OS</div><h1 class="text-lg font-bold">لوحة تحكم الأدمن</h1><p class="text-xs text-gray-500">Ourika Shopping</p></div>
       <div id="envWarning" class="hidden bg-amber-50 text-amber-800 border border-amber-200 text-xs p-2.5 rounded-xl text-center"></div>
       <div id="authError" class="hidden bg-red-50 text-red-600 border border-red-200 text-xs p-2.5 rounded-xl text-center"></div>
       <form onsubmit="loginAdmin(event)" class="space-y-3">
-        <input id="loginEmail" type="email" required placeholder="البريد الإلكتروني" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm text-gray-900">
-        <input id="loginPass" type="password" required placeholder="كلمة المرور" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm text-gray-900">
-        <button id="loginBtn" type="submit" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">دخول للوحة التحكم</button>
+        <input id="loginEmail" type="email" required placeholder="البريد الإلكتروني" class="inp text-gray-900">
+        <input id="loginPass" type="password" required placeholder="كلمة المرور" class="inp text-gray-900">
+        <button id="loginBtn" type="submit" class="btn-main">دخول للوحة التحكم</button>
       </form>
     </div>
   </div>
@@ -36,10 +34,7 @@
   <div id="adminSection" class="hidden">
     <header class="bg-gray-900 text-white sticky top-0 z-40 shadow">
       <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div>
-          <h1 class="font-bold text-base">⚙️ إدارة Ourika Shopping</h1>
-          <p class="text-[11px] text-gray-400">متصل بـ ourika-shopping</p>
-        </div>
+        <div><h1 class="font-bold text-base">⚙️ إدارة Ourika Shopping</h1><p class="text-[11px] text-gray-400">متصل بـ ourika-shopping</p></div>
         <div class="flex items-center gap-2">
           <a href="index.html" target="_blank" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">👁️ السوق</a>
           <button onclick="logoutAdmin()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">خروج</button>
@@ -62,17 +57,12 @@
           <button type="button" onclick="parseWhatsAppPost()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">تعبئة الحقول تلقائياً</button>
         </div>
         <form onsubmit="publishPost(event)" class="space-y-3">
-          <input id="pTitle" required type="text" placeholder="عنوان المنتج أو الخدمة" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+          <input id="pTitle" required type="text" placeholder="عنوان المنتج أو الخدمة" class="inp">
           <div class="grid grid-cols-2 gap-2">
-            <select id="pCat" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-              <option value="بيع وشراء">بيع وشراء</option>
-              <option value="منتجات محلية">منتجات محلية</option>
-              <option value="نقل وتوصيل">نقل وتوصيل</option>
-              <option value="عقار وكراء">عقار وكراء</option>
-            </select>
-            <input id="pPrice" required type="text" placeholder="الثمن (150 درهم)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <select id="pCat" class="inp"><option value="بيع وشراء">بيع وشراء</option><option value="منتجات محلية">منتجات محلية</option><option value="نقل وتوصيل">نقل وتوصيل</option><option value="عقار وكراء">عقار وكراء</option></select>
+            <input id="pPrice" required type="text" placeholder="الثمن (150 درهم)" class="inp">
           </div>
-          <input id="pLocation" type="text" value="أوريكا" placeholder="المنطقة" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+          <input id="pLocation" type="text" value="أوريكا" placeholder="المنطقة" class="inp">
           <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
             <label class="block text-xs font-bold text-gray-700">📸 صورة المنتج (9:16):</label>
             <input id="pImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'pImage','imgPreview','imgStatus')" class="w-full text-xs">
@@ -80,22 +70,22 @@
             <img id="imgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
             <input id="pImage" type="text" placeholder="أو رابط صورة مباشر https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
           </div>
-          <textarea id="pDesc" required rows="3" placeholder="تفاصيل المنتج..." class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm"></textarea>
-          <button type="submit" id="publishBtn" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">🚀 نشر في السوق</button>
+          <textarea id="pDesc" required rows="3" placeholder="تفاصيل المنتج..." class="inp"></textarea>
+          <button type="submit" id="publishBtn" class="btn-main">🚀 نشر في السوق</button>
         </form>
       </section>
 
       <section id="asec-media" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm text-gray-900">🎬 إضافة فيلم / فيديو / خبر (بالرابط والصورة فقط)</h2>
+          <h2 class="font-bold text-sm">🎬 إضافة فيلم / فيديو / خبر (بالرابط والصورة)</h2>
           <form onsubmit="publishMedia(event)" class="space-y-3">
-            <select id="mType" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-              <option value="أفلام">🎬 فيلم (أفلام)</option>
-              <option value="فيديوهات">📹 فيديو (فيديوهات)</option>
-              <option value="أخبار">📰 خبر (أخبار)</option>
-            </select>
-            <input id="mTitle" required type="text" placeholder="عنوان الفيلم / الفيديو / الخبر" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="mLink" required type="text" placeholder="الرابط المباشر (يوتيوب، موقع، خبر...)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <select id="mType" class="inp"><option value="أفلام">🎬 فيلم (أفلام)</option><option value="فيديوهات">📹 فيديو (فيديوهات)</option><option value="أخبار">📰 خبر (أخبار)</option></select>
+            <input id="mTitle" required type="text" placeholder="عنوان الفيلم / الفيديو / الخبر" class="inp">
+            <input id="mLink" required type="text" placeholder="الرابط الرئيسي HD (يوتيوب، mp4، m3u8، خبر...)" class="inp">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs">
+              <input id="mLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs">
+            </div>
             <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
               <label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف (9:16):</label>
               <input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus')" class="w-full text-xs">
@@ -103,8 +93,8 @@
               <img id="mImgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
               <input id="mImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
             </div>
-            <input id="mDesc" type="text" placeholder="وصف قصير (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <button type="submit" id="mPublishBtn" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">🚀 نشر في قسم البث والمشاهدة</button>
+            <input id="mDesc" type="text" placeholder="وصف قصير (اختياري)" class="inp">
+            <button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر في قسم البث والمشاهدة</button>
           </form>
         </div>
         <div id="mediaManageList" class="space-y-2"></div>
@@ -116,45 +106,157 @@
       <section id="asec-settings" class="hidden space-y-4">
         <form onsubmit="saveAppSettings(event)" class="space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر (بالرابط)</h2>
+            <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر (بالرابط والجودات)</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر الآن</label>
-            <input id="setLiveTitle" type="text" placeholder="عنوان البث المباشر" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setLiveUrl" type="text" placeholder="رابط البث المباشر https://..." class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setLiveImg" type="text" placeholder="رابط صورة البث (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
+            <input id="setLiveTitle" type="text" placeholder="عنوان البث المباشر" class="inp">
+            <input id="setLiveUrl" type="text" placeholder="رابط البث الرئيسي HD (يوتيوب / m3u8 / رابط...)" class="inp">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="setLiveUrl480" type="text" placeholder="بث 480p (اختياري)" class="inp text-xs">
+              <input id="setLiveUrl360" type="text" placeholder="بث 360p (اختياري)" class="inp text-xs">
+            </div>
+            <input id="setLiveImg" type="text" placeholder="رابط صورة البث (اختياري)" class="inp text-xs">
           </div>
-
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
             <h2 class="font-bold text-sm text-emerald-700">⬇️ مكان تحميل التطبيق</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setDownloadEnabled" type="checkbox" class="w-4 h-4"> إظهار زر تحميل التطبيق</label>
-            <input id="setDownloadUrl" type="text" placeholder="رابط تحميل التطبيق (APK / Google Play)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setDownloadText" type="text" placeholder="وصف التحميل (مثال: حمّل تطبيق الأندرويد)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <input id="setDownloadUrl" type="text" placeholder="رابط تحميل التطبيق (APK / Google Play)" class="inp">
+            <input id="setDownloadText" type="text" placeholder="وصف التحميل" class="inp">
           </div>
-
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-gray-900">🔄 تحديث التطبيق</h2>
+            <h2 class="font-bold text-sm">🔄 تحديث التطبيق</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setUpdateEnabled" type="checkbox" class="w-4 h-4"> تفعيل إشعار التحديث</label>
             <label class="flex items-center gap-2 text-xs font-bold text-red-600"><input id="setForceUpdate" type="checkbox" class="w-4 h-4"> تحديث إجباري</label>
-            <input id="setLatestVer" type="text" placeholder="الإصدار الجديد (مثال: 1.1)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setUpdateUrl" type="text" placeholder="رابط التحديث" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm"></textarea>
+            <input id="setLatestVer" type="text" placeholder="الإصدار الجديد (مثال: 1.1)" class="inp">
+            <input id="setUpdateUrl" type="text" placeholder="رابط التحديث" class="inp">
+            <textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="inp"></textarea>
           </div>
-
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-gray-900">💰 الإعلانات (AdMob + بانر الويب)</h2>
+            <h2 class="font-bold text-sm">💰 الإعلانات (AdMob + بانر الويب)</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setAdsEnabled" type="checkbox" class="w-4 h-4"> تفعيل الإعلانات</label>
-            <input id="setAdmobAppId" type="text" placeholder="AdMob App ID" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
-            <input id="setAdmobBannerId" type="text" placeholder="AdMob Banner ID" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
-            <input id="setAdmobInterId" type="text" placeholder="AdMob Interstitial ID" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
-            <input id="setAdBannerText" type="text" placeholder="نص إعلان الويب (يظهر فوراً)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setAdBannerImg" type="text" placeholder="صورة بانر الويب (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
-            <input id="setAdBannerLink" type="text" placeholder="رابط عند الضغط على الإعلان" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
+            <input id="setAdmobAppId" type="text" placeholder="AdMob App ID" class="inp text-xs">
+            <input id="setAdmobBannerId" type="text" placeholder="AdMob Banner ID" class="inp text-xs">
+            <input id="setAdmobInterId" type="text" placeholder="AdMob Interstitial ID" class="inp text-xs">
+            <input id="setAdBannerText" type="text" placeholder="نص إعلان الويب (يظهر فوراً)" class="inp">
+            <input id="setAdBannerImg" type="text" placeholder="صورة بانر الويب (اختياري)" class="inp text-xs">
+            <input id="setAdBannerLink" type="text" placeholder="رابط عند الضغط على الإعلان" class="inp text-xs">
           </div>
-
-          <button type="submit" id="saveSetBtn" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">💾 حفظ جميع الإعدادات</button>
+          <button type="submit" id="saveSetBtn" class="btn-main">💾 حفظ جميع الإعدادات</button>
         </form>
       </section>
     </main>
-  </div>
-  <script src="admin.js?v=5"></script>
+                                                                                                                                              </div>
+                                                                                                                                              <script>
+    const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
+    let auth = null, db = null;
+    function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
+    if (!['http:', 'https:'].includes(window.location.protocol)) showEnvWarning("⚠️ افتح الملف من رابط GitHub Pages في Chrome.");
+    try {
+      if (typeof firebase === 'undefined') showEnvWarning("⚠️ تعذر تحميل Firebase.");
+      else {
+        firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore();
+        auth.onAuthStateChanged(u => {
+          document.getElementById('authSection').classList.toggle('hidden', !!u);
+          document.getElementById('adminSection').classList.toggle('hidden', !u);
+          if (u) startAdminListeners();
+        });
+      }
+    } catch (e) { showEnvWarning("⚠️ خطأ: " + e.message); }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function handleImageFile(e, inputId, prevId, statId) {
+      const file = e.target.files[0]; if (!file) return;
+      document.getElementById(statId).innerText = "⏳ جاري تجهيز الصورة HD 9:16...";
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement('canvas'), sc = Math.min(720 / img.width, 1280 / img.height, 1);
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          let comp = cv.toDataURL('image/jpeg', 0.82); if (comp.length > 750000) comp = cv.toDataURL('image/jpeg', 0.65);
+          document.getElementById(inputId).value = comp;
+          const prev = document.getElementById(prevId); prev.src = comp; prev.classList.remove('hidden');
+          document.getElementById(statId).innerText = "✅ الصورة جاهزة!";
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    async function loginAdmin(e) {
+      e.preventDefault(); const errBox = document.getElementById('authError'), btn = document.getElementById('loginBtn'); errBox.classList.add('hidden');
+      if (!auth) { errBox.innerText = "⚠️ تعذر الاتصال بـ Firebase."; errBox.classList.remove('hidden'); return; }
+      btn.disabled = true; btn.innerText = "⏳ جاري التحقق...";
+      try { await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value); }
+      catch (err) { errBox.innerText = "الإيميل أو كلمة المرور غير صحيحة."; errBox.classList.remove('hidden'); }
+      btn.disabled = false; btn.innerText = "دخول للوحة التحكم";
+    }
+    function logoutAdmin() { if (auth) auth.signOut(); }
+    function switchAdminTab(t) { ['publish', 'media', 'manage', 'orders', 'settings'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "py-2.5 border-b-2 border-transparent text-gray-300"; }); document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "py-2.5 border-b-2 border-emerald-400 text-emerald-400"; }
+    function parseWhatsAppPost() {
+      const t = document.getElementById('quickPaste').value.trim(); if (!t) return;
+      const lines = t.split('\n').filter(l => l.trim() !== ''), pm = t.match(/(\d+\s*(درهم|dh|mad))/i);
+      document.getElementById('pTitle').value = lines[0] || ''; if (pm) document.getElementById('pPrice').value = pm[0];
+      document.getElementById('pDesc').value = lines.slice(1).join('\n') || t;
+    }
+
+    async function publishPost(e) {
+      e.preventDefault(); const b = document.getElementById('publishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
+      try {
+        await db.collection('posts').add({ title: document.getElementById('pTitle').value.trim(), category: document.getElementById('pCat').value, price: document.getElementById('pPrice').value.trim(), location: document.getElementById('pLocation').value.trim() || "أوريكا", image: document.getElementById('pImage').value.trim(), description: document.getElementById('pDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        e.target.reset(); document.getElementById('quickPaste').value = ''; document.getElementById('imgStatus').innerText = ''; document.getElementById('imgPreview').classList.add('hidden'); alert("✅ تم نشر المنتج!");
+      } catch (err) { alert("❌ خطأ: " + err.message); }
+      b.disabled = false; b.innerText = "🚀 نشر في السوق";
+    }
+
+    async function publishMedia(e) {
+      e.preventDefault(); const b = document.getElementById('mPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
+      try {
+        await db.collection('media').add({ mediaType: document.getElementById('mType').value, title: document.getElementById('mTitle').value.trim(), link: document.getElementById('mLink').value.trim(), link480: document.getElementById('mLink480').value.trim(), link360: document.getElementById('mLink360').value.trim(), image: document.getElementById('mImage').value.trim(), description: document.getElementById('mDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        e.target.reset(); document.getElementById('mImgStatus').innerText = ''; document.getElementById('mImgPreview').classList.add('hidden'); alert("✅ تم النشر في قسم البث والمشاهدة!");
+      } catch (err) { alert("❌ تأكد من إضافة media في Firestore Rules: " + err.message); }
+      b.disabled = false; b.innerText = "🚀 نشر في قسم البث والمشاهدة";
+    }
+
+    async function saveAppSettings(e) {
+      e.preventDefault(); const b = document.getElementById('saveSetBtn'); b.disabled = true; b.innerText = "⏳ جاري الحفظ...";
+      try {
+        await db.collection('settings').doc('app').set({
+          liveEnabled: document.getElementById('setLiveEnabled').checked, liveTitle: document.getElementById('setLiveTitle').value.trim(), liveUrl: document.getElementById('setLiveUrl').value.trim(), liveUrl480: document.getElementById('setLiveUrl480').value.trim(), liveUrl360: document.getElementById('setLiveUrl360').value.trim(), liveImage: document.getElementById('setLiveImg').value.trim(),
+          downloadEnabled: document.getElementById('setDownloadEnabled').checked, downloadAppUrl: document.getElementById('setDownloadUrl').value.trim(), downloadAppText: document.getElementById('setDownloadText').value.trim(),
+          updateEnabled: document.getElementById('setUpdateEnabled').checked, forceUpdate: document.getElementById('setForceUpdate').checked, latestVersion: document.getElementById('setLatestVer').value.trim(), updateUrl: document.getElementById('setUpdateUrl').value.trim(), updateMessage: document.getElementById('setUpdateMsg').value.trim(),
+          adsEnabled: document.getElementById('setAdsEnabled').checked, admobAppId: document.getElementById('setAdmobAppId').value.trim(), admobBannerId: document.getElementById('setAdmobBannerId').value.trim(), admobInterstitialId: document.getElementById('setAdmobInterId').value.trim(), adBannerText: document.getElementById('setAdBannerText').value.trim(), adBannerImg: document.getElementById('setAdBannerImg').value.trim(), adBannerLink: document.getElementById('setAdBannerLink').value.trim()
+        }, { merge: true });
+        alert("✅ تم حفظ جميع الإعدادات!");
+      } catch (err) { alert("❌ تأكد من Rules: " + err.message); }
+      b.disabled = false; b.innerText = "💾 حفظ جميع الإعدادات";
+    }
+
+    function startAdminListeners() {
+      db.collection('settings').doc('app').get().then(doc => {
+        if (!doc.exists) return; const s = doc.data();
+        document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveUrl480').value = s.liveUrl480 || ''; document.getElementById('setLiveUrl360').value = s.liveUrl360 || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
+        document.getElementById('setDownloadEnabled').checked = !!s.downloadEnabled; document.getElementById('setDownloadUrl').value = s.downloadAppUrl || ''; document.getElementById('setDownloadText').value = s.downloadAppText || '';
+        document.getElementById('setUpdateEnabled').checked = !!s.updateEnabled; document.getElementById('setForceUpdate').checked = !!s.forceUpdate; document.getElementById('setLatestVer').value = s.latestVersion || ''; document.getElementById('setUpdateUrl').value = s.updateUrl || ''; document.getElementById('setUpdateMsg').value = s.updateMessage || '';
+        document.getElementById('setAdsEnabled').checked = !!s.adsEnabled; document.getElementById('setAdmobAppId').value = s.admobAppId || ''; document.getElementById('setAdmobBannerId').value = s.admobBannerId || ''; document.getElementById('setAdmobInterId').value = s.admobInterstitialId || ''; document.getElementById('setAdBannerText').value = s.adBannerText || ''; document.getElementById('setAdBannerImg').value = s.adBannerImg || ''; document.getElementById('setAdBannerLink').value = s.adBannerLink || '';
+      }).catch(() => {});
+      db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-10 aspect-9-16 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)}</p></div></div><button onclick="deletePost('${d.id}')" class="bg-red-50 text-red-600 border px-3 py-1.5 rounded-xl text-xs font-bold">🗑️</button></div>`; }).join('');
+      });
+      db.collection('media').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        const c = document.getElementById('mediaManageList');
+        c.innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteMedia('${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('orders').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('ordersCount').innerText = snap.size; const c = document.getElementById('asec-orders');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد طلبات.</div>' : snap.docs.map(d => { const o = d.data(), wp = (o.customerPhone || '').replace(/\s+/g, '').replace(/^0/, '212'); return `<div class="bg-white p-4 rounded-2xl shadow-sm border space-y-2"><div class="flex justify-between items-center text-xs"><span class="font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(o.orderKind)}</span><select onchange="updateOrderStatus('${d.id}', this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-gray-50"><option value="قيد الانتظار" ${o.status === 'قيد الانتظار' ? 'selected' : ''}>⏳ قيد الانتظار</option><option value="جاري التوصيل" ${o.status === 'جاري التوصيل' ? 'selected' : ''}>🚚 جاري التوصيل</option><option value="تم التسليم" ${o.status === 'تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option></select></div><h3 class="font-bold text-sm">${escapeHtml(o.productTitle)}</h3><p class="text-xs text-gray-600">👤 <b>${escapeHtml(o.customerName)}</b> | 📞 ${escapeHtml(o.customerPhone)}</p><p class="text-xs text-gray-500">${escapeHtml(o.details)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${escapeHtml(o.customerPhone)}" class="flex-1 text-center bg-gray-100 py-1.5 rounded-lg text-xs font-bold border">📞 اتصال</a><a href="https://wa.me/${wp}" target="_blank" class="flex-1 text-center bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold">💬 واتساب</a><button onclick="deleteOrder('${d.id}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold border">🗑️</button></div></div>`; }).join('');
+      });
+    }
+    async function deletePost(id) { if (confirm("حذف العرض؟")) await db.collection('posts').doc(id).delete(); }
+    async function deleteMedia(id) { if (confirm("حذف هذا المحتوى؟")) await db.collection('media').doc(id).delete(); }
+    async function updateOrderStatus(id, status) { await db.collection('orders').doc(id).update({ status }); }
+    async function deleteOrder(id) { if (confirm("حذف الطلب؟")) await db.collection('orders').doc(id).delete(); }
+  </script>
 </body>
-              </html>
+</html>
