@@ -13,6 +13,7 @@
     body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding-bottom: 40px; }
     .hidden { display: none !important; }
     .aspect-9-16 { aspect-ratio: 9 / 16; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
     .inp { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; font-size: 14px; outline: none; }
     .btn-main { width: 100%; background: #059669; color: #fff; font-weight: 700; padding: 12px; border-radius: 12px; }
   </style>
@@ -40,64 +41,58 @@
           <button onclick="logoutAdmin()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">خروج</button>
         </div>
       </div>
-      <div class="max-w-2xl mx-auto grid grid-cols-5 text-center bg-gray-800 text-[10px] font-bold">
-        <button onclick="switchAdminTab('publish')" id="atab-publish" class="py-2.5 border-b-2 border-emerald-400 text-emerald-400">➕ منتج</button>
-        <button onclick="switchAdminTab('media')" id="atab-media" class="py-2.5 border-b-2 border-transparent text-gray-300">🎬 ميديا</button>
-        <button onclick="switchAdminTab('manage')" id="atab-manage" class="py-2.5 border-b-2 border-transparent text-gray-300">📦 (<span id="postsCount">0</span>)</button>
-        <button onclick="switchAdminTab('orders')" id="atab-orders" class="py-2.5 border-b-2 border-transparent text-gray-300">🚚 (<span id="ordersCount">0</span>)</button>
-        <button onclick="switchAdminTab('settings')" id="atab-settings" class="py-2.5 border-b-2 border-transparent text-gray-300">⚙️ إعدادات</button>
-      </div>
-    </header>
-
-    <main class="max-w-2xl mx-auto p-4 space-y-4">
-      <section id="asec-publish" class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
-          <label class="block text-xs font-bold text-emerald-800">📢 لصق سريع من قناة الواتساب:</label>
-          <textarea id="quickPaste" rows="2" placeholder="الصق نص القناة هنا..." class="w-full bg-white border rounded-xl p-2 text-xs"></textarea>
-          <button type="button" onclick="parseWhatsAppPost()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">تعبئة الحقول تلقائياً</button>
-        </div>
-        <form onsubmit="publishPost(event)" class="space-y-3">
-          <input id="pTitle" required type="text" placeholder="عنوان المنتج أو الخدمة" class="inp">
-          <div class="grid grid-cols-2 gap-2">
-            <select id="pCat" class="inp"><option value="بيع وشراء">بيع وشراء</option><option value="منتجات محلية">منتجات محلية</option><option value="نقل وتوصيل">نقل وتوصيل</option><option value="عقار وكراء">عقار وكراء</option></select>
-            <input id="pPrice" required type="text" placeholder="الثمن (150 درهم)" class="inp">
-          </div>
-          <input id="pLocation" type="text" value="أوريكا" placeholder="المنطقة" class="inp">
-          <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-            <label class="block text-xs font-bold text-gray-700">📸 صورة المنتج (9:16):</label>
-            <input id="pImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'pImage','imgPreview','imgStatus')" class="w-full text-xs">
-            <p id="imgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
-            <img id="imgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
-            <input id="pImage" type="text" placeholder="أو رابط صورة مباشر https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
-          </div>
-          <textarea id="pDesc" required rows="3" placeholder="تفاصيل المنتج..." class="inp"></textarea>
-          <button type="submit" id="publishBtn" class="btn-main">🚀 نشر في السوق</button>
-        </form>
-      </section>
-
-      <section id="asec-media" class="hidden space-y-4">
+      <div class="max-w-2xl mx-auto flex overflow-x-auto hide-scrollbar bg-gray-800 text-[11px] font-bold whitespace-nowrap px-2">
+        <button onclick="switchAdminTab('publish')" id="atab-publish" class="px-3 py-2.5 border-b-2 border-emerald-400 text-emerald-400">➕ منتج</button>
+        <button onclick="switchAdminTab('media')" id="atab-media" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">📺 قنوات وميديا</button>
+        <button onclick="switchAdminTab('matches')" id="atab-matches" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">⚽ مباريات</button>
+        <button onclick="switchAdminTab('affiliate')" id="atab-affiliate" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🏷️ أفلييت</button>
+        <button onclick="switchAdminTab('manage')" id="atab-manage" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">📦 (<span id="postsCount">
+          <section id="asec-matches" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm">🎬 إضافة فيلم / فيديو / خبر (بالرابط والصورة)</h2>
-          <form onsubmit="publishMedia(event)" class="space-y-3">
-            <select id="mType" class="inp"><option value="أفلام">🎬 فيلم (أفلام)</option><option value="فيديوهات">📹 فيديو (فيديوهات)</option><option value="أخبار">📰 خبر (أخبار)</option></select>
-            <input id="mTitle" required type="text" placeholder="عنوان الفيلم / الفيديو / الخبر" class="inp">
-            <input id="mLink" required type="text" placeholder="الرابط الرئيسي HD (يوتيوب، mp4، m3u8، خبر...)" class="inp">
+          <h2 class="font-bold text-sm">⚽ إضافة مباراة وتوقيت البث</h2>
+          <form onsubmit="publishMatch(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-2">
-              <input id="mLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs">
-              <input id="mLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs">
+              <input id="mtTeam1" required type="text" placeholder="الفريق الأول" class="inp">
+              <input id="mtTeam2" required type="text" placeholder="الفريق الثاني" class="inp">
             </div>
-            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-              <label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف (9:16):</label>
-              <input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus')" class="w-full text-xs">
-              <p id="mImgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
-              <img id="mImgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
-              <input id="mImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mtTime" required type="text" placeholder="التوقيت (مثال: 20:00)" class="inp">
+              <select id="mtStatus" class="inp"><option value="لم تبدأ">⏳ لم تبدأ</option><option value="مباشر الآن">🔴 مباشر الآن</option><option value="انتهت">✅ انتهت</option></select>
             </div>
-            <input id="mDesc" type="text" placeholder="وصف قصير (اختياري)" class="inp">
-            <button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر في قسم البث والمشاهدة</button>
+            <input id="mtLeague" type="text" placeholder="البطولة والقناة الناقلة (مثال: البطولة - الرياضية)" class="inp">
+            <input id="mtLink" type="text" placeholder="رابط بث المباراة HD (اختياري)" class="inp">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mtLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs">
+              <input id="mtLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs">
+            </div>
+            <button type="submit" id="mtPublishBtn" class="btn-main">⚽ نشر المباراة</button>
           </form>
         </div>
-        <div id="mediaManageList" class="space-y-2"></div>
+        <div id="matchesManageList" class="space-y-2"></div>
+      </section>
+
+      <section id="asec-affiliate" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
+          <h2 class="font-bold text-sm text-orange-600">🏷️ إضافة عرض للربح من الأفلييت</h2>
+          <form onsubmit="publishAffiliate(event)" class="space-y-3">
+            <input id="afTitle" required type="text" placeholder="اسم المنتج أو العرض" class="inp">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="afStore" type="text" placeholder="المتجر (Jumia / Amazon...)" class="inp">
+              <input id="afPrice" required type="text" placeholder="الثمن (199 درهم)" class="inp">
+            </div>
+            <input id="afDiscount" type="text" placeholder="نسبة الخصم (مثال: خصم 30% - اختياري)" class="inp">
+            <input id="afLink" required type="text" placeholder="رابط الأفلييت الخاص بك https://..." class="inp">
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
+              <label class="block text-xs font-bold text-gray-700">📸 صورة العرض (9:16):</label>
+              <input id="afImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'afImage','afImgPreview','afImgStatus')" class="w-full text-xs">
+              <p id="afImgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
+              <img id="afImgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
+              <input id="afImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
+            </div>
+            <button type="submit" id="afPublishBtn" class="btn-main">🏷️ نشر عرض الأفلييت</button>
+          </form>
+        </div>
+        <div id="affManageList" class="space-y-2"></div>
       </section>
 
       <section id="asec-manage" class="hidden space-y-3"></section>
@@ -106,14 +101,11 @@
       <section id="asec-settings" class="hidden space-y-4">
         <form onsubmit="saveAppSettings(event)" class="space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر (بالرابط والجودات)</h2>
+            <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي (بالرابط والجودات)</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر الآن</label>
             <input id="setLiveTitle" type="text" placeholder="عنوان البث المباشر" class="inp">
-            <input id="setLiveUrl" type="text" placeholder="رابط البث الرئيسي HD (يوتيوب / m3u8 / رابط...)" class="inp">
-            <div class="grid grid-cols-2 gap-2">
-              <input id="setLiveUrl480" type="text" placeholder="بث 480p (اختياري)" class="inp text-xs">
-              <input id="setLiveUrl360" type="text" placeholder="بث 360p (اختياري)" class="inp text-xs">
-            </div>
+            <input id="setLiveUrl" type="text" placeholder="رابط البث الرئيسي HD" class="inp">
+            <div class="grid grid-cols-2 gap-2"><input id="setLiveUrl480" type="text" placeholder="بث 480p (اختياري)" class="inp text-xs"><input id="setLiveUrl360" type="text" placeholder="بث 360p (اختياري)" class="inp text-xs"></div>
             <input id="setLiveImg" type="text" placeholder="رابط صورة البث (اختياري)" class="inp text-xs">
           </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
@@ -126,26 +118,21 @@
             <h2 class="font-bold text-sm">🔄 تحديث التطبيق</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setUpdateEnabled" type="checkbox" class="w-4 h-4"> تفعيل إشعار التحديث</label>
             <label class="flex items-center gap-2 text-xs font-bold text-red-600"><input id="setForceUpdate" type="checkbox" class="w-4 h-4"> تحديث إجباري</label>
-            <input id="setLatestVer" type="text" placeholder="الإصدار الجديد (مثال: 1.1)" class="inp">
-            <input id="setUpdateUrl" type="text" placeholder="رابط التحديث" class="inp">
+            <input id="setLatestVer" type="text" placeholder="الإصدار الجديد (1.1)" class="inp"><input id="setUpdateUrl" type="text" placeholder="رابط التحديث" class="inp">
             <textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="inp"></textarea>
           </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
             <h2 class="font-bold text-sm">💰 الإعلانات (AdMob + بانر الويب)</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setAdsEnabled" type="checkbox" class="w-4 h-4"> تفعيل الإعلانات</label>
-            <input id="setAdmobAppId" type="text" placeholder="AdMob App ID" class="inp text-xs">
-            <input id="setAdmobBannerId" type="text" placeholder="AdMob Banner ID" class="inp text-xs">
-            <input id="setAdmobInterId" type="text" placeholder="AdMob Interstitial ID" class="inp text-xs">
-            <input id="setAdBannerText" type="text" placeholder="نص إعلان الويب (يظهر فوراً)" class="inp">
-            <input id="setAdBannerImg" type="text" placeholder="صورة بانر الويب (اختياري)" class="inp text-xs">
-            <input id="setAdBannerLink" type="text" placeholder="رابط عند الضغط على الإعلان" class="inp text-xs">
+            <input id="setAdmobAppId" type="text" placeholder="AdMob App ID" class="inp text-xs"><input id="setAdmobBannerId" type="text" placeholder="AdMob Banner ID" class="inp text-xs"><input id="setAdmobInterId" type="text" placeholder="AdMob Interstitial ID" class="inp text-xs">
+            <input id="setAdBannerText" type="text" placeholder="نص إعلان الويب" class="inp"><input id="setAdBannerImg" type="text" placeholder="صورة بانر الويب" class="inp text-xs"><input id="setAdBannerLink" type="text" placeholder="رابط الإعلان" class="inp text-xs">
           </div>
           <button type="submit" id="saveSetBtn" class="btn-main">💾 حفظ جميع الإعدادات</button>
         </form>
       </section>
     </main>
-                                                                                                                                              </div>
-                                                                                                                                              <script>
+              </div>
+          <script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     let auth = null, db = null;
     function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
@@ -192,7 +179,7 @@
       btn.disabled = false; btn.innerText = "دخول للوحة التحكم";
     }
     function logoutAdmin() { if (auth) auth.signOut(); }
-    function switchAdminTab(t) { ['publish', 'media', 'manage', 'orders', 'settings'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "py-2.5 border-b-2 border-transparent text-gray-300"; }); document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "py-2.5 border-b-2 border-emerald-400 text-emerald-400"; }
+    function switchAdminTab(t) { ['publish', 'media', 'matches', 'affiliate', 'manage', 'orders', 'settings'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "px-3 py-2.5 border-b-2 border-transparent text-gray-300"; }); document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "px-3 py-2.5 border-b-2 border-emerald-400 text-emerald-400"; }
     function parseWhatsAppPost() {
       const t = document.getElementById('quickPaste').value.trim(); if (!t) return;
       const lines = t.split('\n').filter(l => l.trim() !== ''), pm = t.match(/(\d+\s*(درهم|dh|mad))/i);
@@ -213,26 +200,32 @@
       e.preventDefault(); const b = document.getElementById('mPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
       try {
         await db.collection('media').add({ mediaType: document.getElementById('mType').value, title: document.getElementById('mTitle').value.trim(), link: document.getElementById('mLink').value.trim(), link480: document.getElementById('mLink480').value.trim(), link360: document.getElementById('mLink360').value.trim(), image: document.getElementById('mImage').value.trim(), description: document.getElementById('mDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        e.target.reset(); document.getElementById('mImgStatus').innerText = ''; document.getElementById('mImgPreview').classList.add('hidden'); alert("✅ تم النشر في قسم البث والمشاهدة!");
-      } catch (err) { alert("❌ تأكد من إضافة media في Firestore Rules: " + err.message); }
-      b.disabled = false; b.innerText = "🚀 نشر في قسم البث والمشاهدة";
+        e.target.reset(); document.getElementById('mImgStatus').innerText = ''; document.getElementById('mImgPreview').classList.add('hidden'); alert("✅ تم النشر في القنوات والميديا!");
+      } catch (err) { alert("❌ تأكد من Rules: " + err.message); }
+      b.disabled = false; b.innerText = "🚀 نشر في القنوات والميديا";
+    }
+
+    async function publishMatch(e) {
+      e.preventDefault(); const b = document.getElementById('mtPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
+      try {
+        await db.collection('matches').add({ team1: document.getElementById('mtTeam1').value.trim(), team2: document.getElementById('mtTeam2').value.trim(), matchTime: document.getElementById('mtTime').value.trim(), status: document.getElementById('mtStatus').value, league: document.getElementById('mtLeague').value.trim(), link: document.getElementById('mtLink').value.trim(), link480: document.getElementById('mtLink480').value.trim(), link360: document.getElementById('mtLink360').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        e.target.reset(); alert("✅ تم إضافة المباراة!");
+      } catch (err) { alert("❌ تأكد من إضافة matches في Rules: " + err.message); }
+      b.disabled = false; b.innerText = "⚽ نشر المباراة";
+    }
+
+    async function publishAffiliate(e) {
+      e.preventDefault(); const b = document.getElementById('afPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
+      try {
+        await db.collection('affiliates').add({ title: document.getElementById('afTitle').value.trim(), store: document.getElementById('afStore').value.trim(), price: document.getElementById('afPrice').value.trim(), discount: document.getElementById('afDiscount').value.trim(), link: document.getElementById('afLink').value.trim(), image: document.getElementById('afImage').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        e.target.reset(); document.getElementById('afImgStatus').innerText = ''; document.getElementById('afImgPreview').classList.add('hidden'); alert("✅ تم نشر عرض الأفلييت!");
+      } catch (err) { alert("❌ تأكد من إضافة affiliates في Rules: " + err.message); }
+      b.disabled = false; b.innerText = "🏷️ نشر عرض الأفلييت";
     }
 
     async function saveAppSettings(e) {
-      e.preventDefault(); const b = document.getElementById('saveSetBtn'); b.disabled = true; b.innerText = "⏳ جاري الحفظ...";
-      try {
-        await db.collection('settings').doc('app').set({
-          liveEnabled: document.getElementById('setLiveEnabled').checked, liveTitle: document.getElementById('setLiveTitle').value.trim(), liveUrl: document.getElementById('setLiveUrl').value.trim(), liveUrl480: document.getElementById('setLiveUrl480').value.trim(), liveUrl360: document.getElementById('setLiveUrl360').value.trim(), liveImage: document.getElementById('setLiveImg').value.trim(),
-          downloadEnabled: document.getElementById('setDownloadEnabled').checked, downloadAppUrl: document.getElementById('setDownloadUrl').value.trim(), downloadAppText: document.getElementById('setDownloadText').value.trim(),
-          updateEnabled: document.getElementById('setUpdateEnabled').checked, forceUpdate: document.getElementById('setForceUpdate').checked, latestVersion: document.getElementById('setLatestVer').value.trim(), updateUrl: document.getElementById('setUpdateUrl').value.trim(), updateMessage: document.getElementById('setUpdateMsg').value.trim(),
-          adsEnabled: document.getElementById('setAdsEnabled').checked, admobAppId: document.getElementById('setAdmobAppId').value.trim(), admobBannerId: document.getElementById('setAdmobBannerId').value.trim(), admobInterstitialId: document.getElementById('setAdmobInterId').value.trim(), adBannerText: document.getElementById('setAdBannerText').value.trim(), adBannerImg: document.getElementById('setAdBannerImg').value.trim(), adBannerLink: document.getElementById('setAdBannerLink').value.trim()
-        }, { merge: true });
-        alert("✅ تم حفظ جميع الإعدادات!");
-      } catch (err) { alert("❌ تأكد من Rules: " + err.message); }
-      b.disabled = false; b.innerText = "💾 حفظ جميع الإعدادات";
-    }
-
-    function startAdminListeners() {
+      e.preven
+      function startAdminListeners() {
       db.collection('settings').doc('app').get().then(doc => {
         if (!doc.exists) return; const s = doc.data();
         document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveUrl480').value = s.liveUrl480 || ''; document.getElementById('setLiveUrl360').value = s.liveUrl360 || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
@@ -242,21 +235,77 @@
       }).catch(() => {});
       db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
         document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
-        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-10 aspect-9-16 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)}</p></div></div><button onclick="deletePost('${d.id}')" class="bg-red-50 text-red-600 border px-3 py-1.5 rounded-xl text-xs font-bold">🗑️</button></div>`; }).join('');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-10 aspect-9-16 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)}</p></div></div><button onclick="deleteDocItem('posts','${d.id}')" class="bg-red-50 text-red-600 border px-3 py-1.5 rounded-xl text-xs font-bold">🗑️</button></div>`; }).join('');
       });
       db.collection('media').orderBy('createdAt', 'desc').onSnapshot(snap => {
-        const c = document.getElementById('mediaManageList');
-        c.innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteMedia('${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+        document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteDocItem('media','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('matches').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold">🕒 ${escapeHtml(m.matchTime)} • ${escapeHtml(m.status)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.team1)} 🆚 ${escapeHtml(m.team2)}</p></div><button onclick="deleteDocItem('matches','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('affiliates').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('affManageList').innerHTML = snap.docs.map(d => { const a = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${escapeHtml(a.store || 'أفلييت')}</span><p class="font-bold text-xs mt-1">${escapeHtml(a.title)} (${escapeHtml(a.price)})</p></div><button onclick="deleteDocItem('affiliates','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      d
+        function startAdminListeners() {
+      db.collection('settings').doc('app').get().then(doc => {
+        if (!doc.exists) return; const s = doc.data();
+        document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveUrl480').value = s.liveUrl480 || ''; document.getElementById('setLiveUrl360').value = s.liveUrl360 || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
+        document.getElementById('setDownloadEnabled').checked = !!s.downloadEnabled; document.getElementById('setDownloadUrl').value = s.downloadAppUrl || ''; document.getElementById('setDownloadText').value = s.downloadAppText || '';
+        document.getElementById('setUpdateEnabled').checked = !!s.updateEnabled; document.getElementById('setForceUpdate').checked = !!s.forceUpdate; document.getElementById('setLatestVer').value = s.latestVersion || ''; document.getElementById('setUpdateUrl').value = s.updateUrl || ''; document.getElementById('setUpdateMsg').value = s.updateMessage || '';
+        document.getElementById('setAdsEnabled').checked = !!s.adsEnabled; document.getElementById('setAdmobAppId').value = s.admobAppId || ''; document.getElementById('setAdmobBannerId').value = s.admobBannerId || ''; document.getElementById('setAdmobInterId').value = s.admobInterstitialId || ''; document.getElementById('setAdBannerText').value = s.adBannerText || ''; document.getElementById('setAdBannerImg').value = s.adBannerImg || ''; document.getElementById('setAdBannerLink').value = s.adBannerLink || '';
+      }).catch(() => {});
+      db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-10 aspect-9-16 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)}</p></div></div><button onclick="deleteDocItem('posts','${d.id}')" class="bg-red-50 text-red-600 border px-3 py-1.5 rounded-xl text-xs font-bold">🗑️</button></div>`; }).join('');
+      });
+      db.collection('media').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteDocItem('media','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('matches').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold">🕒 ${escapeHtml(m.matchTime)} • ${escapeHtml(m.status)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.team1)} 🆚 ${escapeHtml(m.team2)}</p></div><button onclick="deleteDocItem('matches','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('affiliates').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('affManageList').innerHTML = snap.docs.map(d => { const a = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${escapeHtml(a.store || 'أفلييت')}</span><p class="font-bold text-xs mt-1">${escapeHtml(a.title)} (${escapeHtml(a.price)})</p></div><button onclick="deleteDocItem('affiliates','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
       }, () => {});
       db.collection('orders').orderBy('createdAt', 'desc').onSnapshot(snap => {
         document.getElementById('ordersCount').innerText = snap.size; const c = document.getElementById('asec-orders');
-        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد طلبات.</div>' : snap.docs.map(d => { const o = d.data(), wp = (o.customerPhone || '').replace(/\s+/g, '').replace(/^0/, '212'); return `<div class="bg-white p-4 rounded-2xl shadow-sm border space-y-2"><div class="flex justify-between items-center text-xs"><span class="font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(o.orderKind)}</span><select onchange="updateOrderStatus('${d.id}', this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-gray-50"><option value="قيد الانتظار" ${o.status === 'قيد الانتظار' ? 'selected' : ''}>⏳ قيد الانتظار</option><option value="جاري التوصيل" ${o.status === 'جاري التوصيل' ? 'selected' : ''}>🚚 جاري التوصيل</option><option value="تم التسليم" ${o.status === 'تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option></select></div><h3 class="font-bold text-sm">${escapeHtml(o.productTitle)}</h3><p class="text-xs text-gray-600">👤 <b>${escapeHtml(o.customerName)}</b> | 📞 ${escapeHtml(o.customerPhone)}</p><p class="text-xs text-gray-500">${escapeHtml(o.details)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${escapeHtml(o.customerPhone)}" class="flex-1 text-center bg-gray-100 py-1.5 rounded-lg text-xs font-bold border">📞 اتصال</a><a href="https://wa.me/${wp}" target="_blank" class="flex-1 text-center bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold">💬 واتساب</a><button onclick="deleteOrder('${d.id}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold border">🗑️</button></div></div>`; }).join('');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد طلبات.</div>' : snap.docs.map(d => { const o = d.data(), wp = (o.customerPhone || '').replace(/\s+/g, '').replace(/^0/, '212'); return `<div class="bg-white p-4 rounded-2xl shadow-sm border space-y-2"><div class="flex justify-between items-center text-xs"><span class="font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(o.orderKind)}</span><select onchange="updateOrderStatus('${d.id}', this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-gray-50"><option value="قيد الانتظار" ${o.status === 'قيد الانتظار' ? 'selected' : ''}>⏳ قيد الانتظار</option><option value="جاري التوصيل" ${o.status === 'جاري التوصيل' ? 'selected' : ''}>🚚 جاري التوصيل</option><option value="تم التسليم" ${o.status === 'تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option></select></div><h3 class="font-bold text-sm">${escapeHtml(o.productTitle)}</h3><p class="text-xs text-gray-600">👤 <b>${escapeHtml(o.customerName)}</b> | 📞 ${escapeHtml(o.customerPhone)}</p><p class="text-xs text-gray-500">${escapeHtml(o.details)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${escapeHtml(o.customerPhone)}" class="flex-1 text-center bg-gray-100 py-1.5 rounded-lg text-xs font-bold border">📞 اتصال</a><a href="https://wa.me/${wp}" target="_blank" class="flex-1 text-center bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold">💬 واتساب</a><button onclick="deleteDocItem('orders','${d.id}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold border">🗑️</button></div></div>`; }).join('');
       });
     }
-    async function deletePost(id) { if (confirm("حذف العرض؟")) await db.collection('posts').doc(id).delete(); }
-    async function deleteMedia(id) { if (confirm("حذف هذا المحتوى؟")) await db.collection('media').doc(id).delete(); }
+    async function deleteDocItem(col, id) { if (confirm("هل أنت متأكد من الحذف؟")) await db.collection(col).doc(id).delete(); }
     async function updateOrderStatus(id, status) { await db.collection('orders').doc(id).update({ status }); }
-    async function deleteOrder(id) { if (confirm("حذف الطلب؟")) await db.collection('orders').doc(id).delete(); }
   </script>
 </body>
 </html>
+          function startAdminListeners() {
+      db.collection('settings').doc('app').get().then(doc => {
+        if (!doc.exists) return; const s = doc.data();
+        document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveUrl480').value = s.liveUrl480 || ''; document.getElementById('setLiveUrl360').value = s.liveUrl360 || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
+        document.getElementById('setDownloadEnabled').checked = !!s.downloadEnabled; document.getElementById('setDownloadUrl').value = s.downloadAppUrl || ''; document.getElementById('setDownloadText').value = s.downloadAppText || '';
+        document.getElementById('setUpdateEnabled').checked = !!s.updateEnabled; document.getElementById('setForceUpdate').checked = !!s.forceUpdate; document.getElementById('setLatestVer').value = s.latestVersion || ''; document.getElementById('setUpdateUrl').value = s.updateUrl || ''; document.getElementById('setUpdateMsg').value = s.updateMessage || '';
+        document.getElementById('setAdsEnabled').checked = !!s.adsEnabled; document.getElementById('setAdmobAppId').value = s.admobAppId || ''; document.getElementById('setAdmobBannerId').value = s.admobBannerId || ''; document.getElementById('setAdmobInterId').value = s.admobInterstitialId || ''; document.getElementById('setAdBannerText').value = s.adBannerText || ''; document.getElementById('setAdBannerImg').value = s.adBannerImg || ''; document.getElementById('setAdBannerLink').value = s.adBannerLink || '';
+      }).catch(() => {});
+      db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-10 aspect-9-16 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)}</p></div></div><button onclick="deleteDocItem('posts','${d.id}')" class="bg-red-50 text-red-600 border px-3 py-1.5 rounded-xl text-xs font-bold">🗑️</button></div>`; }).join('');
+      });
+      db.collection('media').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteDocItem('media','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('matches').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold">🕒 ${escapeHtml(m.matchTime)} • ${escapeHtml(m.status)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.team1)} 🆚 ${escapeHtml(m.team2)}</p></div><button onclick="deleteDocItem('matches','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('affiliates').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('affManageList').innerHTML = snap.docs.map(d => { const a = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${escapeHtml(a.store || 'أفلييت')}</span><p class="font-bold text-xs mt-1">${escapeHtml(a.title)} (${escapeHtml(a.price)})</p></div><button onclick="deleteDocItem('affiliates','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+      }, () => {});
+      db.collection('orders').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        document.getElementById('ordersCount').innerText = snap.size; const c = document.getElementById('asec-orders');
+        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد طلبات.</div>' : snap.docs.map(d => { const o = d.data(), wp = (o.customerPhone || '').replace(/\s+/g, '').replace(/^0/, '212'); return `<div class="bg-white p-4 rounded-2xl shadow-sm border space-y-2"><div class="flex justify-between items-center text-xs"><span class="font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(o.orderKind)}</span><select onchange="updateOrderStatus('${d.id}', this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-gray-50"><option value="قيد الانتظار" ${o.status === 'قيد الانتظار' ? 'selected' : ''}>⏳ قيد الانتظار</option><option value="جاري التوصيل" ${o.status === 'جاري التوصيل' ? 'selected' : ''}>🚚 جاري التوصيل</option><option value="تم التسليم" ${o.status === 'تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option></select></div><h3 class="font-bold text-sm">${escapeHtml(o.productTitle)}</h3><p class="text-xs text-gray-600">👤 <b>${escapeHtml(o.customerName)}</b> | 📞 ${escapeHtml(o.customerPhone)}</p><p class="text-xs text-gray-500">${escapeHtml(o.details)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${escapeHtml(o.customerPhone)}" class="flex-1 text-center bg-gray-100 py-1.5 rounded-lg text-xs font-bold border">📞 اتصال</a><a href="https://wa.me/${wp}" target="_blank" class="flex-1 text-center bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold">💬 واتساب</a><button onclick="deleteDocItem('orders','${d.id}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold border">🗑️</button></div></div>`; }).join('');
+      });
+    }
+    async function deleteDocItem(col, id) { if (confirm("هل أنت متأكد من الحذف؟")) await db.collection(col).doc(id).delete(); }
+    async function updateOrderStatus(id, status) { await db.collection('orders').doc(id).update({ status }); }
+  </script>
+</body>
+        </html>
