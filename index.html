@@ -60,8 +60,7 @@
         <button data-cat="عقار وكراء" onclick="setCategory('عقار وكراء')" class="cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🏠 عقار وكراء</button>
       </div>
       <div id="postsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-gray-400 text-sm col-span-full">جاري تحميل العروض...</div></div>
-          </section>
-          <section id="tab-media" class="hidden space-y-5">
+    </section><section id="tab-media" class="hidden space-y-5">
       <div id="liveBox" class="hidden bg-gray-900 text-white rounded-2xl overflow-hidden shadow-md border border-red-500 max-w-2xl mx-auto">
         <div class="bg-red-600 px-3 py-1.5 text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span><span>البث المباشر الرئيسي</span></div>
         <img id="liveImg" src="" onerror="this.style.display='none'" class="hidden w-full h-44 object-cover" alt="">
@@ -129,8 +128,7 @@
         <button onclick="checkAppUpdate(true)" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl">فحص التحديثات</button>
       </div>
     </section>
-  </main>
-  <div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-6">
+  </main><div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-6">
     <div id="playerModalBox" class="max-w-4xl w-full mx-auto bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl flex flex-col">
       <div class="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 text-white shrink-0">
         <h3 id="playerTitle" class="text-xs md:text-sm font-bold truncate flex-1">المشغل الداخلي</h3>
@@ -176,8 +174,7 @@
       <button onclick="switchTab('channel')" id="nav-channel" class="text-gray-400 flex flex-col items-center"><span class="text-lg">📞</span><span class="text-[10px] font-semibold">تواصل</span></button>
     </div>
   </nav>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script><script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     const APP_VERSION = "1.0", ADMIN_WHATSAPP = "212715911036", ADMIN_PHONE = "0715911036";
     let db = null, posts = [], mediaList = [], matchesList = [], affList = [], appSettings = null, hlsInst = null, currentCategory = 'الكل', currentMediaType = 'الكل', selectedProductForOrder = null;
@@ -239,8 +236,7 @@
       else { box.innerHTML = `<iframe class="w-full h-full bg-white" src="${escapeHtml(url)}" frameborder="0" allowfullscreen></iframe>`; }
     }
     function changeQuality(val) { if (hlsInst && !isNaN(val)) { hlsInst.currentLevel = parseInt(val, 10); } else if (val && val.startsWith('http')) { loadPlayerSource(val); } }
-    function closePlayer() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerModalBox').classList.remove('player-expanded'); document.getElementById('expandBtn').innerText = '⤢ تكبير'; document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }
-    function applyAppSettings() {
+    function closePlayer() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerModalBox').classList.remove('player-expanded'); document.getElementById('expandBtn').innerText = '⤢ تكبير'; document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }function applyAppSettings() {
       if (!appSettings) return;
       const liveOk = !!(appSettings.liveEnabled && appSettings.liveUrl);
       document.getElementById('liveNoticeBtn').classList.toggle('hidden', !liveOk); document.getElementById('liveBox').classList.toggle('hidden', !liveOk);
