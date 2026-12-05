@@ -55,7 +55,6 @@
     </header>
 
     <main class="max-w-2xl mx-auto p-4 space-y-4">
-      <!-- 1. نشر منتج -->
       <section id="asec-publish" class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
           <label class="block text-xs font-bold text-emerald-800">📢 لصق سريع من قناة الواتساب:</label>
@@ -86,7 +85,6 @@
         </form>
       </section>
 
-      <!-- 2. إضافة الأفلام والفيديوهات والأخبار (فقط بالرابط والصورة) -->
       <section id="asec-media" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
           <h2 class="font-bold text-sm text-gray-900">🎬 إضافة فيلم / فيديو / خبر (بالرابط والصورة فقط)</h2>
@@ -97,7 +95,7 @@
               <option value="أخبار">📰 خبر (أخبار)</option>
             </select>
             <input id="mTitle" required type="text" placeholder="عنوان الفيلم / الفيديو / الخبر" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="mLink" required type="url" placeholder="الرابط المباشر (يوتيوب، موقع، خبر...)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <input id="mLink" required type="text" placeholder="الرابط المباشر (يوتيوب، موقع، خبر...)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
             <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
               <label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف (9:16):</label>
               <input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus')" class="w-full text-xs">
@@ -115,21 +113,20 @@
       <section id="asec-manage" class="hidden space-y-3"></section>
       <section id="asec-orders" class="hidden space-y-3"></section>
 
-      <!-- 5. الإعدادات: البث المباشر + تحميل التطبيق + التحديث + AdMob -->
       <section id="asec-settings" class="hidden space-y-4">
         <form onsubmit="saveAppSettings(event)" class="space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
             <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر (بالرابط)</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر الآن</label>
             <input id="setLiveTitle" type="text" placeholder="عنوان البث المباشر" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setLiveUrl" type="url" placeholder="رابط البث المباشر https://..." class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setLiveImg" type="url" placeholder="رابط صورة البث (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
+            <input id="setLiveUrl" type="text" placeholder="رابط البث المباشر https://..." class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <input id="setLiveImg" type="text" placeholder="رابط صورة البث (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
           </div>
 
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
             <h2 class="font-bold text-sm text-emerald-700">⬇️ مكان تحميل التطبيق</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setDownloadEnabled" type="checkbox" class="w-4 h-4"> إظهار زر تحميل التطبيق</label>
-            <input id="setDownloadUrl" type="url" placeholder="رابط تحميل التطبيق (APK / Google Play)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <input id="setDownloadUrl" type="text" placeholder="رابط تحميل التطبيق (APK / Google Play)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
             <input id="setDownloadText" type="text" placeholder="وصف التحميل (مثال: حمّل تطبيق الأندرويد)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
           </div>
 
@@ -138,7 +135,7 @@
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setUpdateEnabled" type="checkbox" class="w-4 h-4"> تفعيل إشعار التحديث</label>
             <label class="flex items-center gap-2 text-xs font-bold text-red-600"><input id="setForceUpdate" type="checkbox" class="w-4 h-4"> تحديث إجباري</label>
             <input id="setLatestVer" type="text" placeholder="الإصدار الجديد (مثال: 1.1)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setUpdateUrl" type="url" placeholder="رابط التحديث" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+            <input id="setUpdateUrl" type="text" placeholder="رابط التحديث" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
             <textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm"></textarea>
           </div>
 
@@ -149,8 +146,8 @@
             <input id="setAdmobBannerId" type="text" placeholder="AdMob Banner ID" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
             <input id="setAdmobInterId" type="text" placeholder="AdMob Interstitial ID" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
             <input id="setAdBannerText" type="text" placeholder="نص إعلان الويب (يظهر فوراً)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
-            <input id="setAdBannerImg" type="url" placeholder="صورة بانر الويب (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
-            <input id="setAdBannerLink" type="url" placeholder="رابط عند الضغط على الإعلان" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
+            <input id="setAdBannerImg" type="text" placeholder="صورة بانر الويب (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
+            <input id="setAdBannerLink" type="text" placeholder="رابط عند الضغط على الإعلان" class="w-full bg-gray-50 border rounded-xl p-2.5 text-xs">
           </div>
 
           <button type="submit" id="saveSetBtn" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">💾 حفظ جميع الإعدادات</button>
@@ -158,85 +155,6 @@
       </section>
     </main>
   </div>
-
-  <script>
-    const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
-    let auth = null, db = null;
-    function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
-    try {
-      if (typeof firebase === 'undefined') showEnvWarning("⚠️ تعذر تحميل Firebase.");
-      else {
-        firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore();
-        auth.onAuthStateChanged(u => {
-          document.getElementById('authSection').classList.toggle('hidden', !!u);
-          document.getElementById('adminSection').classList.toggle('hidden', !u);
-          if (u) startAdminListeners();
-        });
-      }
-    } catch (e) { showEnvWarning("⚠️ خطأ: " + e.message); }
-    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-
-    function handleImageFile(e, inputId, prevId, statId) {
-      const file = e.target.files[0]; if (!file) return;
-      document.getElementById(statId).innerText = "⏳ جاري تجهيز الصورة HD 9:16...";
-      const r = new FileReader();
-      r.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const cv = document.createElement('canvas'), sc = Math.min(720 / img.width, 1280 / img.height, 1);
-          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
-          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          let comp = cv.toDataURL('image/jpeg', 0.82); if (comp.length > 750000) comp = cv.toDataURL('image/jpeg', 0.65);
-          document.getElementById(inputId).value = comp;
-          const prev = document.getElementById(prevId); prev.src = comp; prev.classList.remove('hidden');
-          document.getElementById(statId).innerText = "✅ الصورة جاهزة!";
-        };
-        img.src = ev.target.result;
-      };
-      r.readAsDataURL(file);
-    }
-
-    async function loginAdmin(e) {
-      e.preventDefault(); const errBox = document.getElementById('authError'), btn = document.getElementById('loginBtn'); errBox.classList.add('hidden');
-      if (!auth) return; btn.disabled = true; btn.innerText = "⏳ جاري التحقق...";
-      try { await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value); }
-      catch (err) { errBox.innerText = "الإيميل أو كلمة المرور غير صحيحة."; errBox.classList.remove('hidden'); }
-      btn.disabled = false; btn.innerText = "دخول للوحة التحكم";
-    }
-    function logoutAdmin() { if (auth) auth.signOut(); }
-    function switchAdminTab(t) { ['publish', 'media', 'manage', 'orders', 'settings'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "py-2.5 border-b-2 border-transparent text-gray-300"; }); document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "py-2.5 border-b-2 border-emerald-400 text-emerald-400"; }
-    function parseWhatsAppPost() {
-      const t = document.getElementById('quickPaste').value.trim(); if (!t) return;
-      const lines = t.split('\n').filter(l => l.trim() !== ''), pm = t.match(/(\d+\s*(درهم|dh|mad))/i);
-      document.getElementById('pTitle').value = lines[0] || ''; if (pm) document.getElementById('pPrice').value = pm[0];
-      document.getElementById('pDesc').value = lines.slice(1).join('\n') || t;
-    }
-
-    async function publishPost(e) {
-      e.preventDefault(); const b = document.getElementById('publishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
-      try {
-        await db.collection('posts').add({ title: document.getElementById('pTitle').value.trim(), category: document.getElementById('pCat').value, price: document.getElementById('pPrice').value.trim(), location: document.getElementById('pLocation').value.trim() || "أوريكا", image: document.getElementById('pImage').value.trim(), description: document.getElementById('pDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        e.target.reset(); document.getElementById('quickPaste').value = ''; document.getElementById('imgStatus').innerText = ''; document.getElementById('imgPreview').classList.add('hidden'); alert("✅ تم نشر المنتج!");
-      } catch (err) { alert("❌ خطأ: " + err.message); }
-      b.disabled = false; b.innerText = "🚀 نشر في السوق";
-    }
-
-    async function publishMedia(e) {
-      e.preventDefault(); const b = document.getElementById('mPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
-      try {
-        await db.collection('media').add({ mediaType: document.getElementById('mType').value, title: document.getElementById('mTitle').value.trim(), link: document.getElementById('mLink').value.trim(), image: document.getElementById('mImage').value.trim(), description: document.getElementById('mDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        e.target.reset(); document.getElementById('mImgStatus').innerText = ''; document.getElementById('mImgPreview').classList.add('hidden'); alert("✅ تم النشر في قسم البث والمشاهدة!");
-      } catch (err) { alert("❌ تأكد من إضافة media في Firestore Rules: " + err.message); }
-      b.disabled = false; b.innerText = "🚀 نشر في قسم البث والمشاهدة";
-    }
-
-    async function saveAppSettings(e) {
-      e.preventDefault(); const b = document.getElementById('saveSetBtn'); b.disabled = true; b.innerText = "⏳ جاري الحفظ...";
-      try {
-        await db.collection('settings').doc('app').set({
-          liveEnabled: document.getElementById('setLiveEnabled').checked, liveTitle: document.getElementById('setLiveTitle').value.trim(), liveUrl: document.getElementById('setLiveUrl').value.trim(), liveImage: document.getElementById('setLiveImg').value.trim(),
-          downloadEnabled: document.getElementById('setDownloadEnabled').checked, downloadAppUrl: document.getElementById('setDownloadUrl').value.trim(), downloadAppText: document.getElementById('setDownloadText').value.trim(),
-          updateEnabled: document.getElementById('setUpdateEnabled').checked, forceUpdate: document.getElementById('setForceUpdate').checked, latestVersion: document.getElementById('setLatestVer').value.trim(), updateUrl: document.getElementById('setUpdateUrl').value.trim(), updateMessage: document.getElementById('setUpdateMsg').value.trim(),
-          adsEnabled: document.getElementById('setAdsEnabled').checked, admobAppId: document.getElementById('setAdmobAppId').value.trim(), admobBannerId: document.getElementById('setAdmobBannerId').value.trim(), admobInterstitialId: document.getElementById('setAdmobInterId').value.trim(), adBannerText: document.getElementById('setAdBannerText').value.trim(), adBannerImg: document.getElementById('setAdBannerImg').value.trim(), adBannerLink: document.getElementById('setAdBannerLink').value.trim()
-        }, { merge: true });
-        alert("✅ 
+  <script src="admin.js?v=5"></script>
+</body>
+              </html>
