@@ -65,3 +65,69 @@
       <div id="liveBox" class="hidden bg-gray-900 text-white rounded-2xl overflow-hidden shadow-md border border-red-500 max-w-2xl mx-auto">
         <div class="bg-red-600 px-3 py-1.5 text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span><span>بث مباشر الآن</span></div>
         <img id="liveImg" src="" onerror="this.style.display='no
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <script>
+    const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
+    const APP_VERSION = "1.0", ADMIN_WHATSAPP = "212715911036", ADMIN_PHONE = "0715911036";
+    let db = null, posts = [], mediaList = [], appSettings = null, hlsInst = null, currentCategory = 'الكل', currentMediaType = 'الكل', selectedProductForOrder = null;
+    document.getElementById('currentVerLabel').innerText = APP_VERSION;
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function safeUrl(u) { u = (u || '').trim(); if (!u || /^javascript:/i.test(u)) return '#'; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
+
+    try {
+      if (typeof firebase === 'undefined') { document.getElementById('postsContainer').innerHTML = '<div class="text-center py-8 bg-amber-50 text-amber-800 rounded-xl p-4 text-xs col-span-full">⚠️ تعذر الاتصال بالإنترنت.</div>'; }
+      else {
+        firebase.initializeApp(firebaseConfig); db = firebase.firestore();
+        db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(s => { posts = s.docs.map(d => ({ id: d.id, ...d.data() })); renderPosts(); },
+          () => { document.getElementById('postsContainer').innerHTML = '<div class="text-center py-8 bg-red-50 text-red-600 rounded-xl p-4 text-xs col-span-full">⚠️ تأكد من قواعد Firestore Rules.</div>'; });
+        db.collection('media').orderBy('createdAt', 'desc').onSnapshot(s => { mediaList = s.docs.map(d => ({ id: d.id, ...d.data() })); renderMedia(); },
+          () => { document.getElementById('mediaContainer').innerHTML = '<div class="text-center py-6 text-gray-400 text-xs col-span-full">أضف قسم media في Firestore Rules.</div>'; });
+        db.collection('settings').doc('app').onSnapshot(doc => { if (doc.exists) { appSettings = doc.data(); applyAppSettings(); } }, () => {});
+      }
+    } catch (e) {}
+
+    function toggleTvFull() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement) { if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }
+      else { if (document.exitFullscreen) document.exitFullscreen(); }
+    }
+    function togglePlayerFull() {
+      const box = document.getElementById('playerModalBox');
+      if (!document.fullscreenElement) { if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen(); }
+      else { if (document.exitFullscreen) document.exitFullscreen(); }
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closePlayer(); closeOrderModal(); document.getElementById('updateModal').classList.add('hidden'); }
+    });
+
+    function openLivePlayer() {
+      if (!appSettings || !appSettings.liveUrl) return;
+      openPlayer(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', { hd: appSettings.liveUrl, sd: appSettings.liveUrl480, low: appSettings.liveUrl360 });
+    }
+    function openMediaPlayer(id) {
+      const m = mediaList.find(x => x.id === id);
+      if (m) openPlayer(m.link, m.title, { hd: m.link, sd: m.link480, low: m.link360 });
+    }
+    function openPlayer(rawUrl, title, quals) {
+      const qSel = document.getElementById('qualitySelect');
+      qSel.classList.add('hidden'); qSel.innerHTML = '';
+      document.getElementById('playerTitle').innerText = title || 'المشغل الداخلي';
+      if (quals && (quals.sd || quals.low) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
+        let opts = `<option value="${escapeHtml(safeUrl(quals.hd))}">HD رئيسية</option>`;
+        if (quals.sd) opts += `<option value="${escapeHtml(safeUrl(quals.sd))}">480p متوسطة</option>`;
+        if (quals.low) opts += `<option value="${escapeHtml(safeUrl(quals.low))}">360p خفيفة</option>`;
+        qSel.innerHTML = opts; qSel.classList.remove('hidden');
+      }
+      loadPlayerSource(rawUrl);
+      document.getElementById('playerModal').classList.remove('hidden');
+    }
+    function loadPlayerSource(rawUrl) {
+      const url = safeUrl(rawUrl), box = document.getElementById('playerContainer'), qSel = document.getElementById('qualitySelect');
+      document.getElementById('playerExtLink').href = url;
+      if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
+      const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      const gd = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (yt) {
+        box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+      } else if (gd) {
+        box.innerHTML = `<iframe class="w-full h-full" src="https://drive.google
