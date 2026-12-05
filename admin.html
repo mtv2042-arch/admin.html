@@ -89,7 +89,19 @@
               <input id="mLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs">
               <input id="mLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs">
             </div>
-            <section id="asec-matches" class="hidden space-y-4">
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
+              <label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف أو شعار القناة:</label>
+              <input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus')" class="w-full text-xs">
+              <p id="mImgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
+              <img id="mImgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
+              <input id="mImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
+            </div>
+            <input id="mDesc" type="text" placeholder="وصف قصير (اختياري)" class="inp">
+            <button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر في القنوات والميديا</button>
+          </form>
+        </div>
+        <div id="mediaManageList" class="space-y-2"></div>
+      </section><section id="asec-matches" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
           <h2 class="font-bold text-sm">⚽ إضافة مباراة وتوقيت البث</h2>
           <form onsubmit="publishMatch(event)" class="space-y-3">
@@ -173,8 +185,7 @@
         </form>
       </section>
     </main>
-              </div>
-              <script>
+              </div><script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     let auth = null, db = null;
     function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
@@ -277,8 +288,7 @@
         alert("✅ تم حفظ جميع الإعدادات!");
       } catch (err) { alert("❌ تأكد من Rules: " + err.message); }
       b.disabled = false; b.innerText = "💾 حفظ جميع الإعدادات";
-    }
-                function startAdminListeners() {
+    }function startAdminListeners() {
       db.collection('settings').doc('app').get().then(doc => {
         if (!doc.exists) return; const s = doc.data();
         document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveUrl480').value = s.liveUrl480 || ''; document.getElementById('setLiveUrl360').value = s.liveUrl360 || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
