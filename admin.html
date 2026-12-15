@@ -44,11 +44,11 @@
       <div class="max-w-2xl mx-auto flex overflow-x-auto hide-scrollbar bg-gray-800 text-[11px] font-bold whitespace-nowrap px-2">
         <button onclick="switchAdminTab('publish')" id="atab-publish" class="px-3 py-2.5 border-b-2 border-emerald-400 text-emerald-400">➕ منتج</button>
         <button onclick="switchAdminTab('media')" id="atab-media" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">📺 قنوات وميديا</button>
-        <button onclick="switchAdminTab('matches')" id="atab-matches" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">⚽ مباريات</button>
+        <button onclick="switchAdminTab('matches')" id="atab-matches" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🔴 مباشر</button>
         <button onclick="switchAdminTab('affiliate')" id="atab-affiliate" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🏷️ أفلييت</button>
         <button onclick="switchAdminTab('manage')" id="atab-manage" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">📦 (<span id="postsCount">0</span>)</button>
         <button onclick="switchAdminTab('orders')" id="atab-orders" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🚚 (<span id="ordersCount">0</span>)</button>
-        <button onclick="switchAdminTab('settings')" id="atab-settings" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">⚙️ إعدادات</button>
+        <button onclick="switchAdminTab('settings')" id="atab-settings" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">⚙️ إعدادات وAdMob</button>
       </div>
     </header>
 
@@ -77,14 +77,13 @@
           <button type="submit" id="publishBtn" class="btn-main">🚀 نشر في السوق</button>
         </form>
       </section>
-
-      <section id="asec-media" class="hidden space-y-4">
+<section id="asec-media" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
           <h2 class="font-bold text-sm">📺 إضافة قناة / فيلم / فيديو / خبر</h2>
           <form onsubmit="publishMedia(event)" class="space-y-3">
             <select id="mType" class="inp"><option value="قنوات">📺 قناة (قنوات)</option><option value="أفلام">🎬 فيلم (أفلام)</option><option value="فيديوهات">📹 فيديو (فيديوهات)</option><option value="أخبار">📰 خبر (أخبار)</option></select>
             <input id="mTitle" required type="text" placeholder="الاسم أو العنوان" class="inp">
-            <input id="mLink" required type="text" placeholder="الرابط الرئيسي HD (يوتيوب / m3u8 / mp4 / خبر...)" class="inp">
+            <input id="mLink" required type="text" placeholder="الرابط HD (يوتيوب، فيسبوك، تيك توك، درايف، mp4، m3u8...)" class="inp">
             <div class="grid grid-cols-2 gap-2">
               <input id="mLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs">
               <input id="mLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs">
@@ -101,31 +100,31 @@
           </form>
         </div>
         <div id="mediaManageList" class="space-y-2"></div>
-      </section><section id="asec-matches" class="hidden space-y-4">
+      </section>
+      <section id="asec-matches" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm">⚽ إضافة مباراة وتوقيت البث</h2>
+          <h2 class="font-bold text-sm text-red-600">🔴 إضافة بث مباشر (مباشر)</h2>
           <form onsubmit="publishMatch(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-2">
-              <input id="mtTeam1" required type="text" placeholder="الفريق الأول" class="inp">
-              <input id="mtTeam2" required type="text" placeholder="الفريق الثاني" class="inp">
+              <input id="mtTeam1" required type="text" placeholder="الفريق الأول / العنوان" class="inp">
+              <input id="mtTeam2" required type="text" placeholder="الفريق الثاني / القناة" class="inp">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <input id="mtTime" required type="text" placeholder="التوقيت (مثال: 20:00)" class="inp">
-              <select id="mtStatus" class="inp"><option value="لم تبدأ">⏳ لم تبدأ</option><option value="مباشر الآن">🔴 مباشر الآن</option><option value="انتهت">✅ انتهت</option></select>
+              <select id="mtStatus" class="inp"><option value="مباشر الآن">🔴 مباشر الآن</option><option value="قريباً">⏳ قريباً</option><option value="انتهى">✅ انتهى</option></select>
             </div>
-            <input id="mtLeague" type="text" placeholder="البطولة والقناة الناقلة (مثال: البطولة - الرياضية)" class="inp">
-            <input id="mtLink" type="text" placeholder="رابط بث المباراة HD (اختياري)" class="inp">
+            <input id="mtLeague" type="text" placeholder="البطولة / المصدر (مثال: الرياضية)" class="inp">
+            <input id="mtLink" type="text" placeholder="رابط البث المباشر HD (أي رابط فيديو أو بث)" class="inp">
             <div class="grid grid-cols-2 gap-2">
               <input id="mtLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs">
               <input id="mtLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs">
             </div>
-            <button type="submit" id="mtPublishBtn" class="btn-main">⚽ نشر المباراة</button>
+            <button type="submit" id="mtPublishBtn" class="btn-main bg-red-600">🔴 نشر في قسم مباشر</button>
           </form>
         </div>
         <div id="matchesManageList" class="space-y-2"></div>
       </section>
-
-      <section id="asec-affiliate" class="hidden space-y-4">
+<section id="asec-affiliate" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
           <h2 class="font-bold text-sm text-orange-600">🏷️ إضافة عرض للربح من الأفلييت</h2>
           <form onsubmit="publishAffiliate(event)" class="space-y-3">
@@ -134,7 +133,7 @@
               <input id="afStore" type="text" placeholder="المتجر (Jumia / Amazon...)" class="inp">
               <input id="afPrice" required type="text" placeholder="الثمن (199 درهم)" class="inp">
             </div>
-            <input id="afDiscount" type="text" placeholder="نسبة الخصم (مثال: خصم 30% - اختياري)" class="inp">
+            <input id="afDiscount" type="text" placeholder="نسبة الخصم (اختياري)" class="inp">
             <input id="afLink" required type="text" placeholder="رابط الأفلييت الخاص بك https://..." class="inp">
             <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
               <label class="block text-xs font-bold text-gray-700">📸 صورة العرض (9:16):</label>
@@ -155,7 +154,7 @@
       <section id="asec-settings" class="hidden space-y-4">
         <form onsubmit="saveAppSettings(event)" class="space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي (بالرابط والجودات)</h2>
+            <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر الآن</label>
             <input id="setLiveTitle" type="text" placeholder="عنوان البث المباشر" class="inp">
             <input id="setLiveUrl" type="text" placeholder="رابط البث الرئيسي HD" class="inp">
@@ -176,16 +175,24 @@
             <textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="inp"></textarea>
           </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm">💰 الإعلانات (AdMob + بانر الويب)</h2>
-            <label class="flex items-center gap-2 text-xs font-bold"><input id="setAdsEnabled" type="checkbox" class="w-4 h-4"> تفعيل الإعلانات</label>
-            <input id="setAdmobAppId" type="text" placeholder="AdMob App ID" class="inp text-xs"><input id="setAdmobBannerId" type="text" placeholder="AdMob Banner ID" class="inp text-xs"><input id="setAdmobInterId" type="text" placeholder="AdMob Interstitial ID" class="inp text-xs">
+            <h2 class="font-bold text-sm text-amber-700">💰 جميع أنواع إعلانات Google AdMob + الويب</h2>
+            <label class="flex items-center gap-2 text-xs font-bold"><input id="setAdsEnabled" type="checkbox" class="w-4 h-4"> تفعيل الإعلانات في التطبيق</label>
+            <input id="setAdmobAppId" type="text" placeholder="1. AdMob App ID (ca-app-pub-xxx~xxx)" class="inp text-xs">
+            <input id="setAdmobAppOpenId" type="text" placeholder="2. App Open ID (إعلان فتح التطبيق)" class="inp text-xs">
+            <input id="setAdmobBannerId" type="text" placeholder="3. Banner ID (إعلان بانر)" class="inp text-xs">
+            <input id="setAdmobInterId" type="text" placeholder="4. Interstitial ID (إعلان بيني)" class="inp text-xs">
+            <input id="setAdmobRewardedId" type="text" placeholder="5. Rewarded ID (إعلان بمكافأة)" class="inp text-xs">
+            <input id="setAdmobRewardedInterId" type="text" placeholder="6. Rewarded Interstitial ID (بيني بمكافأة)" class="inp text-xs">
+            <input id="setAdmobNativeId" type="text" placeholder="7. Native Advanced ID (إعلان مدمج/أصلي)" class="inp text-xs">
+            <hr><p class="text-[11px] font-bold text-gray-500">إعلان الويب الفوري (يظهر في المتصفح):</p>
             <input id="setAdBannerText" type="text" placeholder="نص إعلان الويب" class="inp"><input id="setAdBannerImg" type="text" placeholder="صورة بانر الويب" class="inp text-xs"><input id="setAdBannerLink" type="text" placeholder="رابط الإعلان" class="inp text-xs">
           </div>
           <button type="submit" id="saveSetBtn" class="btn-main">💾 حفظ جميع الإعدادات</button>
         </form>
       </section>
     </main>
-              </div><script>
+  </div>
+  <script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     let auth = null, db = null;
     function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
@@ -262,9 +269,9 @@
       e.preventDefault(); const b = document.getElementById('mtPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
       try {
         await db.collection('matches').add({ team1: document.getElementById('mtTeam1').value.trim(), team2: document.getElementById('mtTeam2').value.trim(), matchTime: document.getElementById('mtTime').value.trim(), status: document.getElementById('mtStatus').value, league: document.getElementById('mtLeague').value.trim(), link: document.getElementById('mtLink').value.trim(), link480: document.getElementById('mtLink480').value.trim(), link360: document.getElementById('mtLink360').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        e.target.reset(); alert("✅ تم إضافة المباراة!");
-      } catch (err) { alert("❌ تأكد من إضافة matches في Rules: " + err.message); }
-      b.disabled = false; b.innerText = "⚽ نشر المباراة";
+        e.target.reset(); alert("✅ تم النشر في قسم مباشر!");
+      } catch (err) { alert("❌ تأكد من Rules: " + err.message); }
+      b.disabled = false; b.innerText = "🔴 نشر في قسم مباشر";
     }
 
     async function publishAffiliate(e) {
@@ -272,7 +279,7 @@
       try {
         await db.collection('affiliates').add({ title: document.getElementById('afTitle').value.trim(), store: document.getElementById('afStore').value.trim(), price: document.getElementById('afPrice').value.trim(), discount: document.getElementById('afDiscount').value.trim(), link: document.getElementById('afLink').value.trim(), image: document.getElementById('afImage').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         e.target.reset(); document.getElementById('afImgStatus').innerText = ''; document.getElementById('afImgPreview').classList.add('hidden'); alert("✅ تم نشر عرض الأفلييت!");
-      } catch (err) { alert("❌ تأكد من إضافة affiliates في Rules: " + err.message); }
+      } catch (err) { alert("❌ تأكد من Rules: " + err.message); }
       b.disabled = false; b.innerText = "🏷️ نشر عرض الأفلييت";
     }
 
@@ -283,7 +290,7 @@
           liveEnabled: document.getElementById('setLiveEnabled').checked, liveTitle: document.getElementById('setLiveTitle').value.trim(), liveUrl: document.getElementById('setLiveUrl').value.trim(), liveUrl480: document.getElementById('setLiveUrl480').value.trim(), liveUrl360: document.getElementById('setLiveUrl360').value.trim(), liveImage: document.getElementById('setLiveImg').value.trim(),
           downloadEnabled: document.getElementById('setDownloadEnabled').checked, downloadAppUrl: document.getElementById('setDownloadUrl').value.trim(), downloadAppText: document.getElementById('setDownloadText').value.trim(),
           updateEnabled: document.getElementById('setUpdateEnabled').checked, forceUpdate: document.getElementById('setForceUpdate').checked, latestVersion: document.getElementById('setLatestVer').value.trim(), updateUrl: document.getElementById('setUpdateUrl').value.trim(), updateMessage: document.getElementById('setUpdateMsg').value.trim(),
-          adsEnabled: document.getElementById('setAdsEnabled').checked, admobAppId: document.getElementById('setAdmobAppId').value.trim(), admobBannerId: document.getElementById('setAdmobBannerId').value.trim(), admobInterstitialId: document.getElementById('setAdmobInterId').value.trim(), adBannerText: document.getElementById('setAdBannerText').value.trim(), adBannerImg: document.getElementById('setAdBannerImg').value.trim(), adBannerLink: document.getElementById('setAdBannerLink').value.trim()
+          adsEnabled: document.getElementById('setAdsEnabled').checked, admobAppId: document.getElementById('setAdmobAppId').value.trim(), admobAppOpenId: document.getElementById('setAdmobAppOpenId').value.trim(), admobBannerId: document.getElementById('setAdmobBannerId').value.trim(), admobInterstitialId: document.getElementById('setAdmobInterId').value.trim(), admobRewardedId: document.getElementById('setAdmobRewardedId').value.trim(), admobRewardedInterstitialId: document.getElementById('setAdmobRewardedInterId').value.trim(), admobNativeId: document.getElementById('setAdmobNativeId').value.trim(), adBannerText: document.getElementById('setAdBannerText').value.trim(), adBannerImg: document.getElementById('setAdBannerImg').value.trim(), adBannerLink: document.getElementById('setAdBannerLink').value.trim()
         }, { merge: true });
         alert("✅ تم حفظ جميع الإعدادات!");
       } catch (err) { alert("❌ تأكد من Rules: " + err.message); }
@@ -294,7 +301,7 @@
         document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveUrl480').value = s.liveUrl480 || ''; document.getElementById('setLiveUrl360').value = s.liveUrl360 || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
         document.getElementById('setDownloadEnabled').checked = !!s.downloadEnabled; document.getElementById('setDownloadUrl').value = s.downloadAppUrl || ''; document.getElementById('setDownloadText').value = s.downloadAppText || '';
         document.getElementById('setUpdateEnabled').checked = !!s.updateEnabled; document.getElementById('setForceUpdate').checked = !!s.forceUpdate; document.getElementById('setLatestVer').value = s.latestVersion || ''; document.getElementById('setUpdateUrl').value = s.updateUrl || ''; document.getElementById('setUpdateMsg').value = s.updateMessage || '';
-        document.getElementById('setAdsEnabled').checked = !!s.adsEnabled; document.getElementById('setAdmobAppId').value = s.admobAppId || ''; document.getElementById('setAdmobBannerId').value = s.admobBannerId || ''; document.getElementById('setAdmobInterId').value = s.admobInterstitialId || ''; document.getElementById('setAdBannerText').value = s.adBannerText || ''; document.getElementById('setAdBannerImg').value = s.adBannerImg || ''; document.getElementById('setAdBannerLink').value = s.adBannerLink || '';
+        document.getElementById('setAdsEnabled').checked = !!s.adsEnabled; document.getElementById('setAdmobAppId').value = s.admobAppId || ''; document.getElementById('setAdmobAppOpenId').value = s.admobAppOpenId || ''; document.getElementById('setAdmobBannerId').value = s.admobBannerId || ''; document.getElementById('setAdmobInterId').value = s.admobInterstitialId || ''; document.getElementById('setAdmobRewardedId').value = s.admobRewardedId || ''; document.getElementById('setAdmobRewardedInterId').value = s.admobRewardedInterstitialId || ''; document.getElementById('setAdmobNativeId').value = s.admobNativeId || ''; document.getElementById('setAdBannerText').value = s.adBannerText || ''; document.getElementById('setAdBannerImg').value = s.adBannerImg || ''; document.getElementById('setAdBannerLink').value = s.adBannerLink || '';
       }).catch(() => {});
       db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
         document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
@@ -304,7 +311,7 @@
         document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteDocItem('media','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
       }, () => {});
       db.collection('matches').orderBy('createdAt', 'desc').onSnapshot(snap => {
-        document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold">🕒 ${escapeHtml(m.matchTime)} • ${escapeHtml(m.status)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.team1)} 🆚 ${escapeHtml(m.team2)}</p></div><button onclick="deleteDocItem('matches','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
+        document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded font-bold">🕒 ${escapeHtml(m.matchTime)} • ${escapeHtml(m.status)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.team1)} 🆚 ${escapeHtml(m.team2)}</p></div><button onclick="deleteDocItem('matches','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
       }, () => {});
       db.collection('affiliates').orderBy('createdAt', 'desc').onSnapshot(snap => {
         document.getElementById('affManageList').innerHTML = snap.docs.map(d => { const a = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${escapeHtml(a.store || 'أفلييت')}</span><p class="font-bold text-xs mt-1">${escapeHtml(a.title)} (${escapeHtml(a.price)})</p></div><button onclick="deleteDocItem('affiliates','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join('');
