@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ourika Shopping | هاتف وتلفاز</title>
+  <title>Ourika Shopping | تسوق، قنوات، مباشر، أفلييت</title>
   <meta name="theme-color" content="#059669" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
     <div class="max-w-md md:max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <div class="bg-white text-emerald-700 font-extrabold w-9 h-9 rounded-xl flex items-center justify-center shadow">OS</div>
-        <div><h1 class="font-bold text-lg leading-tight">Ourika Shopping</h1><p class="text-[11px] text-emerald-100">هاتف وتلفاز • قنوات • مباريات</p></div>
+        <div><h1 class="font-bold text-lg leading-tight">Ourika Shopping</h1><p class="text-[11px] text-emerald-100">هاتف وتلفاز • قنوات • مباشر</p></div>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="toggleTvFull()" class="bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">📺</button>
@@ -60,7 +60,7 @@
         <button data-cat="عقار وكراء" onclick="setCategory('عقار وكراء')" class="cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🏠 عقار وكراء</button>
       </div>
       <div id="postsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-gray-400 text-sm col-span-full">جاري تحميل العروض...</div></div>
-    </section><section id="tab-media" class="hidden space-y-5">
+                                              </section><section id="tab-media" class="hidden space-y-5">
       <div id="liveBox" class="hidden bg-gray-900 text-white rounded-2xl overflow-hidden shadow-md border border-red-500 max-w-2xl mx-auto">
         <div class="bg-red-600 px-3 py-1.5 text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span><span>البث المباشر الرئيسي</span></div>
         <img id="liveImg" src="" onerror="this.style.display='none'" class="hidden w-full h-44 object-cover" alt="">
@@ -74,8 +74,8 @@
       </div>
 
       <div class="space-y-2">
-        <h2 class="font-bold text-sm text-gray-800">⚽ توقيت المباريات والبث المباشر</h2>
-        <div id="matchesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"><div class="text-center py-4 text-gray-400 text-xs col-span-full">لا توجد مباريات مجدولة حالياً.</div></div>
+        <h2 class="font-bold text-sm text-red-600">🔴 مباشر</h2>
+        <div id="matchesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"><div class="text-center py-4 text-gray-400 text-xs col-span-full">لا يوجد بث مباشر مضاف حالياً.</div></div>
       </div>
 
       <div class="space-y-3">
@@ -128,16 +128,17 @@
         <button onclick="checkAppUpdate(true)" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl">فحص التحديثات</button>
       </div>
     </section>
-  </main><div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-6">
+            </main><div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-6">
     <div id="playerModalBox" class="max-w-4xl w-full mx-auto bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl flex flex-col">
       <div class="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 text-white shrink-0">
         <h3 id="playerTitle" class="text-xs md:text-sm font-bold truncate flex-1">المشغل الداخلي</h3>
         <div class="flex items-center gap-1.5 shrink-0">
           <select id="qualitySelect" onchange="changeQuality(this.value)" class="hidden bg-gray-800 text-emerald-400 border border-gray-600 text-[11px] font-bold px-2 py-1 rounded-lg"></select>
-          <button id="expandBtn" onclick="toggleExpandPlayer()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">⤢ تكبير</button>
-          <button onclick="togglePlayerFull()" class="bg-gray-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⛶</button>
-          <a id="playerExtLink" href="#" target="_blank" class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">🌐 خارجي</a>
-          <button onclick="closePlayer()" class="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">✕</button>
+          <button id="playerDownloadBtn" onclick="downloadCurrentVideo()" class="bg-amber-500 text-white text-[11px] font-bold px-2 py-1 rounded-lg">⬇️ تحميل</button>
+          <button id="expandBtn" onclick="toggleExpandPlayer()" class="bg-blue-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">⤢ تكبير</button>
+          <button onclick="togglePlayerFull()" class="bg-gray-700 text-white text-xs font-bold px-2 py-1 rounded-lg">⛶</button>
+          <a id="playerExtLink" href="#" target="_blank" class="bg-emerald-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">🌐 خارجي</a>
+          <button onclick="closePlayer()" class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-lg">✕</button>
         </div>
       </div>
       <div id="playerContainer" class="w-full aspect-video flex-1 bg-black"></div>
@@ -174,13 +175,21 @@
       <button onclick="switchTab('channel')" id="nav-channel" class="text-gray-400 flex flex-col items-center"><span class="text-lg">📞</span><span class="text-[10px] font-semibold">تواصل</span></button>
     </div>
   </nav>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script><script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     const APP_VERSION = "1.0", ADMIN_WHATSAPP = "212715911036", ADMIN_PHONE = "0715911036";
-    let db = null, posts = [], mediaList = [], matchesList = [], affList = [], appSettings = null, hlsInst = null, currentCategory = 'الكل', currentMediaType = 'الكل', selectedProductForOrder = null;
+    let db = null, posts = [], mediaList = [], matchesList = [], affList = [], appSettings = null, hlsInst = null, currentPlayerUrl = '', currentCategory = 'الكل', currentMediaType = 'الكل', selectedProductForOrder = null;
     document.getElementById('currentVerLabel').innerText = APP_VERSION;
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function safeUrl(u) { u = (u || '').trim(); if (!u || /^javascript:/i.test(u)) return '#'; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
+    function getDirectDownloadUrl(raw) {
+      const u = safeUrl(raw), gd = u.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (gd) return `https://drive.google.com/uc?export=download&id=${gd[1]}`;
+      if (/dropbox\.com/i.test(u)) return u.replace(/([?&])dl=0/i, '$1dl=1').replace(/([?&])raw=1/i, '$1dl=1');
+      if (/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(u)) return u;
+      return '';
+    }
 
     try {
       if (typeof firebase !== 'undefined') {
@@ -217,11 +226,21 @@
       loadPlayerSource(rawUrl); document.getElementById('playerModal').classList.remove('hidden');
     }
     function loadPlayerSource(rawUrl) {
-      const url = safeUrl(rawUrl), box = document.getElementById('playerContainer'), qSel = document.getElementById('qualitySelect');
+      let url = safeUrl(rawUrl); currentPlayerUrl = url;
+      const box = document.getElementById('playerContainer'), qSel = document.getElementById('qualitySelect');
       document.getElementById('playerExtLink').href = url;
       if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
-      const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/), gd = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/),
+            vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/),
+            dm = url.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/),
+            tt = url.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/),
+            gd = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (/dropbox\.com/i.test(url)) url = url.replace(/([?&])dl=0/i, '$1raw=1');
       if (yt) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>`; }
+      else if (vm) { box.innerHTML = `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${vm[1]}?autoplay=1" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`; }
+      else if (dm) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.dailymotion.com/embed/video/${dm[1]}?autoplay=1" frameborder="0" allowfullscreen allow="autoplay"></iframe>`; }
+      else if (tt) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.tiktok.com/embed/v2/${tt[1]}" frameborder="0" allowfullscreen></iframe>`; }
+      else if (/facebook\.com|fb\.watch/i.test(url)) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=1" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`; }
       else if (gd) { box.innerHTML = `<iframe class="w-full h-full" src="https://drive.google.com/file/d/${gd[1]}/preview" frameborder="0" allowfullscreen></iframe>`; }
       else if (/\.m3u8(\?|$)/i.test(url)) {
         box.innerHTML = '<video id="hlsVid" class="w-full h-full bg-black" controls autoplay playsinline></video>';
@@ -232,8 +251,16 @@
             if (hlsInst.levels && hlsInst.levels.length > 1) { qSel.innerHTML = '<option value="-1">⚙️ تلقائي</option>' + hlsInst.levels.map((l, i) => `<option value="${i}">${l.height ? l.height + 'p' : 'جودة ' + (i + 1)}</option>`).join(''); qSel.classList.remove('hidden'); }
           });
         } else { v.src = url; }
-      } else if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(url)) { box.innerHTML = `<video class="w-full h-full bg-black" src="${escapeHtml(url)}" controls autoplay playsinline></video>`; }
-      else { box.innerHTML = `<iframe class="w-full h-full bg-white" src="${escapeHtml(url)}" frameborder="0" allowfullscreen></iframe>`; }
+      } else if (/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(url) || /dropbox\.com.*raw=1/i.test(url)) {
+        box.innerHTML = `<video class="w-full h-full bg-black" src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
+      } else {
+        box.innerHTML = `<iframe class="w-full h-full bg-white" src="${escapeHtml(url)}" frameborder="0" allowfullscreen></iframe>`;
+      }
+    }
+    function downloadCurrentVideo() {
+      const dl = getDirectDownloadUrl(currentPlayerUrl);
+      if (dl) { const a = document.createElement('a'); a.href = dl; a.download = 'ourika-video'; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); }
+      else { alert("التحميل المباشر متاح لروابط الفيديو المباشرة (MP4 / Google Drive / Dropbox). أما البث المباشر ويوتيوب وفيسبوك فتُفتح عبر زر 🌐 خارجي."); }
     }
     function changeQuality(val) { if (hlsInst && !isNaN(val)) { hlsInst.currentLevel = parseInt(val, 10); } else if (val && val.startsWith('http')) { loadPlayerSource(val); } }
     function closePlayer() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerModalBox').classList.remove('player-expanded'); document.getElementById('expandBtn').innerText = '⤢ تكبير'; document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }function applyAppSettings() {
@@ -244,15 +271,15 @@
       const dlOk = !!(appSettings.downloadEnabled && appSettings.downloadAppUrl);
       document.getElementById('downloadAppCard').classList.toggle('hidden', !dlOk);
       if (dlOk) { document.getElementById('downloadAppText').innerText = appSettings.downloadAppText || "نسخة الهاتف والتلفاز جاهزة."; document.getElementById('downloadAppBtn').href = safeUrl(appSettings.downloadAppUrl); }
-      window.OURIKA_ADMOB = { appId: appSettings.admobAppId || "", bannerId: appSettings.admobBannerId || "", interstitialId: appSettings.admobInterstitialId || "" };
-      if (window.AndroidAds && appSettings.adsEnabled && appSettings.admobBannerId) { try { window.AndroidAds.loadBanner(appSettings.admobBannerId); } catch(e) {} }
+      window.OURIKA_ADMOB = { appId: appSettings.admobAppId || "", appOpenId: appSettings.admobAppOpenId || "", bannerId: appSettings.admobBannerId || "", interstitialId: appSettings.admobInterstitialId || "", rewardedId: appSettings.admobRewardedId || "", rewardedInterstitialId: appSettings.admobRewardedInterstitialId || "", nativeId: appSettings.admobNativeId || "" };
+      if (window.AndroidAds && appSettings.adsEnabled) { try { if (window.AndroidAds.initAll) window.AndroidAds.initAll(JSON.stringify(window.OURIKA_ADMOB)); else if (appSettings.admobBannerId && window.AndroidAds.loadBanner) window.AndroidAds.loadBanner(appSettings.admobBannerId); } catch(e) {} }
       const slot = document.getElementById('adBannerSlot');
       if (appSettings.adsEnabled && (appSettings.adBannerImg || appSettings.adBannerText)) {
         slot.classList.remove('hidden'); document.getElementById('adBannerLink').href = safeUrl(appSettings.adBannerLink);
         const img = document.getElementById('adBannerImg'), txt = document.getElementById('adBannerText');
         if (appSettings.adBannerImg) { img.src = appSettings.adBannerImg; img.classList.remove('hidden'); img.style.display = 'block'; } else img.classList.add('hidden');
         if (appSettings.adBannerText) { txt.innerText = appSettings.adBannerText; txt.classList.remove('hidden'); } else txt.classList.add('hidden');
-        document.getElementById('admobTag').innerText = appSettings.admobBannerId ? "AdMob Ready" : "";
+        document.getElementById('admobTag').innerText = (appSettings.admobBannerId || appSettings.admobAppId) ? "AdMob Ready" : "";
       } else slot.classList.add('hidden');
       checkAppUpdate(false);
     }
@@ -284,10 +311,10 @@
 
     function renderMatches() {
       const c = document.getElementById('matchesContainer');
-      if (!matchesList.length) { c.innerHTML = '<div class="text-center py-4 text-gray-400 text-xs col-span-full bg-white rounded-xl border">لا توجد مباريات مضافة حالياً.</div>'; return; }
+      if (!matchesList.length) { c.innerHTML = '<div class="text-center py-4 text-gray-400 text-xs col-span-full bg-white rounded-xl border">لا يوجد بث مباشر مضاف حالياً.</div>'; return; }
       c.innerHTML = matchesList.map(m => {
-        const b = m.status === 'مباشر الآن' ? 'bg-red-600 text-white animate-pulse' : (m.status === 'انتهت' ? 'bg-gray-200 text-gray-600' : 'bg-amber-100 text-amber-800');
-        return `<div class="bg-white rounded-2xl p-4 shadow-sm border space-y-2.5"><div class="flex justify-between items-center text-[11px]"><span class="text-gray-500 font-bold">🏆 ${escapeHtml(m.league || 'مباراة')}</span><span class="px-2.5 py-0.5 rounded-full font-bold ${b}">${escapeHtml(m.status)}</span></div><div class="flex items-center justify-between text-center gap-2 py-1"><div class="flex-1 font-bold text-sm">${escapeHtml(m.team1)}</div><div class="bg-emerald-50 text-emerald-700 font-extrabold text-xs px-3 py-1 rounded-lg border border-emerald-200">🕒 ${escapeHtml(m.matchTime)}</div><div class="flex-1 font-bold text-sm">${escapeHtml(m.team2)}</div></div>${m.link ? `<div class="grid grid-cols-2 gap-2 pt-1"><button onclick="openMatchPlayer('${m.id}')" class="bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">▶️ مشغل داخلي</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="text-center bg-gray-100 text-gray-800 border text-xs font-bold py-2 rounded-xl">🌐 خارجي</a></div>` : ''}</div>`;
+        const b = m.status === 'مباشر الآن' ? 'bg-red-600 text-white animate-pulse' : (m.status === 'انتهى' || m.status === 'انتهت' ? 'bg-gray-200 text-gray-600' : 'bg-amber-100 text-amber-800');
+        return `<div class="bg-white rounded-2xl p-4 shadow-sm border space-y-2.5"><div class="flex justify-between items-center text-[11px]"><span class="text-gray-500 font-bold">🔴 ${escapeHtml(m.league || 'مباشر')}</span><span class="px-2.5 py-0.5 rounded-full font-bold ${b}">${escapeHtml(m.status)}</span></div><div class="flex items-center justify-between text-center gap-2 py-1"><div class="flex-1 font-bold text-sm">${escapeHtml(m.team1)}</div><div class="bg-red-50 text-red-700 font-extrabold text-xs px-3 py-1 rounded-lg border border-red-200">🕒 ${escapeHtml(m.matchTime)}</div><div class="flex-1 font-bold text-sm">${escapeHtml(m.team2)}</div></div>${m.link ? `<div class="grid grid-cols-2 gap-2 pt-1"><button onclick="openMatchPlayer('${m.id}')" class="bg-red-600 text-white text-xs font-bold py-2 rounded-xl">▶️ مشغل داخلي</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="text-center bg-gray-100 text-gray-800 border text-xs font-bold py-2 rounded-xl">🌐 خارجي</a></div>` : ''}</div>`;
       }).join('');
     }
 
@@ -295,8 +322,8 @@
       const c = document.getElementById('mediaContainer'), f = mediaList.filter(m => currentMediaType === 'الكل' || m.mediaType === currentMediaType);
       if (!f.length) { c.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm bg-white rounded-2xl border p-6 col-span-full">لا يوجد محتوى حالياً.</div>'; return; }
       c.innerHTML = f.map(m => {
-        const ic = m.mediaType === 'قنوات' ? '📺' : (m.mediaType === 'أفلام' ? '🎬' : (m.mediaType === 'أخبار' ? '📰' : '📹'));
-        return `<article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col justify-between">${m.image ? `<img src="${escapeHtml(m.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-gray-100">` : ''}<div class="p-4 space-y-2"><span class="inline-block bg-gray-100 text-gray-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${ic} ${escapeHtml(m.mediaType)}</span><h3 class="font-bold text-base text-gray-900">${escapeHtml(m.title)}</h3>${m.description ? `<p class="text-xs text-gray-600">${escapeHtml(m.description)}</p>` : ''}<div class="grid grid-cols-2 gap-2 pt-1"><button onclick="openMediaPlayer('${m.id}')" class="bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl shadow">▶️ مشغل داخلي</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="text-center bg-gray-100 text-gray-800 border text-xs font-bold py-2.5 rounded-xl">🌐 خارجي</a></div></div></article>`;
+        const ic = m.mediaType === 'قنوات' ? '📺' : (m.mediaType === 'أفلام' ? '🎬' : (m.mediaType === 'أخبار' ? '📰' : '📹')), dl = getDirectDownloadUrl(m.link);
+        return `<article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col justify-between">${m.image ? `<img src="${escapeHtml(m.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-gray-100">` : ''}<div class="p-4 space-y-2"><span class="inline-block bg-gray-100 text-gray-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${ic} ${escapeHtml(m.mediaType)}</span><h3 class="font-bold text-base text-gray-900">${escapeHtml(m.title)}</h3>${m.description ? `<p class="text-xs text-gray-600">${escapeHtml(m.description)}</p>` : ''}<div class="flex gap-1.5 pt-1"><button onclick="openMediaPlayer('${m.id}')" class="flex-1 bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl shadow">▶️ داخلي</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="flex-1 text-center bg-gray-100 text-gray-800 border text-xs font-bold py-2.5 rounded-xl">🌐 خارجي</a>${dl ? `<a href="${escapeHtml(dl)}" download target="_blank" class="bg-amber-500 text-white text-xs font-bold px-3 py-2.5 rounded-xl">⬇️</a>` : ''}</div></div></article>`;
       }).join('');
     }
 
