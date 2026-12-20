@@ -90,13 +90,13 @@
           <button data-mtype="أخبار" onclick="setMediaType('أخبار')" class="mtype-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📰 أخبار</button>
         </div>
 
-        <!-- قسم قنوات IPTV -->
-        <div id="iptvUserBox" class="space-y-2">
+        <div id="iptvUserBox" class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-xs text-gray-800">📡 قنوات IPTV</h3>
-            <input id="iptvUserSearch" type="text" oninput="renderUserIptv()" placeholder="🔍 بحث في IPTV..." class="bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs w-44">
+            <h3 class="font-bold text-xs text-red-700">📡 قنوات IPTV بالصور</h3>
+            <input id="iptvUserSearch" type="text" oninput="renderUserIptv()" placeholder="🔍 ابحث عن قناة..." class="bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs w-44">
           </div>
-          <div id="iptvUserContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
+          <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
         </div>
 
         <div id="mediaContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-8 text-gray-400 text-sm col-span-full">جاري التحميل...</div></div>
@@ -192,7 +192,7 @@
   <script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     const APP_VERSION = "1.0", ADMIN_WHATSAPP = "212715911036", ADMIN_PHONE = "0715911036";
-    let db = null, posts = [], mediaList = [], matchesList = [], affList = [], iptvSaved = [], iptvImported = [], renderedUserIptv = [], appSettings = null, hlsInst = null, mtsInst = null, currentPlayerUrl = '', currentCategory = 'الكل', currentMediaType = 'الكل', selectedProductForOrder = null;
+    let db = null, posts = [], mediaList = [], matchesList = [], affList = [], iptvSaved = [], iptvImported = [], renderedUserIptv = [], userIptvGroupsArr = ['الكل'], userIptvGroup = 'الكل', appSettings = null, hlsInst = null, mtsInst = null, currentPlayerUrl = '', currentCategory = 'الكل', currentMediaType = 'الكل', selectedProductForOrder = null;
     document.getElementById('currentVerLabel').innerText = APP_VERSION;
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function safeUrl(u) { u = (u || '').trim(); if (!u || /^javascript:/i.test(u)) return '#'; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
@@ -316,15 +316,23 @@
       document.getElementById('mediaContainer').classList.toggle('hidden', tp === 'IPTV');
       renderUserIptv(); renderMedia();
     }
+    function setUserIptvGroup(idx) { userIptvGroup = userIptvGroupsArr[idx] || 'الكل'; renderUserIptv(); }
 
     function renderUserIptv() {
       const all = [...iptvSaved, ...iptvImported], box = document.getElementById('iptvUserBox'), c = document.getElementById('iptvUserContainer');
-      if (!all.length) { if (currentMediaType === 'IPTV') { c.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs col-span-full bg-white rounded-xl border">لا توجد قنوات IPTV مضافة حالياً.</div>'; } else { box.classList.add('hidden'); } return; }
+      if (!all.length) {
+        document.getElementById('userIptvGroups').innerHTML = '';
+        if (currentMediaType === 'IPTV') c.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs col-span-full bg-white rounded-xl border">لا توجد قنوات IPTV مضافة حالياً.</div>';
+        else box.classList.add('hidden');
+        return;
+      }
       if (currentMediaType === 'IPTV' || currentMediaType === 'الكل') box.classList.remove('hidden');
+      userIptvGroupsArr = ['الكل', ...new Set(all.map(x => x.group || 'IPTV'))].slice(0, 25);
+      document.getElementById('userIptvGroups').innerHTML = userIptvGroupsArr.map((g, idx) => `<button onclick="setUserIptvGroup(${idx})" class="${userIptvGroup === g ? 'bg-red-600 text-white' : 'bg-white text-gray-700 border'} px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">${escapeHtml(g)}</button>`).join('');
       const q = (document.getElementById('iptvUserSearch').value || '').toLowerCase();
-      renderedUserIptv = all.filter(x => (x.name || '').toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q));
-      const limit = currentMediaType === 'IPTV' ? 150 : 12;
-      c.innerHTML = renderedUserIptv.slice(0, limit).map((ch, i) => `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2 shadow-sm"><div class="min-w-0 flex-1"><span class="text-[10px] bg-gray-900 text-emerald-400 px-2 py-0.5 rounded font-bold">${escapeHtml(ch.group || 'IPTV')}</span><p class="font-bold text-xs mt-1 truncate">${escapeHtml(ch.name)}</p></div><div class="flex gap-1 shrink-0"><button onclick="openIptvUser(${i})" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">▶️</button><a href="${escapeHtml(safeUrl(ch.url))}" target="_blank" class="bg-gray-100 text-gray-800 border px-2.5 py-1.5 rounded-lg text-xs font-bold">🌐</a></div></div>`).join('');
+      renderedUserIptv = all.filter(x => (userIptvGroup === 'الكل' || (x.group || 'IPTV') === userIptvGroup) && ((x.name || '').toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q)));
+      const limit = currentMediaType === 'IPTV' || userIptvGroup !== 'الكل' || q ? 300 : 30;
+      c.innerHTML = renderedUserIptv.slice(0, limit).map((ch, i) => `<button onclick="openIptvUser(${i})" class="bg-white rounded-2xl border-2 border-red-600 p-2 shadow-sm flex flex-col items-center justify-between text-center hover:scale-[1.02] transition"><div class="w-full h-14 flex items-center justify-center overflow-hidden">${ch.logo ? `<img src="${escapeHtml(ch.logo)}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" class="max-h-14 max-w-full object-contain">` : ''}<span class="${ch.logo ? 'hidden ' : ''}text-2xl">📺</span></div><p class="text-[11px] font-bold text-gray-800 truncate w-full mt-1">${escapeHtml(ch.name)}</p></button>`).join('');
     }
 
     function renderPosts() {
