@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة Ourika Shopping | لوحة الأدمن</title>
+  <title>إدارة Ourika TV | لوحة الأدمن</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -17,14 +17,14 @@
     .aspect-9-16 { aspect-ratio: 9 / 16; }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .inp { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; font-size: 14px; outline: none; }
-    .btn-main { width: 100%; background: #059669; color: #fff; font-weight: 700; padding: 12px; border-radius: 12px; }
+    .btn-main { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 12px; border-radius: 12px; }
     .player-expanded { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; border-radius: 0 !important; z-index: 60 !important; }
   </style>
 </head>
 <body class="text-gray-800">
   <div id="authSection" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-md border space-y-4">
-      <div class="text-center"><div class="w-12 h-12 bg-emerald-600 text-white font-extrabold rounded-xl flex items-center justify-center mx-auto text-xl mb-2">OS</div><h1 class="text-lg font-bold">لوحة تحكم الأدمن</h1><p class="text-xs text-gray-500">Ourika Shopping</p></div>
+      <div class="text-center"><div class="w-12 h-12 bg-purple-700 text-yellow-300 font-extrabold rounded-xl flex items-center justify-center mx-auto text-xl mb-2">OT</div><h1 class="text-lg font-bold">لوحة تحكم الأدمن</h1><p class="text-xs text-gray-500">Ourika TV</p></div>
       <div id="envWarning" class="hidden bg-amber-50 text-amber-800 border border-amber-200 text-xs p-2.5 rounded-xl text-center"></div>
       <div id="authError" class="hidden bg-red-50 text-red-600 border border-red-200 text-xs p-2.5 rounded-xl text-center"></div>
       <form onsubmit="loginAdmin(event)" class="space-y-3">
@@ -36,110 +36,100 @@
   </div>
 
   <div id="adminSection" class="hidden">
-    <header class="bg-gray-900 text-white sticky top-0 z-40 shadow">
+    <header class="bg-[#1b1438] text-white sticky top-0 z-40 shadow">
       <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div><h1 class="font-bold text-base">⚙️ إدارة Ourika Shopping</h1><p class="text-[11px] text-gray-400">متصل بـ ourika-shopping</p></div>
+        <div><h1 class="font-bold text-base">⚙️ إدارة Ourika TV</h1><p class="text-[11px] text-purple-300">متصل بـ ourika-shopping</p></div>
         <div class="flex items-center gap-2">
-          <a href="index.html" target="_blank" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">👁️ السوق</a>
+          <a href="index.html" target="_blank" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">👁️ التطبيق</a>
           <button onclick="logoutAdmin()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">خروج</button>
         </div>
       </div>
-      <div class="max-w-2xl mx-auto flex overflow-x-auto hide-scrollbar bg-gray-800 text-[11px] font-bold whitespace-nowrap px-2">
-        <button onclick="switchAdminTab('publish')" id="atab-publish" class="px-3 py-2.5 border-b-2 border-emerald-400 text-emerald-400">➕ منتج</button>
-        <button onclick="switchAdminTab('media')" id="atab-media" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">📺 قنوات وميديا</button>
+      <div class="max-w-2xl mx-auto flex overflow-x-auto hide-scrollbar bg-[#130d2a] text-[11px] font-bold whitespace-nowrap px-2">
+        <button onclick="switchAdminTab('matches')" id="atab-matches" class="px-3 py-2.5 border-b-2 border-yellow-400 text-yellow-300">⚽ مباريات</button>
+        <button onclick="switchAdminTab('media')" id="atab-media" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🎬 أفلام ومسلسلات</button>
         <button onclick="switchAdminTab('iptv')" id="atab-iptv" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">📡 IPTV</button>
-        <button onclick="switchAdminTab('matches')" id="atab-matches" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🔴 مباشر</button>
         <button onclick="switchAdminTab('affiliate')" id="atab-affiliate" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🏷️ أفلييت</button>
-        <button onclick="switchAdminTab('manage')" id="atab-manage" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">📦 (<span id="postsCount">0</span>)</button>
-        <button onclick="switchAdminTab('orders')" id="atab-orders" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">🚚 (<span id="ordersCount">0</span>)</button>
         <button onclick="switchAdminTab('settings')" id="atab-settings" class="px-3 py-2.5 border-b-2 border-transparent text-gray-300">⚙️ إعدادات وAdMob</button>
       </div>
     </header>
 
     <main class="max-w-2xl mx-auto p-4 space-y-4">
-      <section id="asec-publish" class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
-          <label class="block text-xs font-bold text-emerald-800">📢 لصق سريع من قناة الواتساب:</label>
-          <textarea id="quickPaste" rows="2" placeholder="الصق نص القناة هنا..." class="w-full bg-white border rounded-xl p-2 text-xs"></textarea>
-          <button type="button" onclick="parseWhatsAppPost()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">تعبئة تلقائية</button>
+      <section id="asec-matches" class="space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
+          <h2 class="font-bold text-sm text-purple-700">⚽ إضافة مباراة أو بث مباشر</h2>
+          <form onsubmit="publishMatch(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2"><input id="mtTeam1" required type="text" placeholder="الفريق الأول" class="inp"><input id="mtTeam2" required type="text" placeholder="الفريق الثاني" class="inp"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mtTime" required type="text" placeholder="التوقيت (20:00)" class="inp">
+              <select id="mtStatus" class="inp"><option value="مباشر الآن">🔴 مباشر الآن</option><option value="قريباً">⏳ قريباً</option><option value="انتهى">✅ انتهى</option></select>
+            </div>
+            <input id="mtLeague" type="text" placeholder="البطولة والقناة الناقلة" class="inp">
+            <input id="mtLink" type="text" placeholder="رابط البث المباشر HD (أي رابط فيديو أو بث)" class="inp">
+            <div class="grid grid-cols-2 gap-2"><input id="mtLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs"><input id="mtLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs"></div>
+            <button type="submit" id="mtPublishBtn" class="btn-main bg-red-600">🔴 نشر المباراة</button>
+          </form>
         </div>
-        <form onsubmit="publishPost(event)" class="space-y-3">
-          <input id="pTitle" required type="text" placeholder="عنوان المنتج أو الخدمة" class="inp">
-          <div class="grid grid-cols-2 gap-2">
-            <select id="pCat" class="inp"><option value="بيع وشراء">بيع وشراء</option><option value="منتجات محلية">منتجات محلية</option><option value="نقل وتوصيل">نقل وتوصيل</option><option value="عقار وكراء">عقار وكراء</option></select>
-            <input id="pPrice" required type="text" placeholder="الثمن (150 درهم)" class="inp">
-          </div>
-          <input id="pLocation" type="text" value="أوريكا" placeholder="المنطقة" class="inp">
-          <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-            <label class="block text-xs font-bold text-gray-700">📸 صورة المنتج (9:16):</label>
-            <input id="pImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'pImage','imgPreview','imgStatus')" class="w-full text-xs file:bg-emerald-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-            <p id="imgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
-            <img id="imgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
-            <input id="pImage" type="text" placeholder="أو رابط صورة مباشر https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
-          </div>
-          <textarea id="pDesc" required rows="3" placeholder="تفاصيل المنتج..." class="inp"></textarea>
-          <button type="submit" id="publishBtn" class="btn-main">🚀 نشر في السوق</button>
-        </form>
+        <div id="matchesManageList" class="space-y-2"></div>
       </section>
 
       <section id="asec-media" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm">📺 إضافة قناة / فيلم / فيديو / خبر</h2>
+          <h2 class="font-bold text-sm text-purple-700">🎬 إضافة فيلم / مسلسل / قناة</h2>
           <form onsubmit="publishMedia(event)" class="space-y-3">
-            <select id="mType" class="inp"><option value="قنوات">📺 قناة (قنوات)</option><option value="أفلام">🎬 فيلم (أفلام)</option><option value="فيديوهات">📹 فيديو (فيديوهات)</option><option value="أخبار">📰 خبر (أخبار)</option></select>
-            <input id="mTitle" required type="text" placeholder="الاسم أو العنوان" class="inp">
-            <input id="mLink" required type="text" placeholder="الرابط HD (يوتيوب، فيسبوك، تيك توك، درايف، mp4، m3u8...)" class="inp">
+            <select id="mType" class="inp"><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option><option value="قنوات">📡 قنوات</option></select>
+            <input id="mTitle" required type="text" placeholder="اسم الفيلم أو المسلسل" class="inp">
+            <input id="mLink" required type="text" placeholder="الرابط HD (يوتيوب، فيسبوك، درايف، mp4، m3u8...)" class="inp">
             <div class="grid grid-cols-2 gap-2"><input id="mLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs"><input id="mLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs"></div>
             <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-              <label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف أو شعار القناة:</label>
-              <input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus')" class="w-full text-xs file:bg-emerald-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-              <p id="mImgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
+              <label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف (9:16):</label>
+              <input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus')" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
+              <p id="mImgStatus" class="text-[11px] text-purple-700 font-bold"></p>
               <img id="mImgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
               <input id="mImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
             </div>
-            <input id="mDesc" type="text" placeholder="وصف قصير (اختياري)" class="inp">
-            <button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر في القنوات والميديا</button>
+            <input id="mDesc" type="text" placeholder="وصف قصير أو رقم الحلقة/الموسم (اختياري)" class="inp">
+            <button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر</button>
           </form>
         </div>
         <div id="mediaManageList" class="space-y-2"></div>
       </section><section id="asec-iptv" class="hidden space-y-4">
-        <div class="bg-gray-900 text-white rounded-2xl p-4 space-y-3 shadow">
-          <h2 class="font-bold text-sm text-emerald-400">📡 إدارة قنوات IPTV (بالصور)</h2>
+        <div class="bg-[#1b1438] text-white rounded-2xl p-4 space-y-3 shadow">
+          <h2 class="font-bold text-sm text-yellow-300">📡 إدارة قنوات IPTV (تظهر بالصور في التطبيق)</h2>
 
-          <div class="bg-emerald-950/60 border border-dashed border-emerald-400 p-3 rounded-xl space-y-2">
-            <label class="block text-xs font-bold text-emerald-300">📂 تحميل مستند قنوات من الهاتف (M3U / M3U8 / TXT):</label>
+          <div class="bg-purple-950/60 border border-dashed border-purple-400 p-3 rounded-xl space-y-2">
+            <label class="block text-xs font-bold text-purple-200">📂 تحميل مستند قنوات من الهاتف (M3U / M3U8 / TXT):</label>
             <input id="iptvFileInput" type="file" accept=".m3u,.m3u8,.txt,text/plain,*/*" onchange="handleIptvFile(event)" class="w-full text-xs text-white file:bg-emerald-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
             <p id="iptvFileStatus" class="text-[11px] text-emerald-300 font-bold"></p>
           </div>
 
-          <div class="space-y-2 bg-gray-800 p-3 rounded-xl">
+          <div class="space-y-2 bg-[#130d2a] p-3 rounded-xl">
             <label class="block text-xs font-bold">🔗 أو استيراد قائمة M3U من رابط:</label>
             <div class="flex gap-2">
-              <input id="iptvUrlInput" type="text" placeholder="https://.../playlist.m3u8" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white">
+              <input id="iptvUrlInput" type="text" placeholder="https://.../playlist.m3u8" class="flex-1 bg-[#0f0b1e] border border-purple-800 rounded-xl px-3 py-2 text-xs text-white">
               <button type="button" onclick="fetchM3uUrl()" class="bg-emerald-600 text-white text-xs font-bold px-3 rounded-xl shrink-0">📥 جلب</button>
             </div>
           </div>
 
-          <div class="space-y-2 bg-gray-800 p-3 rounded-xl">
-            <label class="block text-xs font-bold">📋 أو الصق نص ملف M3U هنا:</label>
-            <textarea id="iptvM3uText" rows="2" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://...&quot;,beIN SPORTS 1&#10;https://..." class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2 text-xs text-white"></textarea>
+          <div class="space-y-2 bg-[#130d2a] p-3 rounded-xl">
+            <label class="block text-xs font-bold">📋 أو الصق نص M3U هنا:</label>
+            <textarea id="iptvM3uText" rows="2" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://...&quot;,beIN SPORTS 1&#10;https://..." class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"></textarea>
             <div class="flex gap-2">
-              <button type="button" onclick="importM3uText()" class="flex-1 bg-blue-600 text-white text-xs font-bold py-2 rounded-xl">استيراد ونشر للجميع</button>
-              <button type="button" onclick="clearImportedM3u()" class="bg-red-600/80 text-white text-xs font-bold px-3 py-2 rounded-xl">مسح القائمة</button>
+              <button type="button" onclick="importM3uText()" class="flex-1 bg-purple-600 text-white text-xs font-bold py-2 rounded-xl">استيراد ونشر</button>
+              <button type="button" onclick="clearImportedM3u()" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-xl">مسح القائمة</button>
             </div>
           </div>
 
-          <form onsubmit="addSingleIptv(event)" class="space-y-2 bg-gray-800 p-3 rounded-xl">
+          <form onsubmit="addSingleIptv(event)" class="space-y-2 bg-[#130d2a] p-3 rounded-xl">
             <label class="block text-xs font-bold">➕ إضافة قناة IPTV واحدة بالصورة:</label>
             <div class="grid grid-cols-2 gap-2">
-              <input id="iptvName" required type="text" placeholder="اسم القناة (beIN 1)" class="bg-gray-900 border border-gray-700 rounded-xl p-2 text-xs text-white">
-              <input id="iptvGroup" type="text" placeholder="الفئة (beIN SPORTS)" class="bg-gray-900 border border-gray-700 rounded-xl p-2 text-xs text-white">
+              <input id="iptvName" required type="text" placeholder="اسم القناة (beIN 1)" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
+              <input id="iptvGroup" type="text" placeholder="الفئة (BEIN SPORT)" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
             </div>
-            <input id="iptvStreamUrl" required type="text" placeholder="رابط البث (.m3u8 / .ts / Xtream)" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2 text-xs text-white">
+            <input id="iptvStreamUrl" required type="text" placeholder="رابط البث (.m3u8 / .ts / Xtream)" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
             <input id="iptvLogoFile" type="file" accept="image/*" onchange="handleImageFile(event,'iptvLogo','iptvLogoPrev','iptvLogoStat',300)" class="w-full text-xs text-gray-300 file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1 file:rounded-lg file:font-bold">
             <p id="iptvLogoStat" class="text-[10px] text-emerald-400 font-bold"></p>
             <img id="iptvLogoPrev" class="hidden h-14 mx-auto object-contain bg-white rounded-lg p-1" alt="">
-            <input id="iptvLogo" type="text" placeholder="أو رابط شعار القناة https://... (اختياري)" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2 text-xs text-white">
+            <input id="iptvLogo" type="text" placeholder="أو رابط شعار القناة https://... (اختياري)" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
             <button id="iptvAddBtn" type="submit" class="w-full bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">حفظ القناة بالصورة</button>
           </form>
         </div>
@@ -147,24 +137,6 @@
         <input id="iptvSearch" type="text" oninput="renderIptvList()" placeholder="🔍 ابحث في قنوات IPTV..." class="inp bg-white">
         <div id="iptvGroupChips" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
         <div id="iptvList" class="grid grid-cols-3 md:grid-cols-5 gap-2.5"></div>
-      </section>
-
-      <section id="asec-matches" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm text-red-600">🔴 إضافة بث مباشر (مباشر)</h2>
-          <form onsubmit="publishMatch(event)" class="space-y-3">
-            <div class="grid grid-cols-2 gap-2"><input id="mtTeam1" required type="text" placeholder="الفريق الأول / العنوان" class="inp"><input id="mtTeam2" required type="text" placeholder="الفريق الثاني / القناة" class="inp"></div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="mtTime" required type="text" placeholder="التوقيت (20:00)" class="inp">
-              <select id="mtStatus" class="inp"><option value="مباشر الآن">🔴 مباشر الآن</option><option value="قريباً">⏳ قريباً</option><option value="انتهى">✅ انتهى</option></select>
-            </div>
-            <input id="mtLeague" type="text" placeholder="البطولة / المصدر" class="inp">
-            <input id="mtLink" type="text" placeholder="رابط البث المباشر HD" class="inp">
-            <div class="grid grid-cols-2 gap-2"><input id="mtLink480" type="text" placeholder="رابط 480p (اختياري)" class="inp text-xs"><input id="mtLink360" type="text" placeholder="رابط 360p (اختياري)" class="inp text-xs"></div>
-            <button type="submit" id="mtPublishBtn" class="btn-main bg-red-600">🔴 نشر في قسم مباشر</button>
-          </form>
-        </div>
-        <div id="matchesManageList" class="space-y-2"></div>
       </section>
 
       <section id="asec-affiliate" class="hidden space-y-4">
@@ -177,19 +149,16 @@
             <input id="afLink" required type="text" placeholder="رابط الأفلييت الخاص بك https://..." class="inp">
             <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
               <label class="block text-xs font-bold text-gray-700">📸 صورة العرض (9:16):</label>
-              <input id="afImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'afImage','afImgPreview','afImgStatus')" class="w-full text-xs file:bg-emerald-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-              <p id="afImgStatus" class="text-[11px] text-emerald-700 font-bold"></p>
+              <input id="afImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'afImage','afImgPreview','afImgStatus')" class="w-full text-xs file:bg-orange-500 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
+              <p id="afImgStatus" class="text-[11px] text-orange-700 font-bold"></p>
               <img id="afImgPreview" class="hidden w-40 mx-auto aspect-9-16 object-cover rounded-xl border" alt="">
               <input id="afImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
             </div>
-            <button type="submit" id="afPublishBtn" class="btn-main">🏷️ نشر عرض الأفلييت</button>
+            <button type="submit" id="afPublishBtn" class="btn-main bg-orange-500">🏷️ نشر عرض الأفلييت</button>
           </form>
         </div>
         <div id="affManageList" class="space-y-2"></div>
       </section>
-
-      <section id="asec-manage" class="hidden space-y-3"></section>
-      <section id="asec-orders" class="hidden space-y-3"></section>
 
       <section id="asec-settings" class="hidden space-y-4">
         <form onsubmit="saveAppSettings(event)" class="space-y-4">
@@ -201,15 +170,15 @@
             <input id="setLiveImg" type="text" placeholder="رابط صورة البث (اختياري)" class="inp text-xs">
           </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-emerald-700">⬇️ مكان تحميل التطبيق</h2>
-            <label class="flex items-center gap-2 text-xs font-bold"><input id="setDownloadEnabled" type="checkbox" class="w-4 h-4"> إظهار زر تحميل التطبيق</label>
-            <input id="setDownloadUrl" type="text" placeholder="رابط تحميل التطبيق (APK / Google Play)" class="inp"><input id="setDownloadText" type="text" placeholder="وصف التحميل" class="inp">
+            <h2 class="font-bold text-sm text-emerald-700">⬇️ رابط تحميل التطبيق</h2>
+            <label class="flex items-center gap-2 text-xs font-bold"><input id="setDownloadEnabled" type="checkbox" class="w-4 h-4"> إظهار زر التحميل في الأعلى</label>
+            <input id="setDownloadUrl" type="text" placeholder="رابط تحميل التطبيق (APK / Google Play)" class="inp">
           </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
             <h2 class="font-bold text-sm">🔄 تحديث التطبيق</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setUpdateEnabled" type="checkbox" class="w-4 h-4"> تفعيل إشعار التحديث</label>
             <label class="flex items-center gap-2 text-xs font-bold text-red-600"><input id="setForceUpdate" type="checkbox" class="w-4 h-4"> تحديث إجباري</label>
-            <input id="setLatestVer" type="text" placeholder="الإصدار الجديد (1.1)" class="inp"><input id="setUpdateUrl" type="text" placeholder="رابط التحديث" class="inp">
+            <input id="setLatestVer" type="text" placeholder="الإصدار الجديد (مثال: 2.1)" class="inp"><input id="setUpdateUrl" type="text" placeholder="رابط التحديث" class="inp">
             <textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="inp"></textarea>
           </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
@@ -231,7 +200,7 @@
   </div>
 
   <div id="iptvPlayerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-6">
-    <div id="iptvPlayerBox" class="max-w-4xl w-full mx-auto bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl flex flex-col">
+    <div id="iptvPlayerBox" class="max-w-4xl w-full mx-auto bg-gray-900 rounded-2xl overflow-hidden border border-purple-700 shadow-2xl flex flex-col">
       <div class="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 text-white shrink-0">
         <h3 id="iptvPlayerTitle" class="text-xs font-bold truncate flex-1">مشغل IPTV الداخلي</h3>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -246,7 +215,7 @@
     </div>
   </div><script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
-    let auth = null, db = null, iptvSaved = [], iptvImported = [], renderedIptv = [], adminIptvGroup = 'الكل', hlsInst = null, mtsInst = null;
+    let auth = null, db = null, iptvSaved = [], iptvImported = [], renderedIptv = [], adminIptvGroupsArr = ['الكل'], adminIptvGroup = 'الكل', hlsInst = null, mtsInst = null;
     try { iptvImported = JSON.parse(localStorage.getItem('ourika_admin_iptv') || '[]'); } catch(e) {}
     function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
     if (!['http:', 'https:'].includes(window.location.protocol)) showEnvWarning("⚠️ افتح الملف من رابط GitHub Pages في Chrome.");
@@ -294,21 +263,15 @@
       btn.disabled = false; btn.innerText = "دخول للوحة التحكم";
     }
     function logoutAdmin() { if (auth) auth.signOut(); }
-    function switchAdminTab(t) { ['publish', 'media', 'iptv', 'matches', 'affiliate', 'manage', 'orders', 'settings'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "px-3 py-2.5 border-b-2 border-transparent text-gray-300"; }); document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "px-3 py-2.5 border-b-2 border-emerald-400 text-emerald-400"; }
-    function parseWhatsAppPost() {
-      const t = document.getElementById('quickPaste').value.trim(); if (!t) return;
-      const lines = t.split('\n').filter(l => l.trim() !== ''), pm = t.match(/(\d+\s*(درهم|dh|mad))/i);
-      document.getElementById('pTitle').value = lines[0] || ''; if (pm) document.getElementById('pPrice').value = pm[0];
-      document.getElementById('pDesc').value = lines.slice(1).join('\n') || t;
-    }
+    function switchAdminTab(t) { ['matches', 'media', 'iptv', 'affiliate', 'settings'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "px-3 py-2.5 border-b-2 border-transparent text-gray-300"; }); document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "px-3 py-2.5 border-b-2 border-yellow-400 text-yellow-300"; }
 
-    async function publishPost(e) {
-      e.preventDefault(); const b = document.getElementById('publishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
+    async function publishMatch(e) {
+      e.preventDefault(); const b = document.getElementById('mtPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
       try {
-        await db.collection('posts').add({ title: document.getElementById('pTitle').value.trim(), category: document.getElementById('pCat').value, price: document.getElementById('pPrice').value.trim(), location: document.getElementById('pLocation').value.trim() || "أوريكا", image: document.getElementById('pImage').value.trim(), description: document.getElementById('pDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        e.target.reset(); document.getElementById('quickPaste').value = ''; document.getElementById('imgStatus').innerText = ''; document.getElementById('imgPreview').classList.add('hidden'); alert("✅ تم نشر المنتج!");
+        await db.collection('matches').add({ team1: document.getElementById('mtTeam1').value.trim(), team2: document.getElementById('mtTeam2').value.trim(), matchTime: document.getElementById('mtTime').value.trim(), status: document.getElementById('mtStatus').value, league: document.getElementById('mtLeague').value.trim(), link: document.getElementById('mtLink').value.trim(), link480: document.getElementById('mtLink480').value.trim(), link360: document.getElementById('mtLink360').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        e.target.reset(); alert("✅ تم نشر المباراة!");
       } catch (err) { alert("❌ خطأ: " + err.message); }
-      b.disabled = false; b.innerText = "🚀 نشر في السوق";
+      b.disabled = false; b.innerText = "🔴 نشر المباراة";
     }
 
     async function publishMedia(e) {
@@ -317,16 +280,7 @@
         await db.collection('media').add({ mediaType: document.getElementById('mType').value, title: document.getElementById('mTitle').value.trim(), link: document.getElementById('mLink').value.trim(), link480: document.getElementById('mLink480').value.trim(), link360: document.getElementById('mLink360').value.trim(), image: document.getElementById('mImage').value.trim(), description: document.getElementById('mDesc').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         e.target.reset(); document.getElementById('mImgStatus').innerText = ''; document.getElementById('mImgPreview').classList.add('hidden'); alert("✅ تم النشر!");
       } catch (err) { alert("❌ خطأ: " + err.message); }
-      b.disabled = false; b.innerText = "🚀 نشر في القنوات والميديا";
-    }
-
-    async function publishMatch(e) {
-      e.preventDefault(); const b = document.getElementById('mtPublishBtn'); b.disabled = true; b.innerText = "⏳ جاري النشر...";
-      try {
-        await db.collection('matches').add({ team1: document.getElementById('mtTeam1').value.trim(), team2: document.getElementById('mtTeam2').value.trim(), matchTime: document.getElementById('mtTime').value.trim(), status: document.getElementById('mtStatus').value, league: document.getElementById('mtLeague').value.trim(), link: document.getElementById('mtLink').value.trim(), link480: document.getElementById('mtLink480').value.trim(), link360: document.getElementById('mtLink360').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        e.target.reset(); alert("✅ تم النشر في قسم مباشر!");
-      } catch (err) { alert("❌ خطأ: " + err.message); }
-      b.disabled = false; b.innerText = "🔴 نشر في قسم مباشر";
+      b.disabled = false; b.innerText = "🚀 نشر";
     }
 
     async function publishAffiliate(e) {
@@ -343,7 +297,7 @@
       try {
         await db.collection('settings').doc('app').set({
           liveEnabled: document.getElementById('setLiveEnabled').checked, liveTitle: document.getElementById('setLiveTitle').value.trim(), liveUrl: document.getElementById('setLiveUrl').value.trim(), liveUrl480: document.getElementById('setLiveUrl480').value.trim(), liveUrl360: document.getElementById('setLiveUrl360').value.trim(), liveImage: document.getElementById('setLiveImg').value.trim(),
-          downloadEnabled: document.getElementById('setDownloadEnabled').checked, downloadAppUrl: document.getElementById('setDownloadUrl').value.trim(), downloadAppText: document.getElementById('setDownloadText').value.trim(),
+          downloadEnabled: document.getElementById('setDownloadEnabled').checked, downloadAppUrl: document.getElementById('setDownloadUrl').value.trim(),
           updateEnabled: document.getElementById('setUpdateEnabled').checked, forceUpdate: document.getElementById('setForceUpdate').checked, latestVersion: document.getElementById('setLatestVer').value.trim(), updateUrl: document.getElementById('setUpdateUrl').value.trim(), updateMessage: document.getElementById('setUpdateMsg').value.trim(),
           adsEnabled: document.getElementById('setAdsEnabled').checked, admobAppId: document.getElementById('setAdmobAppId').value.trim(), admobAppOpenId: document.getElementById('setAdmobAppOpenId').value.trim(), admobBannerId: document.getElementById('setAdmobBannerId').value.trim(), admobInterstitialId: document.getElementById('setAdmobInterId').value.trim(), admobRewardedId: document.getElementById('setAdmobRewardedId').value.trim(), admobRewardedInterstitialId: document.getElementById('setAdmobRewardedInterId').value.trim(), admobNativeId: document.getElementById('setAdmobNativeId').value.trim(), adBannerText: document.getElementById('setAdBannerText').value.trim(), adBannerImg: document.getElementById('setAdBannerImg').value.trim(), adBannerLink: document.getElementById('setAdBannerLink').value.trim()
         }, { merge: true });
@@ -362,22 +316,15 @@
       const lines = text.split(/\r?\n/), list = []; let cur = null;
       for (let l of lines) {
         l = l.trim(); if (!l) continue;
-        if (l.startsWith('#EXTINF:')) {
-          const logo = (l.match(/tvg-logo="([^"]*)"/i) || [])[1] || '';
-          const group = (l.match(/group-title="([^"]*)"/i) || [])[1] || 'IPTV';
-          const name = l.split(',').slice(1).join(',').trim() || 'قناة IPTV';
-          cur = { name, group, logo };
-        } else if (!l.startsWith('#') && /^https?:\/\//i.test(l)) {
-          list.push({ name: cur ? cur.name : 'قناة IPTV', group: cur ? cur.group : 'IPTV', logo: cur ? cur.logo : '', url: l }); cur = null;
-        }
+        if (l.startsWith('#EXTINF:')) cur = { name: l.split(',').slice(1).join(',').trim() || 'قناة IPTV', group: (l.match(/group-title="([^"]*)"/i) || [])[1] || 'IPTV', logo: (l.match(/tvg-logo="([^"]*)"/i) || [])[1] || '' };
+        else if (!l.startsWith('#') && /^https?:\/\//i.test(l)) { list.push({ name: cur ? cur.name : 'قناة IPTV', group: cur ? cur.group : 'IPTV', logo: cur ? cur.logo : '', url: l }); cur = null; }
       }
       return list;
     }
     async function syncPlaylistToCloud(list) {
-      iptvImported = list;
-      try { localStorage.setItem('ourika_admin_iptv', JSON.stringify(list.slice(0, 500))); } catch(e) {}
+      iptvImported = list; try { localStorage.setItem('ourika_admin_iptv', JSON.stringify(list.slice(0, 500))); } catch(e) {}
       renderIptvList();
-      if (db) { try { await db.collection('settings').doc('iptv_playlist').set({ channels: list.slice(0, 1500), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); } catch(e) { alert("تأكد من Rules لحفظ القائمة للجميع."); } }
+      if (db) { try { await db.collection('settings').doc('iptv_playlist').set({ channels: list.slice(0, 1500), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); } catch(e) { alert("تأكد من Rules لمزامنتها مع التطبيق."); } }
     }
     function handleIptvFile(e) {
       const f = e.target.files[0]; if (!f) return;
@@ -386,22 +333,23 @@
       r.onload = async ev => {
         const parsed = parseM3u(ev.target.result || '');
         if (!parsed.length) { st.innerText = "❌ لم يتم العثور على قنوات صالحة داخل الملف."; return; }
-        await syncPlaylistToCloud(parsed); st.innerText = "✅ تم تحميل ونشر " + parsed.length + " قناة بالصور للجميع!";
+        await syncPlaylistToCloud(parsed); st.innerText = "✅ تم تحميل ونشر " + parsed.length + " قناة بالصور!";
       };
       r.readAsText(f);
     }
     async function fetchM3uUrl() {
       const u = document.getElementById('iptvUrlInput').value.trim(); if (!u) return;
       try { const res = await fetch(u), txt = await res.text(), parsed = parseM3u(txt); if (!parsed.length) return alert("لم يتم العثور على قنوات."); await syncPlaylistToCloud(parsed); alert("✅ تم نشر " + parsed.length + " قناة!"); }
-      catch (err) { alert("❌ السيرفر يمنع الجلب المباشر. حمّل الملف عبر زر 📂 تحميل مستند بالأعلى."); }
+      catch (err) { alert("❌ السيرفر يمنع الجلب المباشر. استخدم زر 📂 تحميل مستند بالاعلى."); }
     }
     async function importM3uText() { const parsed = parseM3u(document.getElementById('iptvM3uText').value); if (!parsed.length) return alert("النص لا يحتوي على قنوات M3U."); await syncPlaylistToCloud(parsed); alert("✅ تم نشر " + parsed.length + " قناة!"); }
     async function clearImportedM3u() { if (confirm("مسح قائمة M3U المستوردة؟")) { await syncPlaylistToCloud([]); document.getElementById('iptvFileStatus').innerText = ''; } }
-    function setAdminIptvGroup(g) { adminIptvGroup = g; renderIptvList(); }
+    function setAdminIptvGroup(idx) { adminIptvGroup = adminIptvGroupsArr[idx] || 'الكل'; renderIptvList(); }
 
     function renderIptvList() {
-      const all = [...iptvSaved, ...iptvImported], groups = ['الكل', ...new Set(all.map(x => x.group || 'IPTV'))];
-      document.getElementById('iptvGroupChips').innerHTML = groups.slice(0, 20).map(g => `<button type="button" onclick="setAdminIptvGroup('${escapeHtml(g)}')" class="${adminIptvGroup === g ? 'bg-red-600 text-white' : 'bg-white text-gray-700 border'} px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">${escapeHtml(g)}</button>`).join('');
+      const all = [...iptvSaved, ...iptvImported];
+      adminIptvGroupsArr = ['الكل', ...new Set(all.map(x => x.group || 'IPTV'))].slice(0, 25);
+      document.getElementById('iptvGroupChips').innerHTML = adminIptvGroupsArr.map((g, idx) => `<button type="button" onclick="setAdminIptvGroup(${idx})" class="${adminIptvGroup === g ? 'bg-red-600 text-white' : 'bg-white text-gray-700 border'} px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">${escapeHtml(g)}</button>`).join('');
       const q = (document.getElementById('iptvSearch').value || '').toLowerCase();
       renderedIptv = all.filter(x => (adminIptvGroup === 'الكل' || (x.group || 'IPTV') === adminIptvGroup) && ((x.name || '').toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q)));
       const c = document.getElementById('iptvList');
@@ -414,9 +362,7 @@
       const url = safeUrl(ch.url), box = document.getElementById('iptvPlayerContainer'), qSel = document.getElementById('iptvQuality');
       qSel.classList.add('hidden'); qSel.innerHTML = ''; document.getElementById('iptvPlayerTitle').innerText = ch.name; document.getElementById('iptvExtLink').href = url;
       if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; }
-      const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-      if (yt) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}?autoplay=1" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`; }
-      else if (/\.(mp4|webm|mov|mkv)(\?|$)/i.test(url)) { box.innerHTML = `<video class="w-full h-full bg-black" src="${escapeHtml(url)}" controls autoplay playsinline></video>`; }
+      if (/\.(mp4|webm|mov|mkv)(\?|$)/i.test(url)) { box.innerHTML = `<video class="w-full h-full bg-black" src="${escapeHtml(url)}" controls autoplay playsinline></video>`; }
       else if (/\.ts(\?|$)/i.test(url) && window.mpegts && mpegts.isSupported()) {
         box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black" controls autoplay playsinline></video>';
         mtsInst = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url }); mtsInst.attachMediaElement(document.getElementById('iptvVid')); mtsInst.load(); mtsInst.play();
@@ -440,26 +386,17 @@
       db.collection('settings').doc('app').get().then(doc => {
         if (!doc.exists) return; const s = doc.data();
         document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveUrl480').value = s.liveUrl480 || ''; document.getElementById('setLiveUrl360').value = s.liveUrl360 || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
-        document.getElementById('setDownloadEnabled').checked = !!s.downloadEnabled; document.getElementById('setDownloadUrl').value = s.downloadAppUrl || ''; document.getElementById('setDownloadText').value = s.downloadAppText || '';
+        document.getElementById('setDownloadEnabled').checked = !!s.downloadEnabled; document.getElementById('setDownloadUrl').value = s.downloadAppUrl || '';
         document.getElementById('setUpdateEnabled').checked = !!s.updateEnabled; document.getElementById('setForceUpdate').checked = !!s.forceUpdate; document.getElementById('setLatestVer').value = s.latestVersion || ''; document.getElementById('setUpdateUrl').value = s.updateUrl || ''; document.getElementById('setUpdateMsg').value = s.updateMessage || '';
         document.getElementById('setAdsEnabled').checked = !!s.adsEnabled; document.getElementById('setAdmobAppId').value = s.admobAppId || ''; document.getElementById('setAdmobAppOpenId').value = s.admobAppOpenId || ''; document.getElementById('setAdmobBannerId').value = s.admobBannerId || ''; document.getElementById('setAdmobInterId').value = s.admobInterstitialId || ''; document.getElementById('setAdmobRewardedId').value = s.admobRewardedId || ''; document.getElementById('setAdmobRewardedInterId').value = s.admobRewardedInterstitialId || ''; document.getElementById('setAdmobNativeId').value = s.admobNativeId || ''; document.getElementById('setAdBannerText').value = s.adBannerText || ''; document.getElementById('setAdBannerImg').value = s.adBannerImg || ''; document.getElementById('setAdBannerLink').value = s.adBannerLink || '';
       }).catch(() => {});
       db.collection('settings').doc('iptv_playlist').onSnapshot(doc => { if (doc.exists && Array.isArray(doc.data().channels)) { iptvImported = doc.data().channels; renderIptvList(); } }, () => {});
       db.collection('iptv').orderBy('createdAt', 'desc').onSnapshot(snap => { iptvSaved = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderIptvList(); }, () => {});
-      db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
-        document.getElementById('postsCount').innerText = snap.size; const c = document.getElementById('asec-manage');
-        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد منشورات.</div>' : snap.docs.map(d => { const p = d.data(); return `<div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between gap-3"><div class="flex items-center gap-3">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-10 aspect-9-16 rounded-lg object-cover">` : ''}<div><span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">${escapeHtml(p.category)}</span><h3 class="font-bold text-sm mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-emerald-600 font-bold">${escapeHtml(p.price)}</p></div></div><button onclick="deleteDocItem('posts','${d.id}')" class="bg-red-50 text-red-600 border px-3 py-1.5 rounded-xl text-xs font-bold">🗑️</button></div>`; }).join('');
-      });
-      db.collection('media').orderBy('createdAt', 'desc').onSnapshot(snap => { document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteDocItem('media','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join(''); }, () => {});
       db.collection('matches').orderBy('createdAt', 'desc').onSnapshot(snap => { document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded font-bold">🕒 ${escapeHtml(m.matchTime)} • ${escapeHtml(m.status)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.team1)} 🆚 ${escapeHtml(m.team2)}</p></div><button onclick="deleteDocItem('matches','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join(''); }, () => {});
+      db.collection('media').orderBy('createdAt', 'desc').onSnapshot(snap => { document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-bold">${escapeHtml(m.mediaType)}</span><p class="font-bold text-xs mt-1">${escapeHtml(m.title)}</p></div><button onclick="deleteDocItem('media','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join(''); }, () => {});
       db.collection('affiliates').orderBy('createdAt', 'desc').onSnapshot(snap => { document.getElementById('affManageList').innerHTML = snap.docs.map(d => { const a = d.data(); return `<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${escapeHtml(a.store || 'أفلييت')}</span><p class="font-bold text-xs mt-1">${escapeHtml(a.title)} (${escapeHtml(a.price)})</p></div><button onclick="deleteDocItem('affiliates','${d.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>`; }).join(''); }, () => {});
-      db.collection('orders').orderBy('createdAt', 'desc').onSnapshot(snap => {
-        document.getElementById('ordersCount').innerText = snap.size; const c = document.getElementById('asec-orders');
-        c.innerHTML = snap.empty ? '<div class="text-center py-8 text-gray-400 text-sm">لا توجد طلبات.</div>' : snap.docs.map(d => { const o = d.data(), wp = (o.customerPhone || '').replace(/\s+/g, '').replace(/^0/, '212'); return `<div class="bg-white p-4 rounded-2xl shadow-sm border space-y-2"><div class="flex justify-between items-center text-xs"><span class="font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(o.orderKind)}</span><select onchange="updateOrderStatus('${d.id}', this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-gray-50"><option value="قيد الانتظار" ${o.status === 'قيد الانتظار' ? 'selected' : ''}>⏳ قيد الانتظار</option><option value="جاري التوصيل" ${o.status === 'جاري التوصيل' ? 'selected' : ''}>🚚 جاري التوصيل</option><option value="تم التسليم" ${o.status === 'تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option></select></div><h3 class="font-bold text-sm">${escapeHtml(o.productTitle)}</h3><p class="text-xs text-gray-600">👤 <b>${escapeHtml(o.customerName)}</b> | 📞 ${escapeHtml(o.customerPhone)}</p><p class="text-xs text-gray-500">${escapeHtml(o.details)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${escapeHtml(o.customerPhone)}" class="flex-1 text-center bg-gray-100 py-1.5 rounded-lg text-xs font-bold border">📞 اتصال</a><a href="https://wa.me/${wp}" target="_blank" class="flex-1 text-center bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold">💬 واتساب</a><button onclick="deleteDocItem('orders','${d.id}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold border">🗑️</button></div></div>`; }).join('');
-      });
     }
     async function deleteDocItem(col, id) { if (confirm("هل أنت متأكد من الحذف؟")) await db.collection(col).doc(id).delete(); }
-    async function updateOrderStatus(id, status) { await db.collection('orders').doc(id).update({ status }); }
   </script>
 </body>
 </html>
