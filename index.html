@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ourika Shopping | تسوق، قنوات، IPTV، مباشر</title>
-  <meta name="theme-color" content="#059669" />
+  <title>Ourika TV | مباريات، أفلام، مسلسلات، IPTV، أفلييت</title>
+  <meta name="theme-color" content="#1e1b4b" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -12,137 +12,119 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js"></script>
   <style>
-    body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #f3f4f6; padding-bottom: 85px; margin: 0; }
+    body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #0f0b1e; color: #f8fafc; padding-bottom: 85px; margin: 0; }
     .hidden { display: none !important; }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .aspect-9-16 { aspect-ratio: 9 / 16; }
-    .inp { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; font-size: 14px; outline: none; }
-    .btn-main { width: 100%; background: #059669; color: #fff; font-weight: 700; padding: 12px; border-radius: 12px; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
+    .btn-main { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 11px; border-radius: 12px; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
     .player-expanded { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; border-radius: 0 !important; z-index: 60 !important; }
   </style>
 </head>
-<body class="text-gray-800">
-  <header class="bg-emerald-600 text-white sticky top-0 z-40 shadow-md">
-    <div class="max-w-md md:max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="bg-white text-emerald-700 font-extrabold w-9 h-9 rounded-xl flex items-center justify-center shadow">OS</div>
-        <div><h1 class="font-bold text-lg leading-tight">Ourika Shopping</h1><p class="text-[11px] text-emerald-100">هاتف وتلفاز • قنوات • IPTV</p></div>
+<body>
+  <header class="bg-[#1b1438] border-b border-purple-900/60 text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-md md:max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-gradient-to-br from-purple-600 to-indigo-600 text-yellow-300 font-extrabold w-9 h-9 rounded-xl flex items-center justify-center shadow">OT</div>
+        <div><h1 class="font-bold text-base md:text-lg leading-tight">Ourika TV</h1><p class="text-[10px] text-purple-300">مباريات • أفلام • مسلسلات • IPTV</p></div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="toggleTvFull()" class="bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">📺</button>
-        <a href="https://whatsapp.com/channel/0029Vb9TDZ6It5rospv8BT3K" target="_blank" class="bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-full">📢 قناتنا</a>
+      <div class="flex items-center gap-1.5">
+        <a id="headerDownloadBtn" href="#" target="_blank" class="hidden bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full">⬇️ تحميل</a>
+        <button onclick="checkAppUpdate(true)" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="فحص التحديثات">🔄</button>
+        <button onclick="toggleTvFull()" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="ملء الشاشة للتلفاز">📺</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-md md:max-w-5xl mx-auto px-4 pt-4 space-y-4">
-    <button id="liveNoticeBtn" onclick="switchTab('media')" class="hidden w-full bg-red-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between">
+  <main class="max-w-md md:max-w-6xl mx-auto px-3 pt-4 space-y-4">
+    <button id="liveNoticeBtn" onclick="switchTab('matches')" class="hidden w-full bg-red-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between">
       <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-ping"></span> البث المباشر شغال الآن!</span><span>مشاهدة ⬅️</span>
     </button>
 
-    <div id="adBannerSlot" class="hidden bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200">
-      <div class="bg-amber-50 px-3 py-1 flex justify-between items-center text-[10px] text-amber-700 font-bold"><span>إعلان ممول</span><span id="admobTag"></span></div>
+    <div id="adBannerSlot" class="hidden bg-[#1a1433] rounded-2xl overflow-hidden shadow border border-amber-500/40">
+      <div class="bg-amber-500/10 px-3 py-1 flex justify-between items-center text-[10px] text-amber-300 font-bold"><span>إعلان ممول</span><span id="admobTag"></span></div>
       <a id="adBannerLink" href="#" target="_blank" class="block">
         <img id="adBannerImg" src="" onerror="this.style.display='none'" class="hidden w-full max-h-28 object-cover" alt="">
-        <p id="adBannerText" class="hidden p-3 text-xs font-bold text-gray-800 text-center"></p>
+        <p id="adBannerText" class="hidden p-3 text-xs font-bold text-white text-center"></p>
       </a>
     </div>
 
-    <section id="tab-home" class="space-y-4">
-      <div class="relative">
-        <input id="searchInput" type="text" oninput="renderPosts()" placeholder="ابحث عن منتج، خدمة، توصيل..." class="w-full bg-white border border-gray-200 rounded-xl py-2.5 pr-10 pl-4 text-sm shadow-sm focus:outline-none">
-        <span class="absolute right-3 top-2.5 text-gray-400">🔍</span>
-      </div>
-      <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-        <button data-cat="الكل" onclick="setCategory('الكل')" class="cat-btn bg-emerald-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">الكل</button>
-        <button data-cat="بيع وشراء" onclick="setCategory('بيع وشراء')" class="cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🛒 بيع وشراء</button>
-        <button data-cat="منتجات محلية" onclick="setCategory('منتجات محلية')" class="cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🍯 منتجات أوريكا</button>
-        <button data-cat="نقل وتوصيل" onclick="setCategory('نقل وتوصيل')" class="cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🚚 نقل وتوصيل</button>
-        <button data-cat="عقار وكراء" onclick="setCategory('عقار وكراء')" class="cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🏠 عقار وكراء</button>
-      </div>
-      <div id="postsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-gray-400 text-sm col-span-full">جاري تحميل العروض...</div></div>
-    </section><section id="tab-media" class="hidden space-y-5">
-      <div id="liveBox" class="hidden bg-gray-900 text-white rounded-2xl overflow-hidden shadow-md border border-red-500 max-w-2xl mx-auto">
+    <!-- 1. تبويب المباريات والبث المباشر -->
+    <section id="tab-matches" class="space-y-4">
+      <div id="liveBox" class="hidden bg-[#16112b] text-white rounded-2xl overflow-hidden shadow-lg border border-red-500 max-w-2xl mx-auto">
         <div class="bg-red-600 px-3 py-1.5 text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span><span>البث المباشر الرئيسي</span></div>
         <img id="liveImg" src="" onerror="this.style.display='none'" class="hidden w-full h-44 object-cover" alt="">
         <div class="p-4 space-y-3">
           <h3 id="liveTitle" class="font-bold text-base">البث المباشر</h3>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="openLivePlayer()" class="bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs">▶️ مشغل داخلي</button>
-            <a id="liveWatchBtn" href="#" target="_blank" class="text-center bg-white/15 border border-white/30 text-white font-bold py-2.5 rounded-xl text-xs">🌐 مشغل خارجي</a>
+            <a id="liveWatchBtn" href="#" target="_blank" class="text-center bg-white/10 border border-white/20 text-white font-bold py-2.5 rounded-xl text-xs">🌐 مشغل خارجي</a>
           </div>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <h2 class="font-bold text-sm text-red-600">🔴 مباشر</h2>
-        <div id="matchesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"><div class="text-center py-4 text-gray-400 text-xs col-span-full">لا يوجد بث مباشر مضاف حالياً.</div></div>
+      <h2 class="font-bold text-sm text-yellow-400">⚽ جدول المباريات والبث المباشر</h2>
+      <div id="matchesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"><div class="text-center py-8 text-purple-300 text-xs col-span-full bg-[#1a1433] rounded-2xl border border-purple-900/50">جاري تحميل المباريات...</div></div>
+    </section><!-- 2. تبويب الأفلام والمسلسلات -->
+    <section id="tab-media" class="hidden space-y-4">
+      <div class="relative">
+        <input id="mediaSearch" type="text" oninput="renderMedia()" placeholder="🔍 ابحث عن فيلم أو مسلسل..." class="w-full bg-[#1a1433] border border-purple-800/60 text-white rounded-xl py-2.5 px-4 text-sm focus:outline-none">
+      </div>
+      <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+        <button data-mtype="الكل" onclick="setMediaType('الكل')" class="mtype-btn bg-purple-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">الكل</button>
+        <button data-mtype="أفلام" onclick="setMediaType('أفلام')" class="mtype-btn bg-[#1a1433] text-gray-300 border border-purple-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🎬 أفلام</button>
+        <button data-mtype="مسلسلات" onclick="setMediaType('مسلسلات')" class="mtype-btn bg-[#1a1433] text-gray-300 border border-purple-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📺 مسلسلات</button>
+        <button data-mtype="قنوات" onclick="setMediaType('قنوات')" class="mtype-btn bg-[#1a1433] text-gray-300 border border-purple-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📡 قنوات</button>
+      </div>
+      <div id="mediaContainer" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3"><div class="text-center py-8 text-purple-300 text-sm col-span-full">جاري التحميل...</div></div>
+    </section>
+
+    <!-- 3. تبويب مشغل IPTV الاحترافي (تصميم التلفاز والهاتف مثل الصورة) -->
+    <section id="tab-iptv" class="hidden space-y-3">
+      <div class="bg-[#1b1438] border border-purple-800/60 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <input id="iptvUserSearch" type="text" oninput="renderUserIptv()" placeholder="🔍 ابحث في قنوات IPTV..." class="flex-1 min-w-[140px] bg-[#0f0b1e] border border-purple-800 text-white rounded-xl px-3 py-2 text-xs">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="iptvViewBtn" onclick="toggleIptvView()" class="bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-xl">⊞ شبكة</button>
+          <label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">
+            📂 M3U
+            <input id="localM3uFile" type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleLocalM3u(event)" class="hidden">
+          </label>
+        </div>
       </div>
 
-      <div class="space-y-3">
-        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-          <button data-mtype="الكل" onclick="setMediaType('الكل')" class="mtype-btn bg-emerald-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">الكل</button>
-          <button data-mtype="IPTV" onclick="setMediaType('IPTV')" class="mtype-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📡 قنوات IPTV</button>
-          <button data-mtype="قنوات" onclick="setMediaType('قنوات')" class="mtype-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📺 قنوات</button>
-          <button data-mtype="أفلام" onclick="setMediaType('أفلام')" class="mtype-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🎬 أفلام</button>
-          <button data-mtype="فيديوهات" onclick="setMediaType('فيديوهات')" class="mtype-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📹 فيديوهات</button>
-          <button data-mtype="أخبار" onclick="setMediaType('أخبار')" class="mtype-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📰 أخبار</button>
-        </div>
+      <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
 
-        <div id="iptvUserBox" class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-xs text-red-700">📡 قنوات IPTV بالصور</h3>
-            <input id="iptvUserSearch" type="text" oninput="renderUserIptv()" placeholder="🔍 ابحث عن قناة..." class="bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs w-44">
+      <!-- تخطيط مقسم: شاشة العرض المباشر + قائمة القنوات المرقمة بالصور -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        <div id="iptvInlineWrap" class="lg:col-span-7 lg:order-2 bg-black rounded-2xl overflow-hidden border border-purple-700/70 shadow-xl sticky top-16 z-30">
+          <div class="bg-[#1b1438] px-3 py-2 flex items-center justify-between gap-2 border-b border-purple-900/60">
+            <h3 id="iptvNowTitle" class="text-xs font-bold text-yellow-300 truncate flex-1">📺 اختر قناة للتشغيل</h3>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <select id="iptvInlineQuality" onchange="changeInlineQuality(this.value)" class="hidden bg-[#0f0b1e] text-emerald-400 border border-purple-700 text-[11px] font-bold px-2 py-1 rounded-lg"></select>
+              <button onclick="openInlineFullscreen()" class="bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">⛶ ملء الشاشة</button>
+              <a id="iptvInlineExt" href="#" target="_blank" class="hidden bg-emerald-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">🌐</a>
+            </div>
           </div>
-          <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
-          <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
+          <div id="iptvInlineBox" class="w-full aspect-video bg-black flex items-center justify-center text-xs text-purple-300">اضغط على أي قناة بالأسفل لتشغيلها هنا</div>
         </div>
 
-        <div id="mediaContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-8 text-gray-400 text-sm col-span-full">جاري التحميل...</div></div>
+        <div class="lg:col-span-5 lg:order-1">
+          <div id="iptvUserContainer" class="space-y-1.5 max-h-[65vh] overflow-y-auto pr-0.5"></div>
+        </div>
       </div>
     </section>
 
+    <!-- 4. تبويب الربح من الأفلييت -->
     <section id="tab-affiliate" class="hidden space-y-4">
-      <div class="bg-gradient-to-l from-amber-500 to-orange-500 text-white rounded-2xl p-4 shadow-sm">
+      <div class="bg-gradient-to-l from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow">
         <h2 class="font-bold text-base">🏷️ عروض وتسوق بالعمولة (أفلييت)</h2>
         <p class="text-xs text-amber-50">أفضل العروض والتخفيضات المختارة.</p>
       </div>
-      <div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-gray-400 text-sm col-span-full">لا توجد عروض أفلييت حالياً.</div></div>
+      <div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-purple-300 text-sm col-span-full">لا توجد عروض أفلييت حالياً.</div></div>
     </section>
-
-    <section id="tab-delivery" class="hidden max-w-md mx-auto bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-      <h2 class="text-lg font-bold">🚚 طلب نقل وتوصيل سريع</h2>
-      <form onsubmit="submitDelivery(event)" class="space-y-3">
-        <select id="delType" class="inp"><option value="توصيل طرد / أمانة">📦 توصيل طرد / أمانة</option><option value="نقل بضاعة / سلع">🚚 نقل بضاعة / سلع</option><option value="شراء وتوصيل طلبية">🛍️ شراء وتوصيل طلبية</option><option value="نقل ركاب">🚕 نقل ركاب (أوريكا - مراكش)</option></select>
-        <div class="grid grid-cols-2 gap-2"><input id="delFrom" required type="text" placeholder="من (اثنين أوريكا)" class="inp"><input id="delTo" required type="text" placeholder="إلى (مراكش)" class="inp"></div>
-        <input id="delName" required type="text" placeholder="الاسم الكامل" class="inp"><input id="delPhone" required type="tel" placeholder="رقم هاتفك" class="inp">
-        <textarea id="delNotes" rows="3" placeholder="تفاصيل الطلب..." class="inp"></textarea>
-        <button type="submit" id="delSubmitBtn" class="btn-main">إرسال طلب التوصيل الآن</button>
-      </form>
-      <a href="tel:0715911036" class="block text-center w-full bg-gray-100 font-bold py-2.5 rounded-xl text-sm border">📞 اتصال مباشر: 0715911036</a>
-    </section>
-
-    <section id="tab-channel" class="hidden max-w-md mx-auto space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border text-center space-y-3">
-        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl">📲</div>
-        <h2 class="text-lg font-bold">قناة Ourika Shopping الرسمية</h2>
-        <a href="https://whatsapp.com/channel/0029Vb9TDZ6It5rospv8BT3K" target="_blank" class="block w-full bg-green-600 text-white font-bold py-3 rounded-xl">📢 فتح القناة على واتساب</a>
-        <a href="https://wa.me/212715911036" target="_blank" class="block w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">💬 تواصل معنا على واتساب</a>
-        <a href="tel:0715911036" class="block w-full bg-gray-800 text-white font-bold py-3 rounded-xl">📞 اتصل بنا: 0715911036</a>
-      </div>
-      <div id="downloadAppCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center space-y-2">
-        <h3 class="font-bold text-sm text-emerald-900">📱 تحميل تطبيق Ourika Shopping</h3>
-        <p id="downloadAppText" class="text-xs text-emerald-700"></p>
-        <a id="downloadAppBtn" href="#" target="_blank" class="block btn-main text-sm">⬇️ تحميل التطبيق الآن</a>
-      </div>
-      <div class="bg-white rounded-2xl p-4 shadow-sm border flex items-center justify-between">
-        <div><p class="text-xs font-bold">🔄 تحديث التطبيق</p><p class="text-[11px] text-gray-500">الإصدار الحالي: <span id="currentVerLabel">1.0</span></p></div>
-        <button onclick="checkAppUpdate(true)" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl">فحص التحديثات</button>
-      </div>
-    </section>
-  </main><div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-6">
-    <div id="playerModalBox" class="max-w-4xl w-full mx-auto bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl flex flex-col">
+  </main><!-- المشغل المنبثق للمباريات والأفلام والمسلسلات -->
+  <div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-6">
+    <div id="playerModalBox" class="max-w-4xl w-full mx-auto bg-gray-900 rounded-2xl overflow-hidden border border-purple-700 shadow-2xl flex flex-col">
       <div class="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 text-white shrink-0">
         <h3 id="playerTitle" class="text-xs md:text-sm font-bold truncate flex-1">المشغل الداخلي</h3>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -158,42 +140,32 @@
     </div>
   </div>
 
-  <div id="updateModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-5 text-center space-y-3 shadow-xl">
+  <!-- نافذة تحديث التطبيق -->
+  <div id="updateModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#1b1438] text-white border border-purple-700 w-full max-w-sm rounded-2xl p-5 text-center space-y-3 shadow-xl">
       <div class="text-4xl">🚀</div><h3 class="font-bold text-lg">تحديث جديد متوفر!</h3>
-      <p id="updateVerText" class="text-xs font-bold text-emerald-700 bg-emerald-50 inline-block px-3 py-1 rounded-full"></p>
-      <p id="updateMsgText" class="text-xs text-gray-600"></p>
+      <p id="updateVerText" class="text-xs font-bold text-yellow-300 bg-purple-900 inline-block px-3 py-1 rounded-full"></p>
+      <p id="updateMsgText" class="text-xs text-purple-200"></p>
       <a id="updateDownloadBtn" href="#" target="_blank" class="block btn-main">⬇️ تحديث التطبيق الآن</a>
       <button id="updateLaterBtn" onclick="document.getElementById('updateModal').classList.add('hidden')" class="w-full text-xs text-gray-400 font-bold py-2">لاحقاً</button>
     </div>
   </div>
 
-  <div id="orderModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3">
-      <div class="flex justify-between items-center"><h3 class="font-bold text-base">🛒 تأكيد طلب المنتج</h3><button onclick="closeOrderModal()" class="text-gray-400 text-xl font-bold">&times;</button></div>
-      <p id="modalProductTitle" class="text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg"></p>
-      <form onsubmit="submitProductOrder(event)" class="space-y-2.5">
-        <input id="ordName" required type="text" placeholder="اسمك الكامل" class="inp"><input id="ordPhone" required type="tel" placeholder="رقم هاتفك" class="inp"><input id="ordAddress" required type="text" placeholder="عنوان التوصيل" class="inp">
-        <button id="ordSubmitBtn" type="submit" class="btn-main">إرسال الطلب</button>
-      </form>
-    </div>
-  </div>
-
-  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-40 shadow-lg">
-    <div class="max-w-md md:max-w-5xl mx-auto grid grid-cols-5 text-center py-2">
-      <button onclick="switchTab('home')" id="nav-home" class="text-emerald-600 flex flex-col items-center"><span class="text-lg">🛍️</span><span class="text-[10px] font-bold">السوق</span></button>
-      <button onclick="switchTab('media')" id="nav-media" class="text-gray-400 flex flex-col items-center"><span class="text-lg">📺</span><span class="text-[10px] font-semibold">قنوات وIPTV</span></button>
+  <!-- شريط التنقل السفلي -->
+  <nav class="fixed bottom-0 inset-x-0 bg-[#1b1438] border-t border-purple-900/70 z-40 shadow-lg">
+    <div class="max-w-md md:max-w-6xl mx-auto grid grid-cols-4 text-center py-2">
+      <button onclick="switchTab('matches')" id="nav-matches" class="text-yellow-300 flex flex-col items-center"><span class="text-lg">⚽</span><span class="text-[10px] font-bold">مباريات</span></button>
+      <button onclick="switchTab('media')" id="nav-media" class="text-gray-400 flex flex-col items-center"><span class="text-lg">🎬</span><span class="text-[10px] font-semibold">أفلام ومسلسلات</span></button>
+      <button onclick="switchTab('iptv')" id="nav-iptv" class="text-gray-400 flex flex-col items-center"><span class="text-lg">📡</span><span class="text-[10px] font-semibold">IPTV</span></button>
       <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-lg">🏷️</span><span class="text-[10px] font-semibold">أفلييت</span></button>
-      <button onclick="switchTab('delivery')" id="nav-delivery" class="text-gray-400 flex flex-col items-center"><span class="text-lg">🚚</span><span class="text-[10px] font-semibold">توصيل</span></button>
-      <button onclick="switchTab('channel')" id="nav-channel" class="text-gray-400 flex flex-col items-center"><span class="text-lg">📞</span><span class="text-[10px] font-semibold">تواصل</span></button>
     </div>
   </nav>
 
   <script>
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
-    const APP_VERSION = "1.0", ADMIN_WHATSAPP = "212715911036", ADMIN_PHONE = "0715911036";
-    let db = null, posts = [], mediaList = [], matchesList = [], affList = [], iptvSaved = [], iptvImported = [], renderedUserIptv = [], userIptvGroupsArr = ['الكل'], userIptvGroup = 'الكل', appSettings = null, hlsInst = null, mtsInst = null, currentPlayerUrl = '', currentCategory = 'الكل', currentMediaType = 'الكل', selectedProductForOrder = null;
-    document.getElementById('currentVerLabel').innerText = APP_VERSION;
+    const APP_VERSION = "2.0";
+    let db = null, mediaList = [], matchesList = [], affList = [], iptvSaved = [], iptvImported = [], iptvLocal = [], renderedUserIptv = [], userIptvGroupsArr = ['الكل'], userIptvGroup = 'الكل', iptvViewMode = 'list', activeIptvUrl = '', favUrls = [], appSettings = null, hlsInst = null, mtsInst = null, inlineHls = null, inlineMts = null, currentPlayerUrl = '', currentMediaType = 'الكل';
+    try { favUrls = JSON.parse(localStorage.getItem('ourika_fav_iptv') || '[]'); } catch(e) {}
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function safeUrl(u) { u = (u || '').trim(); if (!u || /^javascript:/i.test(u)) return '#'; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
     function getDirectDownloadUrl(raw) {
@@ -207,7 +179,6 @@
     try {
       if (typeof firebase !== 'undefined') {
         firebase.initializeApp(firebaseConfig); db = firebase.firestore();
-        db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(s => { posts = s.docs.map(d => ({ id: d.id, ...d.data() })); renderPosts(); }, () => {});
         db.collection('media').orderBy('createdAt', 'desc').onSnapshot(s => { mediaList = s.docs.map(d => ({ id: d.id, ...d.data() })); renderMedia(); }, () => {});
         db.collection('matches').orderBy('createdAt', 'desc').onSnapshot(s => { matchesList = s.docs.map(d => ({ id: d.id, ...d.data() })); renderMatches(); }, () => {});
         db.collection('affiliates').orderBy('createdAt', 'desc').onSnapshot(s => { affList = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAffiliates(); }, () => {});
@@ -217,20 +188,20 @@
       }
     } catch (e) {}
 
-    function toggleTvFull() { const el = document.documentElement; if (!document.fullscreenElement) { if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } else { if (document.exitFullscreen) document.exitFullscreen(); } }
+    function toggleTvFull() { const el = document.documentElement; if (!document.fullscreenElement) { if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } else document.exitFullscreen().catch(() => {}); }
     function toggleExpandPlayer() { const b = document.getElementById('playerModalBox'), btn = document.getElementById('expandBtn'), exp = b.classList.toggle('player-expanded'); btn.innerText = exp ? '⤡ تصغير' : '⤢ تكبير'; }
     function togglePlayerFull() {
       const box = document.getElementById('playerModalBox');
       if (!document.fullscreenElement) { if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }
-      else { if (document.exitFullscreen) document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch(e) {} }
+      else { document.exitFullscreen().catch(() => {}); if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch(e) {} }
     }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePlayer(); closeOrderModal(); document.getElementById('updateModal').classList.add('hidden'); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePlayer(); document.getElementById('updateModal').classList.add('hidden'); } });
 
     function openLivePlayer() { if (appSettings && appSettings.liveUrl) openPlayer(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', { hd: appSettings.liveUrl, sd: appSettings.liveUrl480, low: appSettings.liveUrl360 }); }
     function openMediaPlayer(id) { const m = mediaList.find(x => x.id === id); if (m) openPlayer(m.link, m.title, { hd: m.link, sd: m.link480, low: m.link360 }); }
     function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) openPlayer(m.link, m.team1 + ' 🆚 ' + m.team2, { hd: m.link, sd: m.link480, low: m.link360 }); }
-    function openIptvUser(idx) { const ch = renderedUserIptv[idx]; if (ch) openPlayer(ch.url, ch.name, null, true); }
-    function openPlayer(rawUrl, title, quals, isIptv) {
+    function openPlayer(rawUrl, title, quals) {
+      stopInlineIptv();
       const qSel = document.getElementById('qualitySelect'); qSel.classList.add('hidden'); qSel.innerHTML = '';
       document.getElementById('playerTitle').innerText = title || 'المشغل الداخلي';
       if (quals && (quals.sd || quals.low) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
@@ -239,14 +210,13 @@
         if (quals.low) o += `<option value="${escapeHtml(safeUrl(quals.low))}">360p</option>`;
         qSel.innerHTML = o; qSel.classList.remove('hidden');
       }
-      loadPlayerSource(rawUrl, isIptv); document.getElementById('playerModal').classList.remove('hidden');
+      loadPlayerSource(rawUrl); document.getElementById('playerModal').classList.remove('hidden');
     }
-    function loadPlayerSource(rawUrl, isIptv) {
+    function loadPlayerSource(rawUrl) {
       let url = safeUrl(rawUrl); currentPlayerUrl = url;
       const box = document.getElementById('playerContainer'), qSel = document.getElementById('qualitySelect');
       document.getElementById('playerExtLink').href = url;
-      if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
-      if (mtsInst) { mtsInst.destroy(); mtsInst = null; }
+      if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; }
       const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/), vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/), dm = url.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/), tt = url.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/), gd = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
       if (/dropbox\.com/i.test(url)) url = url.replace(/([?&])dl=0/i, '$1raw=1');
       if (yt) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>`; }
@@ -258,31 +228,96 @@
       else if (/\.ts(\?|$)/i.test(url) && window.mpegts && mpegts.isSupported()) {
         box.innerHTML = '<video id="hlsVid" class="w-full h-full bg-black" controls autoplay playsinline></video>';
         mtsInst = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url }); mtsInst.attachMediaElement(document.getElementById('hlsVid')); mtsInst.load(); mtsInst.play();
-      } else if ((/\.m3u8(\?|$)/i.test(url) || isIptv) && window.Hls && Hls.isSupported()) {
+      } else if (/\.m3u8(\?|$)/i.test(url) && window.Hls && Hls.isSupported()) {
         box.innerHTML = '<video id="hlsVid" class="w-full h-full bg-black" controls autoplay playsinline></video>';
         const v = document.getElementById('hlsVid'); hlsInst = new Hls(); hlsInst.loadSource(url); hlsInst.attachMedia(v);
         hlsInst.on(Hls.Events.MANIFEST_PARSED, () => {
           if (hlsInst.levels && hlsInst.levels.length > 1) { qSel.innerHTML = '<option value="-1">⚙️ تلقائي</option>' + hlsInst.levels.map((l, i) => `<option value="${i}">${l.height ? l.height + 'p' : 'جودة ' + (i + 1)}</option>`).join(''); qSel.classList.remove('hidden'); }
         });
         hlsInst.on(Hls.Events.ERROR, (ev, data) => { if (data.fatal) v.src = url; });
-      } else if (/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(url) || /dropbox\.com.*raw=1/i.test(url) || isIptv) {
+      } else if (/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(url) || /dropbox\.com.*raw=1/i.test(url)) {
         box.innerHTML = `<video class="w-full h-full bg-black" src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
       } else { box.innerHTML = `<iframe class="w-full h-full bg-white" src="${escapeHtml(url)}" frameborder="0" allowfullscreen></iframe>`; }
     }
     function downloadCurrentVideo() {
       const dl = getDirectDownloadUrl(currentPlayerUrl);
-      if (dl) { const a = document.createElement('a'); a.href = dl; a.download = 'ourika-video'; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); }
-      else { alert("التحميل المباشر متاح لروابط الفيديو المباشرة (MP4 / Google Drive / Dropbox). أما البث المباشر ويوتيوب وفيسبوك فتُفتح عبر زر 🌐 خارجي."); }
+      if (dl) { const a = document.createElement('a'); a.href = dl; a.download = 'video'; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); }
+      else alert("التحميل المباشر متاح لروابط الفيديو المباشرة (MP4 / Drive / Dropbox).");
     }
-    function changeQuality(val) { if (hlsInst && !isNaN(val)) { hlsInst.currentLevel = parseInt(val, 10); } else if (val && val.startsWith('http')) { loadPlayerSource(val); } }
-    function closePlayer() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerModalBox').classList.remove('player-expanded'); document.getElementById('expandBtn').innerText = '⤢ تكبير'; document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }function applyAppSettings() {
+    function changeQuality(val) { if (hlsInst && !isNaN(val)) hlsInst.currentLevel = parseInt(val, 10); else if (val && val.startsWith('http')) loadPlayerSource(val); }
+    function closePlayer() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerModalBox').classList.remove('player-expanded'); document.getElementById('expandBtn').innerText = '⤢ تكبير'; document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }function stopInlineIptv() { if (inlineHls) { inlineHls.destroy(); inlineHls = null; } if (inlineMts) { inlineMts.destroy(); inlineMts = null; } }
+    function toggleIptvView() { iptvViewMode = iptvViewMode === 'list' ? 'grid' : 'list'; document.getElementById('iptvViewBtn').innerText = iptvViewMode === 'list' ? '⊞ شبكة' : '☰ قائمة'; renderUserIptv(); }
+    function setUserIptvGroup(idx) { userIptvGroup = userIptvGroupsArr[idx] || 'الكل'; renderUserIptv(); }
+    function toggleFavIptv(ev, idx) {
+      ev.stopPropagation(); const ch = renderedUserIptv[idx]; if (!ch) return;
+      const i = favUrls.indexOf(ch.url); if (i >= 0) favUrls.splice(i, 1); else favUrls.push(ch.url);
+      try { localStorage.setItem('ourika_fav_iptv', JSON.stringify(favUrls)); } catch(e) {}
+      renderUserIptv();
+    }
+    function handleLocalM3u(e) {
+      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = ev => {
+        const lines = (ev.target.result || '').split(/\r?\n/), list = []; let cur = null;
+        for (let l of lines) {
+          l = l.trim(); if (!l) continue;
+          if (l.startsWith('#EXTINF:')) cur = { name: l.split(',').slice(1).join(',').trim() || 'قناة', group: (l.match(/group-title="([^"]*)"/i) || [])[1] || 'ملفي', logo: (l.match(/tvg-logo="([^"]*)"/i) || [])[1] || '' };
+          else if (!l.startsWith('#') && /^https?:\/\//i.test(l)) { list.push({ name: cur ? cur.name : 'قناة', group: cur ? cur.group : 'ملفي', logo: cur ? cur.logo : '', url: l }); cur = null; }
+        }
+        if (list.length) { iptvLocal = list; renderUserIptv(); alert("✅ تم تشغيل " + list.length + " قناة من ملفك!"); } else alert("❌ الملف لا يحتوي على قنوات M3U.");
+      };
+      r.readAsText(f);
+    }
+
+    function renderUserIptv() {
+      const all = [...iptvSaved, ...iptvImported, ...iptvLocal], c = document.getElementById('iptvUserContainer');
+      if (!all.length) { document.getElementById('userIptvGroups').innerHTML = ''; c.className = 'space-y-2'; c.innerHTML = '<div class="text-center py-8 text-purple-300 text-xs bg-[#1a1433] rounded-2xl border border-purple-900/50">لا توجد قنوات IPTV مضافة حالياً.</div>'; return; }
+      userIptvGroupsArr = ['الكل', '⭐ المفضلة', ...new Set(all.map(x => x.group || 'IPTV'))].slice(0, 30);
+      document.getElementById('userIptvGroups').innerHTML = userIptvGroupsArr.map((g, idx) => `<button onclick="setUserIptvGroup(${idx})" class="${userIptvGroup === g ? 'bg-yellow-400 text-black' : 'bg-[#1a1433] text-purple-200 border border-purple-800/60'} px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap">${escapeHtml(g)}</button>`).join('');
+      const q = (document.getElementById('iptvUserSearch').value || '').toLowerCase();
+      renderedUserIptv = all.filter(x => {
+        const mg = userIptvGroup === 'الكل' ? true : (userIptvGroup === '⭐ المفضلة' ? favUrls.includes(x.url) : (x.group || 'IPTV') === userIptvGroup);
+        return mg && ((x.name || '').toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q));
+      });
+      if (iptvViewMode === 'grid') {
+        c.className = 'grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[65vh] overflow-y-auto';
+        c.innerHTML = renderedUserIptv.slice(0, 300).map((ch, i) => `<button onclick="playInlineIptv(${i})" class="bg-white rounded-2xl border-2 ${activeIptvUrl === ch.url ? 'border-yellow-400 ring-2 ring-yellow-300' : 'border-red-600'} p-2 flex flex-col items-center justify-between text-center"><div class="w-full h-12 flex items-center justify-center overflow-hidden">${ch.logo ? `<img src="${escapeHtml(ch.logo)}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" class="max-h-12 max-w-full object-contain">` : ''}<span class="${ch.logo ? 'hidden ' : ''}text-xl">📺</span></div><p class="text-[10px] font-bold text-gray-900 truncate w-full mt-1">${escapeHtml(ch.name)}</p></button>`).join('');
+      } else {
+        c.className = 'space-y-1.5 max-h-[65vh] overflow-y-auto pr-0.5';
+        c.innerHTML = renderedUserIptv.slice(0, 300).map((ch, i) => {
+          const act = activeIptvUrl === ch.url, fav = favUrls.includes(ch.url), num = String(i + 1).padStart(3, '0');
+          return `<div onclick="playInlineIptv(${i})" class="cursor-pointer ${act ? 'bg-purple-800 border-yellow-400' : 'bg-[#1a1433] border-purple-900/50'} border rounded-xl px-2.5 py-2 flex items-center gap-2.5 transition"><span class="text-[11px] font-mono ${act ? 'text-yellow-300 font-bold' : 'text-purple-400'}">${num}</span><div class="w-9 h-7 bg-white rounded flex items-center justify-center shrink-0 overflow-hidden p-0.5">${ch.logo ? `<img src="${escapeHtml(ch.logo)}" onerror="this.style.display='none'" class="max-h-6 max-w-full object-contain">` : '<span class="text-xs">📺</span>'}</div><p class="text-xs font-bold truncate flex-1 ${act ? 'text-yellow-300' : 'text-white'}">${escapeHtml(ch.name)}</p><button onclick="toggleFavIptv(event,${i})" class="text-sm px-1">${fav ? '⭐' : '☆'}</button></div>`;
+        }).join('');
+      }
+    }
+
+    function playInlineIptv(idx) {
+      const ch = renderedUserIptv[idx]; if (!ch) return;
+      activeIptvUrl = ch.url; renderUserIptv();
+      const url = safeUrl(ch.url), box = document.getElementById('iptvInlineBox'), qSel = document.getElementById('iptvInlineQuality'), ext = document.getElementById('iptvInlineExt');
+      document.getElementById('iptvNowTitle').innerText = '🔴 ' + ch.name; ext.href = url; ext.classList.remove('hidden');
+      qSel.classList.add('hidden'); qSel.innerHTML = ''; stopInlineIptv();
+      if (/\.ts(\?|$)/i.test(url) && window.mpegts && mpegts.isSupported()) {
+        box.innerHTML = '<video id="inVid" class="w-full h-full bg-black" controls autoplay playsinline></video>';
+        inlineMts = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url }); inlineMts.attachMediaElement(document.getElementById('inVid')); inlineMts.load(); inlineMts.play();
+      } else if (window.Hls && Hls.isSupported() && !/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
+        box.innerHTML = '<video id="inVid" class="w-full h-full bg-black" controls autoplay playsinline></video>';
+        const v = document.getElementById('inVid'); inlineHls = new Hls(); inlineHls.loadSource(url); inlineHls.attachMedia(v);
+        inlineHls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (inlineHls.levels && inlineHls.levels.length > 1) { qSel.innerHTML = '<option value="-1">⚙️ تلقائي</option>' + inlineHls.levels.map((l, i) => `<option value="${i}">${l.height ? l.height + 'p' : 'جودة ' + (i + 1)}</option>`).join(''); qSel.classList.remove('hidden'); }
+        });
+        inlineHls.on(Hls.Events.ERROR, (ev, data) => { if (data.fatal) v.src = url; });
+      } else { box.innerHTML = `<video id="inVid" class="w-full h-full bg-black" src="${escapeHtml(url)}" controls autoplay playsinline></video>`; }
+    }
+    function changeInlineQuality(v) { if (inlineHls) inlineHls.currentLevel = parseInt(v, 10); }
+    function openInlineFullscreen() { const w = document.getElementById('iptvInlineBox'); if (!document.fullscreenElement) { if (w.requestFullscreen) w.requestFullscreen(); else if (w.webkitRequestFullscreen) w.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } else document.exitFullscreen().catch(() => {}); }
+
+    function applyAppSettings() {
       if (!appSettings) return;
       const liveOk = !!(appSettings.liveEnabled && appSettings.liveUrl);
       document.getElementById('liveNoticeBtn').classList.toggle('hidden', !liveOk); document.getElementById('liveBox').classList.toggle('hidden', !liveOk);
       if (liveOk) { document.getElementById('liveTitle').innerText = appSettings.liveTitle || "البث المباشر"; document.getElementById('liveWatchBtn').href = safeUrl(appSettings.liveUrl); const lImg = document.getElementById('liveImg'); if (appSettings.liveImage) { lImg.src = appSettings.liveImage; lImg.classList.remove('hidden'); lImg.style.display = 'block'; } else lImg.classList.add('hidden'); }
-      const dlOk = !!(appSettings.downloadEnabled && appSettings.downloadAppUrl);
-      document.getElementById('downloadAppCard').classList.toggle('hidden', !dlOk);
-      if (dlOk) { document.getElementById('downloadAppText').innerText = appSettings.downloadAppText || "نسخة الهاتف والتلفاز جاهزة."; document.getElementById('downloadAppBtn').href = safeUrl(appSettings.downloadAppUrl); }
+      const dlOk = !!(appSettings.downloadEnabled && appSettings.downloadAppUrl), dlBtn = document.getElementById('headerDownloadBtn');
+      dlBtn.classList.toggle('hidden', !dlOk); if (dlOk) dlBtn.href = safeUrl(appSettings.downloadAppUrl);
       window.OURIKA_ADMOB = { appId: appSettings.admobAppId || "", appOpenId: appSettings.admobAppOpenId || "", bannerId: appSettings.admobBannerId || "", interstitialId: appSettings.admobInterstitialId || "", rewardedId: appSettings.admobRewardedId || "", rewardedInterstitialId: appSettings.admobRewardedInterstitialId || "", nativeId: appSettings.admobNativeId || "" };
       if (window.AndroidAds && appSettings.adsEnabled) { try { if (window.AndroidAds.initAll) window.AndroidAds.initAll(JSON.stringify(window.OURIKA_ADMOB)); else if (appSettings.admobBannerId && window.AndroidAds.loadBanner) window.AndroidAds.loadBanner(appSettings.admobBannerId); } catch(e) {} }
       const slot = document.getElementById('adBannerSlot');
@@ -307,82 +342,32 @@
       } else if (manual) alert("✅ أنت تستخدم أحدث إصدار (" + APP_VERSION + ")");
     }
 
-    function switchTab(tab) { ['home', 'media', 'affiliate', 'delivery', 'channel'].forEach(t => { document.getElementById('tab-' + t).classList.add('hidden'); document.getElementById('nav-' + t).className = "text-gray-400 flex flex-col items-center"; }); document.getElementById('tab-' + tab).classList.remove('hidden'); document.getElementById('nav-' + tab).className = "text-emerald-600 flex flex-col items-center"; }
-    function setCategory(cat) { currentCategory = cat; document.querySelectorAll('.cat-btn').forEach(b => { b.className = b.getAttribute('data-cat') === cat ? "cat-btn bg-emerald-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap" : "cat-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap"; }); renderPosts(); }
-    function setMediaType(tp) {
-      currentMediaType = tp;
-      document.querySelectorAll('.mtype-btn').forEach(b => { b.className = b.getAttribute('data-mtype') === tp ? "mtype-btn bg-emerald-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap" : "mtype-btn bg-white text-gray-600 border px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap"; });
-      document.getElementById('iptvUserBox').classList.toggle('hidden', tp !== 'IPTV' && tp !== 'الكل');
-      document.getElementById('mediaContainer').classList.toggle('hidden', tp === 'IPTV');
-      renderUserIptv(); renderMedia();
-    }
-    function setUserIptvGroup(idx) { userIptvGroup = userIptvGroupsArr[idx] || 'الكل'; renderUserIptv(); }
-
-    function renderUserIptv() {
-      const all = [...iptvSaved, ...iptvImported], box = document.getElementById('iptvUserBox'), c = document.getElementById('iptvUserContainer');
-      if (!all.length) {
-        document.getElementById('userIptvGroups').innerHTML = '';
-        if (currentMediaType === 'IPTV') c.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs col-span-full bg-white rounded-xl border">لا توجد قنوات IPTV مضافة حالياً.</div>';
-        else box.classList.add('hidden');
-        return;
-      }
-      if (currentMediaType === 'IPTV' || currentMediaType === 'الكل') box.classList.remove('hidden');
-      userIptvGroupsArr = ['الكل', ...new Set(all.map(x => x.group || 'IPTV'))].slice(0, 25);
-      document.getElementById('userIptvGroups').innerHTML = userIptvGroupsArr.map((g, idx) => `<button onclick="setUserIptvGroup(${idx})" class="${userIptvGroup === g ? 'bg-red-600 text-white' : 'bg-white text-gray-700 border'} px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">${escapeHtml(g)}</button>`).join('');
-      const q = (document.getElementById('iptvUserSearch').value || '').toLowerCase();
-      renderedUserIptv = all.filter(x => (userIptvGroup === 'الكل' || (x.group || 'IPTV') === userIptvGroup) && ((x.name || '').toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q)));
-      const limit = currentMediaType === 'IPTV' || userIptvGroup !== 'الكل' || q ? 300 : 30;
-      c.innerHTML = renderedUserIptv.slice(0, limit).map((ch, i) => `<button onclick="openIptvUser(${i})" class="bg-white rounded-2xl border-2 border-red-600 p-2 shadow-sm flex flex-col items-center justify-between text-center hover:scale-[1.02] transition"><div class="w-full h-14 flex items-center justify-center overflow-hidden">${ch.logo ? `<img src="${escapeHtml(ch.logo)}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" class="max-h-14 max-w-full object-contain">` : ''}<span class="${ch.logo ? 'hidden ' : ''}text-2xl">📺</span></div><p class="text-[11px] font-bold text-gray-800 truncate w-full mt-1">${escapeHtml(ch.name)}</p></button>`).join('');
-    }
-
-    function renderPosts() {
-      const c = document.getElementById('postsContainer'), q = (document.getElementById('searchInput').value || '').toLowerCase();
-      const filtered = posts.filter(p => (currentCategory === 'الكل' || p.category === currentCategory) && ((p.title || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q) || (p.location || '').toLowerCase().includes(q)));
-      if (!filtered.length) { c.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm bg-white rounded-2xl border p-6 col-span-full">لا توجد عروض منشورة حالياً.</div>'; return; }
-      c.innerHTML = filtered.map(p => {
-        const tm = p.createdAt && p.createdAt.toDate ? p.createdAt.toDate().toLocaleDateString('ar-MA') : 'الآن';
-        return `<article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col justify-between">${p.image ? `<img src="${escapeHtml(p.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-gray-100">` : ''}<div class="p-4 space-y-2"><div class="flex items-center justify-between text-[11px]"><span class="bg-emerald-50 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(p.category)}</span><span class="text-gray-400">📅 ${tm}</span></div><h3 class="font-bold text-base text-gray-900">${escapeHtml(p.title)}</h3><p class="text-xs text-gray-600 leading-relaxed whitespace-pre-line">${escapeHtml(p.description)}</p><div class="pt-2 border-t border-gray-100 space-y-2"><div class="flex items-center justify-between"><p class="text-emerald-600 font-extrabold text-sm">${escapeHtml(p.price)}</p><p class="text-[11px] text-gray-400">📍 ${escapeHtml(p.location || 'أوريكا')}</p></div><div class="grid grid-cols-3 gap-1.5"><button onclick="openOrderModal('${p.id}')" class="bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">🛒 اطلب</button><a href="https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent('السلام عليكم، أود الاستفسار عن: ' + p.title)}" target="_blank" class="bg-green-50 text-green-700 border border-green-200 text-center text-xs font-bold py-2 rounded-xl">💬 واتساب</a><a href="tel:${ADMIN_PHONE}" class="bg-gray-100 text-gray-800 text-center text-xs font-bold py-2 rounded-xl border">📞 اتصال</a></div></div></div></article>`;
-      }).join('');
-    }
+    function switchTab(tab) { ['matches', 'media', 'iptv', 'affiliate'].forEach(t => { document.getElementById('tab-' + t).classList.add('hidden'); document.getElementById('nav-' + t).className = "text-gray-400 flex flex-col items-center"; }); document.getElementById('tab-' + tab).classList.remove('hidden'); document.getElementById('nav-' + tab).className = "text-yellow-300 flex flex-col items-center"; }
+    function setMediaType(tp) { currentMediaType = tp; document.querySelectorAll('.mtype-btn').forEach(b => { b.className = b.getAttribute('data-mtype') === tp ? "mtype-btn bg-purple-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap" : "mtype-btn bg-[#1a1433] text-gray-300 border border-purple-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap"; }); renderMedia(); }
 
     function renderMatches() {
       const c = document.getElementById('matchesContainer');
-      if (!matchesList.length) { c.innerHTML = '<div class="text-center py-4 text-gray-400 text-xs col-span-full bg-white rounded-xl border">لا يوجد بث مباشر مضاف حالياً.</div>'; return; }
+      if (!matchesList.length) { c.innerHTML = '<div class="text-center py-6 text-purple-300 text-xs col-span-full bg-[#1a1433] rounded-2xl border border-purple-900/50">لا توجد مباريات مضافة حالياً.</div>'; return; }
       c.innerHTML = matchesList.map(m => {
-        const b = m.status === 'مباشر الآن' ? 'bg-red-600 text-white animate-pulse' : (m.status === 'انتهى' || m.status === 'انتهت' ? 'bg-gray-200 text-gray-600' : 'bg-amber-100 text-amber-800');
-        return `<div class="bg-white rounded-2xl p-4 shadow-sm border space-y-2.5"><div class="flex justify-between items-center text-[11px]"><span class="text-gray-500 font-bold">🔴 ${escapeHtml(m.league || 'مباشر')}</span><span class="px-2.5 py-0.5 rounded-full font-bold ${b}">${escapeHtml(m.status)}</span></div><div class="flex items-center justify-between text-center gap-2 py-1"><div class="flex-1 font-bold text-sm">${escapeHtml(m.team1)}</div><div class="bg-red-50 text-red-700 font-extrabold text-xs px-3 py-1 rounded-lg border border-red-200">🕒 ${escapeHtml(m.matchTime)}</div><div class="flex-1 font-bold text-sm">${escapeHtml(m.team2)}</div></div>${m.link ? `<div class="grid grid-cols-2 gap-2 pt-1"><button onclick="openMatchPlayer('${m.id}')" class="bg-red-600 text-white text-xs font-bold py-2 rounded-xl">▶️ مشغل داخلي</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="text-center bg-gray-100 text-gray-800 border text-xs font-bold py-2 rounded-xl">🌐 خارجي</a></div>` : ''}</div>`;
+        const b = m.status === 'مباشر الآن' ? 'bg-red-600 text-white animate-pulse' : (m.status === 'انتهى' || m.status === 'انتهت' ? 'bg-gray-700 text-gray-300' : 'bg-amber-500/20 text-amber-300');
+        return `<div class="bg-[#1a1433] rounded-2xl p-4 shadow border border-purple-900/50 space-y-2.5"><div class="flex justify-between items-center text-[11px]"><span class="text-purple-300 font-bold">🏆 ${escapeHtml(m.league || 'مباراة')}</span><span class="px-2.5 py-0.5 rounded-full font-bold ${b}">${escapeHtml(m.status)}</span></div><div class="flex items-center justify-between text-center gap-2 py-1"><div class="flex-1 font-bold text-sm text-white">${escapeHtml(m.team1)}</div><div class="bg-purple-900/80 text-yellow-300 font-extrabold text-xs px-3 py-1 rounded-lg border border-purple-700">🕒 ${escapeHtml(m.matchTime)}</div><div class="flex-1 font-bold text-sm text-white">${escapeHtml(m.team2)}</div></div>${m.link ? `<div class="grid grid-cols-2 gap-2 pt-1"><button onclick="openMatchPlayer('${m.id}')" class="bg-red-600 text-white text-xs font-bold py-2 rounded-xl">▶️ مشغل داخلي</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="text-center bg-white/10 text-white border border-white/20 text-xs font-bold py-2 rounded-xl">🌐 خارجي</a></div>` : ''}</div>`;
       }).join('');
     }
 
     function renderMedia() {
-      const c = document.getElementById('mediaContainer'), f = mediaList.filter(m => currentMediaType === 'الكل' || m.mediaType === currentMediaType);
-      if (!f.length) { c.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm bg-white rounded-2xl border p-6 col-span-full">لا يوجد محتوى حالياً.</div>'; return; }
+      const c = document.getElementById('mediaContainer'), q = (document.getElementById('mediaSearch').value || '').toLowerCase();
+      const f = mediaList.filter(m => (currentMediaType === 'الكل' || m.mediaType === currentMediaType) && ((m.title || '').toLowerCase().includes(q) || (m.description || '').toLowerCase().includes(q)));
+      if (!f.length) { c.innerHTML = '<div class="text-center py-10 text-purple-300 text-sm bg-[#1a1433] rounded-2xl border border-purple-900/50 p-6 col-span-full">لا توجد أفلام أو مسلسلات مضافة حالياً.</div>'; return; }
       c.innerHTML = f.map(m => {
-        const ic = m.mediaType === 'قنوات' ? '📺' : (m.mediaType === 'أفلام' ? '🎬' : (m.mediaType === 'أخبار' ? '📰' : '📹')), dl = getDirectDownloadUrl(m.link);
-        return `<article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col justify-between">${m.image ? `<img src="${escapeHtml(m.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-gray-100">` : ''}<div class="p-4 space-y-2"><span class="inline-block bg-gray-100 text-gray-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${ic} ${escapeHtml(m.mediaType)}</span><h3 class="font-bold text-base text-gray-900">${escapeHtml(m.title)}</h3>${m.description ? `<p class="text-xs text-gray-600">${escapeHtml(m.description)}</p>` : ''}<div class="flex gap-1.5 pt-1"><button onclick="openMediaPlayer('${m.id}')" class="flex-1 bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl shadow">▶️ داخلي</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="flex-1 text-center bg-gray-100 text-gray-800 border text-xs font-bold py-2.5 rounded-xl">🌐 خارجي</a>${dl ? `<a href="${escapeHtml(dl)}" download target="_blank" class="bg-amber-500 text-white text-xs font-bold px-3 py-2.5 rounded-xl">⬇️</a>` : ''}</div></div></article>`;
+        const ic = m.mediaType === 'قنوات' ? '📡' : (m.mediaType === 'مسلسلات' ? '📺' : '🎬'), dl = getDirectDownloadUrl(m.link);
+        return `<article class="bg-[#1a1433] rounded-2xl overflow-hidden shadow border border-purple-900/50 flex flex-col justify-between">${m.image ? `<img src="${escapeHtml(m.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-black">` : ''}<div class="p-3 space-y-2"><span class="inline-block bg-purple-900 text-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">${ic} ${escapeHtml(m.mediaType)}</span><h3 class="font-bold text-sm text-white line-clamp-2">${escapeHtml(m.title)}</h3>${m.description ? `<p class="text-[11px] text-purple-300 line-clamp-2">${escapeHtml(m.description)}</p>` : ''}<div class="flex gap-1 pt-1"><button onclick="openMediaPlayer('${m.id}')" class="flex-1 bg-purple-600 text-white text-[11px] font-bold py-2 rounded-xl">▶️ مشاهدة</button><a href="${escapeHtml(safeUrl(m.link))}" target="_blank" class="bg-white/10 text-white text-[11px] font-bold px-2.5 py-2 rounded-xl">🌐</a>${dl ? `<a href="${escapeHtml(dl)}" download target="_blank" class="bg-amber-500 text-white text-[11px] font-bold px-2.5 py-2 rounded-xl">⬇️</a>` : ''}</div></div></article>`;
       }).join('');
     }
 
     function renderAffiliates() {
       const c = document.getElementById('affiliateContainer');
-      if (!affList.length) { c.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm bg-white rounded-2xl border p-6 col-span-full">لا توجد عروض أفلييت مضافة حالياً.</div>'; return; }
-      c.innerHTML = affList.map(a => `<article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200 flex flex-col justify-between">${a.image ? `<img src="${escapeHtml(a.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-gray-100">` : ''}<div class="p-4 space-y-2"><div class="flex justify-between items-center text-[11px]"><span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full">🏷️ ${escapeHtml(a.store || 'عرض خاص')}</span>${a.discount ? `<span class="bg-red-50 text-red-600 font-bold px-2 py-0.5 rounded-full">${escapeHtml(a.discount)}</span>` : ''}</div><h3 class="font-bold text-base text-gray-900">${escapeHtml(a.title)}</h3><p class="text-emerald-600 font-extrabold text-sm">${escapeHtml(a.price)}</p><a href="${escapeHtml(safeUrl(a.link))}" target="_blank" rel="noopener sponsored" class="block w-full text-center bg-orange-500 text-white text-xs font-bold py-2.5 rounded-xl shadow">🛒 اشتري العرض الآن</a></div></article>`).join('');
-    }
-
-    function openOrderModal(id) { selectedProductForOrder = posts.find(p => p.id === id); if (!selectedProductForOrder) return; document.getElementById('modalProductTitle').innerText = selectedProductForOrder.title + " — " + selectedProductForOrder.price; document.getElementById('orderModal').classList.remove('hidden'); }
-    function closeOrderModal() { document.getElementById('orderModal').classList.add('hidden'); }
-    async function submitProductOrder(e) {
-      e.preventDefault(); if (!db || !selectedProductForOrder) return;
-      const b = document.getElementById('ordSubmitBtn'); b.disabled = true; b.innerText = "⏳ جاري الإرسال...";
-      try { await db.collection('orders').add({ orderKind: "شراء منتج", productTitle: selectedProductForOrder.title, price: selectedProductForOrder.price, customerName: document.getElementById('ordName').value.trim(), customerPhone: document.getElementById('ordPhone').value.trim(), details: "العنوان: " + document.getElementById('ordAddress').value.trim(), status: "قيد الانتظار", createdAt: firebase.firestore.FieldValue.serverTimestamp() }); closeOrderModal(); e.target.reset(); alert("✅ تم إرسال طلبك بنجاح!"); } catch (err) { alert("تعذر إرسال الطلب، يمكنك الطلب عبر واتساب."); }
-      b.disabled = false; b.innerText = "إرسال الطلب";
-    }
-    async function submitDelivery(e) {
-      e.preventDefault(); const b = document.getElementById('delSubmitBtn'); b.disabled = true; b.innerText = "⏳ جاري الإرسال...";
-      const type = document.getElementById('delType').value, from = document.getElementById('delFrom').value.trim(), to = document.getElementById('delTo').value.trim(), name = document.getElementById('delName').value.trim(), phone = document.getElementById('delPhone').value.trim(), notes = document.getElementById('delNotes').value.trim();
-      if (db) { try { await db.collection('orders').add({ orderKind: "نقل وتوصيل", productTitle: type, customerName: name, customerPhone: phone, details: `من: ${from} | إلى: ${to} | ملاحظات: ${notes}`, status: "قيد الانتظار", createdAt: firebase.firestore.FieldValue.serverTimestamp() }); } catch (err) {} }
-      const msg = `*طلب توصيل جديد - Ourika Shopping*%0A• الاسم: ${name}%0A• الخدمة: ${type}%0A• من: ${from}%0A• إلى: ${to}%0A• الهاتف: ${phone}%0A• التفاصيل: ${notes}`;
-      e.target.reset(); b.disabled = false; b.innerText = "إرسال طلب التوصيل الآن"; alert("✅ تم تسجيل طلب التوصيل!"); window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+      if (!affList.length) { c.innerHTML = '<div class="text-center py-10 text-purple-300 text-sm bg-[#1a1433] rounded-2xl border border-purple-900/50 p-6 col-span-full">لا توجد عروض أفلييت مضافة حالياً.</div>'; return; }
+      c.innerHTML = affList.map(a => `<article class="bg-[#1a1433] rounded-2xl overflow-hidden shadow border border-amber-500/40 flex flex-col justify-between">${a.image ? `<img src="${escapeHtml(a.image)}" onerror="this.style.display='none'" class="w-full aspect-9-16 object-cover bg-black">` : ''}<div class="p-4 space-y-2"><div class="flex justify-between items-center text-[11px]"><span class="bg-amber-500/20 text-amber-300 font-bold px-2.5 py-0.5 rounded-full">🏷️ ${escapeHtml(a.store || 'عرض خاص')}</span>${a.discount ? `<span class="bg-red-600 text-white font-bold px-2 py-0.5 rounded-full">${escapeHtml(a.discount)}</span>` : ''}</div><h3 class="font-bold text-base text-white">${escapeHtml(a.title)}</h3><p class="text-yellow-300 font-extrabold text-sm">${escapeHtml(a.price)}</p><a href="${escapeHtml(safeUrl(a.link))}" target="_blank" rel="noopener sponsored" class="block w-full text-center bg-orange-500 text-white text-xs font-bold py-2.5 rounded-xl shadow">🛒 اشتري العرض الآن</a></div></article>`).join('');
     }
   </script>
 </body>
