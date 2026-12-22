@@ -127,7 +127,7 @@
       <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-lg">🏷️</span><span class="text-[10px] font-semibold">أفلييت</span></button>
     </div>
   </nav><script>
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     const APP_VERSION = "2.0";
     function saveCache(k, v) { try { localStorage.setItem('livetv_' + k, JSON.stringify(v)); } catch(e) {} }
@@ -182,7 +182,7 @@
       if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
       setTimeout(() => location.reload(), 800);
     }
-  </script><script>
+                             </script><script>
     function stopStream() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } }
     function attachVideo(box, rawUrl, isStream) {
       let url = safeUrl(rawUrl); stopStream();
@@ -242,7 +242,7 @@
     function togglePlayerFull() { const box = document.getElementById('playerModalBox'); if (!document.fullscreenElement) { if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } else { document.exitFullscreen().catch(() => {}); } }
     function closePlayer() { stopStream(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerModalBox').classList.remove('player-expanded'); document.getElementById('expandBtn').innerText = '⤢ تكبير'; document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePlayer(); document.getElementById('updateModal').classList.add('hidden'); } });
-  </script><script>
+                             </script><script>
     function setUserIptvGroup(idx) { userIptvGroup = userIptvGroupsArr[idx] || 'الكل'; renderUserIptv(); }
     function handleLocalM3u(e) {
       const f = e.target.files[0]; if (!f) return; const r = new FileReader();
@@ -285,7 +285,9 @@
     }
 
     try {
-      if (typeof firebase !== 'undefined' && db) {
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
         db.collection('media').orderBy('createdAt', 'desc').onSnapshot(s => { mediaList = s.docs.map(d => ({ id: d.id, ...d.data() })); saveCache('media', mediaList); renderMedia(); }, () => {});
         db.collection('matches').orderBy('createdAt', 'desc').onSnapshot(s => { matchesList = s.docs.map(d => ({ id: d.id, ...d.data() })); saveCache('matches', matchesList); renderMatches(); }, () => {});
         db.collection('affiliates').orderBy('createdAt', 'desc').onSnapshot(s => { affList = s.docs.map(d => ({ id: d.id, ...d.data() })); saveCache('aff', affList); renderAffiliates(); }, () => {});
