@@ -21,6 +21,7 @@
     .inp-d { width: 100%; background: #121833; border: 1px solid rgba(30, 64, 175, 0.6); color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 13px; outline: none; }
     .btn-m { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 11px; border-radius: 12px; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
+    .player-expanded { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; border-radius: 0 !important; z-index: 60 !important; }
   </style>
 </head>
 <body>
@@ -28,7 +29,7 @@
     <div class="max-w-md md:max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="bg-gradient-to-br from-purple-600 to-blue-600 text-yellow-300 font-extrabold w-9 h-9 rounded-xl flex items-center justify-center shadow text-lg">📺</div>
-        <div><h1 class="font-extrabold text-base md:text-lg leading-tight tracking-wide text-yellow-300">LIVE TV</h1><p class="text-[10px] text-blue-200">مباريات • أفلام • مسلسلات • قنوات</p></div>
+        <div><h1 class="font-extrabold text-base md:text-lg leading-tight text-yellow-300">LIVE TV</h1><p class="text-[10px] text-blue-200">مباريات • أفلام • مسلسلات • قنوات</p></div>
       </div>
       <div class="flex items-center gap-1.5">
         <button onclick="checkAppUpdate(true)" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">🔄</button>
@@ -40,9 +41,12 @@
   <main class="max-w-md md:max-w-6xl mx-auto px-3 pt-4 space-y-4">
     <div id="offlineBanner" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold px-3 py-2 rounded-xl text-center">📡 وضع عدم الاتصال — يتم عرض البيانات المحفوظة</div>
 
-    <a id="waChannelBtn" href="#" target="_blank" class="hidden w-full bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between">
-      <span id="waChannelText">📢 انضم لقناتنا على واتساب</span><span>فتح ⬅️</span>
-    </a>
+    <!-- مكان قناة واتساب (يتحكم بها الأدمن) -->
+    <div id="waChannelSlot" class="hidden">
+      <a id="waChannelBtn" href="#" target="_blank" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between">
+        <span id="waChannelText">📢 انضم لقناتنا على واتساب</span><span>دخول ⬅️</span>
+      </a>
+    </div>
 
     <button id="liveNoticeBtn" onclick="switchTab('matches')" class="hidden w-full bg-red-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between">
       <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-ping"></span> البث المباشر شغال الآن!</span><span>مشاهدة ⬅️</span>
@@ -71,23 +75,15 @@
         <button data-mtype="مسلسلات" onclick="setMediaType('مسلسلات')" class="mtype-btn bg-[#121833] text-gray-300 border border-blue-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📺 مسلسلات</button>
         <button data-mtype="قنوات" onclick="setMediaType('قنوات')" class="mtype-btn bg-[#121833] text-gray-300 border border-blue-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">📡 قنوات</button>
       </div>
-      <div id="mediaContainer" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3"><div class="text-center py-8 text-blue-300 text-sm col-span-full">جاري التحميل...</div></div>
-    </section><section id="tab-iptv" class="hidden space-y-3">
-      <div class="card-d p-2.5 flex items-center gap-2">
+      <div id="mediaContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"><div class="text-center py-8 text-blue-300 text-sm col-span-full">جاري التحميل...</div></div>
+    </section><!-- 3. تبويب القنوات (شبكة مربعة) -->
+    <section id="tab-iptv" class="hidden space-y-3">
+      <div class="card-d p-2.5 flex items-center justify-between gap-2">
         <input id="iptvUserSearch" type="text" oninput="renderUserIptv()" placeholder="🔍 ابحث باسم القناة أو الرقم..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs">
         <label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📂 ملف<input id="localM3uFile" type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleLocalM3u(event)" class="hidden"></label>
       </div>
-
       <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-        <div id="iptvInlineWrap" class="lg:col-span-7 lg:order-2 bg-black rounded-2xl overflow-hidden border-2 border-blue-700/80 shadow-2xl sticky top-16 z-30">
-          <div id="iptvInlineBox" class="w-full aspect-video bg-black flex items-center justify-center text-xs text-blue-300">📺 اختر قناة للمشاهدة</div>
-        </div>
-        <div class="lg:col-span-5 lg:order-1">
-          <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[60vh] overflow-y-auto"></div>
-        </div>
-      </div>
+      <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
     </section>
 
     <section id="tab-affiliate" class="hidden space-y-4">
@@ -99,10 +95,33 @@
     </section>
   </main>
 
-  <div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2">
-    <div id="playerModalBox" class="max-w-4xl w-full mx-auto relative bg-black rounded-2xl overflow-hidden border border-blue-700 shadow-2xl">
-      <button onclick="closePlayer()" class="absolute top-2 left-2 z-10 bg-red-600/90 text-white text-xs font-bold px-2.5 py-1 rounded-full">✕</button>
-      <div id="playerContainer" class="w-full aspect-video bg-black"></div>
+  <!-- المشغل الداخلي بدون أدوات مزعجة فوق الفيديو + تبديل القنوات + تكبير + إعلانات داخل المشغل -->
+  <div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-4">
+    <div id="playerModalBox" class="max-w-4xl w-full mx-auto bg-[#0f152e] rounded-2xl overflow-hidden border border-blue-700 shadow-2xl flex flex-col relative">
+      <button onclick="closePlayer()" class="absolute top-2 left-2 z-20 bg-red-600/90 text-white text-xs font-bold w-8 h-8 rounded-full shadow">✕</button>
+      <div id="playerContainer" class="w-full aspect-video flex-1 bg-black"></div>
+
+      <!-- شريط الإعلان داخل المشغل -->
+      <div id="playerAdSlot" class="hidden bg-[#1a1433] border-t border-amber-500/40 px-3 py-1.5">
+        <a id="playerAdLink" href="#" target="_blank" class="flex items-center justify-center gap-2">
+          <img id="playerAdImg" src="" onerror="this.style.display='none'" class="hidden h-10 rounded object-cover" alt="">
+          <span id="playerAdText" class="text-[11px] font-bold text-amber-300 truncate"></span>
+        </a>
+      </div>
+
+      <!-- تبديل القنوات وتكبير الشاشة أسفل المشغل -->
+      <div id="playerBottomBar" class="bg-[#121833] border-t border-blue-900/70 p-2.5 space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <span id="playerChName" class="text-xs font-bold text-yellow-300 truncate flex-1">المشغل الداخلي</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="prevChBtn" onclick="prevPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⏮️</button>
+            <button id="nextChBtn" onclick="nextPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⏭️</button>
+            <button id="expandBtn" onclick="toggleExpandPlayer()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">⤢ تكبير</button>
+            <button onclick="togglePlayerFull()" class="bg-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⛶</button>
+          </div>
+        </div>
+        <div id="playerChStrip" class="hidden flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
+      </div>
     </div>
   </div>
 
@@ -111,7 +130,7 @@
       <div class="text-4xl">🚀</div><h3 class="font-bold text-lg">تحديث جديد متوفر!</h3>
       <p id="updateVerText" class="text-xs font-bold text-yellow-300 bg-blue-900 inline-block px-3 py-1 rounded-full"></p>
       <p id="updateMsgText" class="text-xs text-blue-200"></p>
-      <a id="updateLinkBtn" href="#" target="_blank" class="block btn-m">🚀 فتح التحديث الآن</a>
+      <button onclick="applyFileUpdate()" class="btn-m">📂 تثبيت ملف التحديث الآن</button>
       <button id="updateLaterBtn" onclick="document.getElementById('updateModal').classList.add('hidden')" class="w-full text-xs text-gray-400 font-bold py-2">لاحقاً</button>
     </div>
   </div>
@@ -130,7 +149,7 @@
     function saveCache(k, v) { try { localStorage.setItem('livetv_' + k, JSON.stringify(v)); } catch(e) {} }
     function loadCache(k, def) { try { const v = localStorage.getItem('livetv_' + k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
 
-    let db = null, mediaList = loadCache('media', []), matchesList = loadCache('matches', []), affList = loadCache('aff', []), iptvSaved = loadCache('iptvS', []), iptvImported = loadCache('iptvI', []), iptvLocal = loadCache('iptvL', []), renderedMedia = [], renderedUserIptv = [], userIptvGroupsArr = ['الكل'], userIptvGroup = 'الكل', activeIptvUrl = '', favUrls = loadCache('favs', []), appSettings = loadCache('settings', null), hlsInst = null, mtsInst = null, inlineHls = null, inlineMts = null, currentMediaType = 'الكل';
+    let db = null, mediaList = loadCache('media', []), matchesList = loadCache('matches', []), affList = loadCache('aff', []), iptvSaved = loadCache('iptvS', []), iptvImported = loadCache('iptvI', []), iptvLocal = loadCache('iptvL', []), renderedMedia = [], renderedUserIptv = [], userIptvGroupsArr = ['الكل'], userIptvGroup = 'الكل', activeIptvIdx = -1, favUrls = loadCache('favs', []), appSettings = loadCache('settings', null), hlsInst = null, mtsInst = null, currentMediaType = 'الكل', chSwitchAdCount = 0;
 
     function updateOnlineUI() { const el = document.getElementById('offlineBanner'); if (el) el.classList.toggle('hidden', navigator.onLine); }
     window.addEventListener('online', updateOnlineUI); window.addEventListener('offline', updateOnlineUI); updateOnlineUI();
@@ -155,23 +174,28 @@
 
     function applyAppSettings() {
       if (!appSettings) return;
-      const waOk = !!(appSettings.waEnabled && appSettings.waUrl), waBtn = document.getElementById('waChannelBtn');
-      waBtn.classList.toggle('hidden', !waOk);
-      if (waOk) { waBtn.href = safeUrl(appSettings.waUrl); document.getElementById('waChannelText').innerText = appSettings.waText || '📢 انضم لقناتنا على واتساب'; }
+      const waOk = !!(appSettings.waEnabled && appSettings.waUrl);
+      document.getElementById('waChannelSlot').classList.toggle('hidden', !waOk);
+      if (waOk) { document.getElementById('waChannelBtn').href = safeUrl(appSettings.waUrl); document.getElementById('waChannelText').innerText = appSettings.waText || "📢 انضم لقناتنا على واتساب"; }
 
       const liveOk = !!(appSettings.liveEnabled && appSettings.liveUrl);
       document.getElementById('liveNoticeBtn').classList.toggle('hidden', !liveOk); document.getElementById('liveBox').classList.toggle('hidden', !liveOk);
       if (liveOk) { document.getElementById('liveTitle').innerText = appSettings.liveTitle || "البث المباشر"; document.getElementById('liveWatchBtn').href = safeUrl(appSettings.liveUrl); const lImg = document.getElementById('liveImg'); if (appSettings.liveImage) { lImg.src = appSettings.liveImage; lImg.classList.remove('hidden'); lImg.style.display = 'block'; } else lImg.classList.add('hidden'); }
+
       window.LIVETV_ADMOB = { appId: appSettings.admobAppId || "", appOpenId: appSettings.admobAppOpenId || "", bannerId: appSettings.admobBannerId || "", interstitialId: appSettings.admobInterstitialId || "", rewardedId: appSettings.admobRewardedId || "", rewardedInterstitialId: appSettings.admobRewardedInterstitialId || "", nativeId: appSettings.admobNativeId || "" };
       if (window.AndroidAds && appSettings.adsEnabled) { try { if (window.AndroidAds.initAll) window.AndroidAds.initAll(JSON.stringify(window.LIVETV_ADMOB)); else if (appSettings.admobBannerId && window.AndroidAds.loadBanner) window.AndroidAds.loadBanner(appSettings.admobBannerId); } catch(e) {} }
-      const slot = document.getElementById('adBannerSlot');
-      if (appSettings.adsEnabled && (appSettings.adBannerImg || appSettings.adBannerText)) {
-        slot.classList.remove('hidden'); document.getElementById('adBannerLink').href = safeUrl(appSettings.adBannerLink);
-        const img = document.getElementById('adBannerImg'), txt = document.getElementById('adBannerText');
-        if (appSettings.adBannerImg) { img.src = appSettings.adBannerImg; img.classList.remove('hidden'); img.style.display = 'block'; } else img.classList.add('hidden');
-        if (appSettings.adBannerText) { txt.innerText = appSettings.adBannerText; txt.classList.remove('hidden'); } else txt.classList.add('hidden');
+
+      const hasAd = !!(appSettings.adsEnabled && (appSettings.adBannerImg || appSettings.adBannerText));
+      document.getElementById('adBannerSlot').classList.toggle('hidden', !hasAd);
+      document.getElementById('playerAdSlot').classList.toggle('hidden', !hasAd);
+      if (hasAd) {
+        const lnk = safeUrl(appSettings.adBannerLink);
+        document.getElementById('adBannerLink').href = lnk; document.getElementById('playerAdLink').href = lnk;
+        const img = document.getElementById('adBannerImg'), txt = document.getElementById('adBannerText'), pImg = document.getElementById('playerAdImg'), pTxt = document.getElementById('playerAdText');
+        if (appSettings.adBannerImg) { img.src = appSettings.adBannerImg; img.classList.remove('hidden'); pImg.src = appSettings.adBannerImg; pImg.classList.remove('hidden'); } else { img.classList.add('hidden'); pImg.classList.add('hidden'); }
+        if (appSettings.adBannerText) { txt.innerText = appSettings.adBannerText; txt.classList.remove('hidden'); pTxt.innerText = appSettings.adBannerText; } else { txt.classList.add('hidden'); pTxt.innerText = ''; }
         document.getElementById('admobTag').innerText = (appSettings.admobBannerId || appSettings.admobAppId) ? "AdMob Ready" : "";
-      } else slot.classList.add('hidden');
+      }
       checkAppUpdate(false);
     }
 
@@ -179,73 +203,100 @@
       if (!appSettings || !appSettings.updateEnabled) { if (manual) alert("✅ تطبيق LIVE TV محدث (" + APP_VERSION + ")"); return; }
       if (appSettings.latestVersion && appSettings.latestVersion !== APP_VERSION) {
         document.getElementById('updateVerText').innerText = "الإصدار الجديد: " + appSettings.latestVersion;
-        document.getElementById('updateMsgText').innerText = appSettings.updateMessage || "يتوفر تحديث جديد.";
-        document.getElementById('updateLinkBtn').href = safeUrl(appSettings.updateUrl);
+        document.getElementById('updateMsgText').innerText = appSettings.updateMessage || "يتوفر ملف تحديث جديد للتطبيق.";
         document.getElementById('updateLaterBtn').classList.toggle('hidden', !!appSettings.forceUpdate);
         document.getElementById('updateModal').classList.remove('hidden');
       } else if (manual) alert("✅ أنت تستخدم أحدث إصدار (" + APP_VERSION + ")");
     }
-</script><script>
-    function stopStream(isIn) {
-      if (isIn) { if (inlineHls) { inlineHls.destroy(); inlineHls = null; } if (inlineMts) { inlineMts.destroy(); inlineMts = null; } }
-      else { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } }
+    function applyFileUpdate() {
+      const fData = appSettings && (appSettings.updateFileData || appSettings.updateUrl);
+      if (fData && fData.startsWith('data:')) { const a = document.createElement('a'); a.href = fData; a.download = appSettings.updateFileName || 'LIVE_TV_Update'; document.body.appendChild(a); a.click(); a.remove(); }
+      else if (fData) { window.open(safeUrl(fData), '_blank'); }
+      if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+      setTimeout(() => location.reload(), 800);
     }
-    function attachVideo(box, rawUrl, isStream, isIn) {
-      let url = safeUrl(rawUrl); stopStream(isIn);
+      </script><script>
+    function stopStream() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } }
+    function attachVideo(box, rawUrl, isStream) {
+      let url = safeUrl(rawUrl); stopStream();
       if (/dropbox\.com/i.test(url)) url = url.replace(/([?&])dl=0/i, '$1raw=1');
       const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/), vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/), dm = url.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/), tt = url.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/), gd = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-      if (yt) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>`; }
-      else if (vm) { box.innerHTML = `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${vm[1]}?autoplay=1" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`; }
-      else if (dm) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.dailymotion.com/embed/video/${dm[1]}?autoplay=1" frameborder="0" allowfullscreen allow="autoplay"></iframe>`; }
-      else if (tt) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.tiktok.com/embed/v2/${tt[1]}" frameborder="0" allowfullscreen></iframe>`; }
-      else if (/facebook\.com|fb\.watch/i.test(url)) { box.innerHTML = `<iframe class="w-full h-full" src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=1" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`; }
-      else if (gd) { box.innerHTML = `<iframe class="w-full h-full" src="https://drive.google.com/file/d/${gd[1]}/preview" frameborder="0" allowfullscreen></iframe>`; }
+      if (yt) box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>`;
+      else if (vm) box.innerHTML = `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${vm[1]}?autoplay=1" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`;
+      else if (dm) box.innerHTML = `<iframe class="w-full h-full" src="https://www.dailymotion.com/embed/video/${dm[1]}?autoplay=1" frameborder="0" allowfullscreen allow="autoplay"></iframe>`;
+      else if (tt) box.innerHTML = `<iframe class="w-full h-full" src="https://www.tiktok.com/embed/v2/${tt[1]}" frameborder="0" allowfullscreen></iframe>`;
+      else if (/facebook\.com|fb\.watch/i.test(url)) box.innerHTML = `<iframe class="w-full h-full" src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=1" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+      else if (gd) box.innerHTML = `<iframe class="w-full h-full" src="https://drive.google.com/file/d/${gd[1]}/preview" frameborder="0" allowfullscreen></iframe>`;
       else if (/\.ts(\?|$)/i.test(url) && window.mpegts && mpegts.isSupported()) {
-        box.innerHTML = '<video class="w-full h-full bg-black" controls autoplay playsinline></video>';
-        const m = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url }); m.attachMediaElement(box.firstChild); m.load(); m.play();
-        if (isIn) inlineMts = m; else mtsInst = m;
+        box.innerHTML = '<video id="vMd" class="w-full h-full bg-black" controls autoplay playsinline></video>';
+        mtsInst = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url }); mtsInst.attachMediaElement(box.firstChild); mtsInst.load(); mtsInst.play();
       } else if ((/\.m3u8(\?|$)/i.test(url) || isStream) && window.Hls && Hls.isSupported() && !/\.(mp4|webm|mov|mkv)(\?|$)/i.test(url)) {
         box.innerHTML = '<video class="w-full h-full bg-black" controls autoplay playsinline></video>';
-        const v = box.firstChild, h = new Hls(); h.loadSource(url); h.attachMedia(v);
-        if (isIn) inlineHls = h; else hlsInst = h;
-        h.on(Hls.Events.ERROR, (ev, data) => { if (data.fatal) v.src = url; });
+        const v = box.firstChild; hlsInst = new Hls(); hlsInst.loadSource(url); hlsInst.attachMedia(v);
+        hlsInst.on(Hls.Events.ERROR, (ev, data) => { if (data.fatal) v.src = url; });
       } else if (/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(url) || /dropbox\.com.*raw=1/i.test(url) || isStream) {
         box.innerHTML = `<video class="w-full h-full bg-black" src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
-      } else { box.innerHTML = `<iframe class="w-full h-full bg-white" src="${escapeHtml(url)}" frameborder="0" allowfullscreen></iframe>`; }
+      } else box.innerHTML = `<iframe class="w-full h-full bg-white" src="${escapeHtml(url)}" frameborder="0" allowfullscreen></iframe>`;
     }
 
-    function openLivePlayer() { if (appSettings && appSettings.liveUrl) openPlayer(appSettings.liveUrl, false); }
-    function openMediaIdx(idx) { const m = renderedMedia[idx]; if (m) openPlayer(m.link, !!m.fromIptv); }
-    function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) openPlayer(m.link, false); }
-    function openPlayer(rawUrl, isStream) { stopStream(true); document.getElementById('iptvInlineBox').innerHTML = '📺 اختر قناة للمشاهدة'; attachVideo(document.getElementById('playerContainer'), rawUrl, isStream, false); document.getElementById('playerModal').classList.remove('hidden'); }
-    function closePlayer() { stopStream(false); document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }
+    function triggerPlayerAd() {
+      if (appSettings && appSettings.adsEnabled && window.AndroidAds && window.LIVETV_ADMOB) {
+        try { if (window.AndroidAds.showInterstitial && window.LIVETV_ADMOB.interstitialId) window.AndroidAds.showInterstitial(window.LIVETV_ADMOB.interstitialId); } catch(e) {}
+      }
+    }
+    function openLivePlayer() { if (appSettings && appSettings.liveUrl) openPlayer(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', false, -1); }
+    function openMediaIdx(idx) { const m = renderedMedia[idx]; if (m) openPlayer(m.link, m.title, !!m.fromIptv, -1); }
+    function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) openPlayer(m.link, m.team1 + ' 🆚 ' + m.team2, false, -1); }
+    function openIptvUser(idx) { const ch = renderedUserIptv[idx]; if (ch) openPlayer(ch.url, ch.name, true, idx); }
+
+    function openPlayer(rawUrl, title, isStream, iptvIdx) {
+      triggerPlayerAd();
+      const isCh = (iptvIdx !== undefined && iptvIdx >= 0);
+      document.getElementById('prevChBtn').classList.toggle('hidden', !isCh);
+      document.getElementById('nextChBtn').classList.toggle('hidden', !isCh);
+      document.getElementById('playerChStrip').classList.toggle('hidden', !isCh);
+      if (isCh) { activeIptvIdx = iptvIdx; document.getElementById('playerChName').innerText = 'CH ' + String(iptvIdx + 1).padStart(3, '0') + ' • ' + title; renderPlayerStrip(); }
+      else { document.getElementById('playerChName').innerText = title || 'المشغل الداخلي'; }
+      attachVideo(document.getElementById('playerContainer'), rawUrl, isStream);
+      document.getElementById('playerModal').classList.remove('hidden');
+    }
+    function renderPlayerStrip() {
+      document.getElementById('playerChStrip').innerHTML = renderedUserIptv.slice(0, 60).map((ch, i) => `<button onclick="switchPlayerCh(${i})" class="${i === activeIptvIdx ? 'bg-yellow-400 text-black' : 'bg-[#1a224d] text-white border border-blue-800'} px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 shrink-0">${ch.logo ? `<img src="${escapeHtml(ch.logo)}" onerror="this.style.display='none'" class="w-4 h-4 rounded object-contain bg-white">` : ''}<span>${escapeHtml(ch.name)}</span></button>`).join('');
+    }
+    function switchPlayerCh(idx) {
+      const ch = renderedUserIptv[idx]; if (!ch) return;
+      activeIptvIdx = idx; chSwitchAdCount++; if (chSwitchAdCount % 5 === 0) triggerPlayerAd();
+      document.getElementById('playerChName').innerText = 'CH ' + String(idx + 1).padStart(3, '0') + ' • ' + ch.name;
+      renderPlayerStrip(); attachVideo(document.getElementById('playerContainer'), ch.url, true);
+    }
+    function prevPlayerCh() { if (renderedUserIptv.length) switchPlayerCh((activeIptvIdx - 1 + renderedUserIptv.length) % renderedUserIptv.length); }
+    function nextPlayerCh() { if (renderedUserIptv.length) switchPlayerCh((activeIptvIdx + 1) % renderedUserIptv.length); }
+    function toggleExpandPlayer() { const b = document.getElementById('playerModalBox'), btn = document.getElementById('expandBtn'), exp = b.classList.toggle('player-expanded'); btn.innerText = exp ? '⤡ تصغير' : '⤢ تكبير'; }
+    function togglePlayerFull() { const box = document.getElementById('playerModalBox'); if (!document.fullscreenElement) { if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } else { document.exitFullscreen().catch(() => {}); } }
+    function closePlayer() { stopStream(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerModalBox').classList.remove('player-expanded'); document.getElementById('expandBtn').innerText = '⤢ تكبير'; document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePlayer(); document.getElementById('updateModal').classList.add('hidden'); } });
 
     function setUserIptvGroup(idx) { userIptvGroup = userIptvGroupsArr[idx] || 'الكل'; renderUserIptv(); }
-    function toggleFavIptv(ev, idx) { ev.stopPropagation(); const ch = renderedUserIptv[idx]; if (!ch) return; const i = favUrls.indexOf(ch.url); if (i >= 0) favUrls.splice(i, 1); else favUrls.push(ch.url); saveCache('favs', favUrls); renderUserIptv(); }
     function handleLocalM3u(e) {
       const f = e.target.files[0]; if (!f) return; const r = new FileReader();
       r.onload = ev => {
         const lines = (ev.target.result || '').split(/\r?\n/), list = []; let cur = null;
         for (let l of lines) { l = l.trim(); if (!l) continue; if (l.startsWith('#EXTINF:')) cur = { kind: 'قنوات', name: l.split(',').slice(1).join(',').trim() || 'قناة', group: (l.match(/group-title="([^"]*)"/i) || [])[1] || 'ملفي', logo: (l.match(/tvg-logo="([^"]*)"/i) || [])[1] || '' }; else if (!l.startsWith('#') && /^https?:\/\//i.test(l)) { list.push({ kind: 'قنوات', name: cur ? cur.name : 'قناة', group: cur ? cur.group : 'ملفي', logo: cur ? cur.logo : '', url: l }); cur = null; } }
-        if (list.length) { iptvLocal = list; saveCache('iptvL', list.slice(0, 500)); renderUserIptv(); alert("✅ تم تشغيل " + list.length + " قناة!"); } else alert("❌ الملف غير صالح.");
+        if (list.length) { iptvLocal = list; saveCache('iptvL', list.slice(0, 500)); renderUserIptv(); alert("✅ تم إضافة " + list.length + " قناة!"); } else alert("❌ الملف غير صالح.");
       }; r.readAsText(f);
     }
 
     function renderUserIptv() {
       const all = [...iptvSaved, ...iptvImported, ...iptvLocal].filter(x => !x.kind || x.kind === 'قنوات'), c = document.getElementById('iptvUserContainer'); if (!c) return;
-      if (!all.length) { document.getElementById('userIptvGroups').innerHTML = ''; c.innerHTML = '<div class="text-center py-8 text-blue-300 text-xs col-span-full">لا توجد قنوات مضافة حالياً.</div>'; return; }
+      if (!all.length) { document.getElementById('userIptvGroups').innerHTML = ''; c.className = 'text-center py-8 text-blue-300 text-xs'; c.innerHTML = 'لا توجد قنوات مضافة حالياً.'; return; }
       const cleanGrp = g => (!g || g.toUpperCase() === 'IPTV') ? 'عامة' : g;
-      userIptvGroupsArr = ['الكل', '⭐ المفضلة', ...new Set(all.map(x => cleanGrp(x.group)))].slice(0, 30);
+      userIptvGroupsArr = ['الكل', ...new Set(all.map(x => cleanGrp(x.group)))].slice(0, 30);
       document.getElementById('userIptvGroups').innerHTML = userIptvGroupsArr.map((g, idx) => `<button onclick="setUserIptvGroup(${idx})" class="${userIptvGroup === g ? 'bg-yellow-400 text-black' : 'bg-[#121833] text-blue-200 border border-blue-800/60'} px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap">${escapeHtml(g)}</button>`).join('');
       const q = (document.getElementById('iptvUserSearch').value || '').toLowerCase();
-      renderedUserIptv = all.filter((x, idx) => { const g = cleanGrp(x.group), num = String(idx + 1).padStart(3, '0'); const mg = userIptvGroup === 'الكل' ? true : (userIptvGroup === '⭐ المفضلة' ? favUrls.includes(x.url) : g === userIptvGroup); return mg && ((x.name || '').toLowerCase().includes(q) || g.toLowerCase().includes(q) || num.includes(q)); });
-      c.innerHTML = renderedUserIptv.slice(0, 300).map((ch, i) => {
-        const act = activeIptvUrl === ch.url, fav = favUrls.includes(ch.url), num = String(i + 1).padStart(3, '0');
-        return `<div onclick="playInlineIptv(${i})" class="cursor-pointer bg-white rounded-2xl border-2 ${act ? 'border-yellow-400 ring-2 ring-yellow-300' : 'border-purple-600'} p-2 flex flex-col items-center justify-between aspect-square relative"><div class="flex justify-between w-full text-[9px]"><span class="font-mono font-bold text-gray-500">${num}</span><button onclick="toggleFavIptv(event,${i})">${fav ? '⭐' : '☆'}</button></div><div class="flex-1 flex items-center justify-center overflow-hidden w-full">${ch.logo ? `<img src="${escapeHtml(ch.logo)}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" class="max-h-12 max-w-full object-contain">` : ''}<span class="${ch.logo ? 'hidden ' : ''}text-2xl">📺</span></div><p class="text-[10px] font-bold text-gray-900 truncate w-full text-center">${escapeHtml(ch.name)}</p></div>`;
-      }).join('');
+      renderedUserIptv = all.filter((x, idx) => { const g = cleanGrp(x.group), num = String(idx + 1).padStart(3, '0'); return (userIptvGroup === 'الكل' || g === userIptvGroup) && ((x.name || '').toLowerCase().includes(q) || g.toLowerCase().includes(q) || num.includes(q)); });
+      c.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5';
+      c.innerHTML = renderedUserIptv.map((ch, i) => `<button onclick="openIptvUser(${i})" class="bg-white rounded-2xl border-2 border-red-600 p-2 aspect-square flex flex-col items-center justify-between text-center shadow hover:scale-[1.03] transition"><div class="w-full flex-1 flex items-center justify-center overflow-hidden">${ch.logo ? `<img src="${escapeHtml(ch.logo)}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" class="max-h-14 max-w-full object-contain">` : ''}<span class="${ch.logo ? 'hidden ' : ''}text-2xl">📺</span></div><p class="text-[10px] font-bold text-gray-900 truncate w-full mt-1">${escapeHtml(ch.name)}</p></button>`).join('');
     }
-    function playInlineIptv(idx) { const ch = renderedUserIptv[idx]; if (!ch) return; activeIptvUrl = ch.url; renderUserIptv(); attachVideo(document.getElementById('iptvInlineBox'), ch.url, true, true); }
 
     function renderMatches() {
       const c = document.getElementById('matchesContainer'); if (!c) return;
@@ -258,12 +309,12 @@
       const allMedia = [...mediaList, ...iptvVod], q = (document.getElementById('mediaSearch').value || '').toLowerCase();
       renderedMedia = allMedia.filter(m => (currentMediaType === 'الكل' || m.mediaType === currentMediaType) && ((m.title || '').toLowerCase().includes(q) || (m.description || '').toLowerCase().includes(q)));
       if (!renderedMedia.length) { c.innerHTML = '<div class="card-d text-center py-10 text-blue-300 text-sm p-6 col-span-full">لا توجد أفلام أو مسلسلات مضافة حالياً.</div>'; return; }
-      c.innerHTML = renderedMedia.slice(0, 200).map((m, i) => { const ic = m.mediaType === 'قنوات' ? '📡' : (m.mediaType === 'مسلسلات' ? '📺' : '🎬'); return `<article onclick="openMediaIdx(${i})" class="cursor-pointer card-d overflow-hidden shadow flex flex-col justify-between aspect-square relative">${m.image ? `<img src="${escapeHtml(m.image)}" onerror="this.style.display='none'" class="w-full h-full object-cover bg-black">` : '<div class="w-full h-full flex items-center justify-center text-3xl">🎬</div>'}<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent p-2.5 space-y-0.5"><span class="inline-block bg-purple-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">${ic} ${escapeHtml(m.mediaType)}</span><h3 class="font-bold text-xs text-white truncate">${escapeHtml(m.title)}</h3></div></article>`; }).join('');
+      c.innerHTML = renderedMedia.slice(0, 200).map((m, i) => { const ic = m.mediaType === 'قنوات' ? '📡' : (m.mediaType === 'مسلسلات' ? '📺' : '🎬'); return `<article onclick="openMediaIdx(${i})" class="cursor-pointer card-d overflow-hidden shadow flex flex-col justify-between">${m.image ? `<img src="${escapeHtml(m.image)}" onerror="this.style.display='none'" class="w-full aspect-square object-cover bg-black">` : `<div class="w-full aspect-square bg-[#1a224d] flex items-center justify-center text-4xl">${ic}</div>`}<div class="p-2.5 space-y-1"><span class="inline-block bg-purple-900 text-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">${ic} ${escapeHtml(m.mediaType)}</span><h3 class="font-bold text-xs text-white truncate">${escapeHtml(m.title)}</h3></div></article>`; }).join('');
     }
     function renderAffiliates() {
       const c = document.getElementById('affiliateContainer'); if (!c) return;
       if (!affList.length) { c.innerHTML = '<div class="card-d text-center py-10 text-blue-300 text-sm p-6 col-span-full">لا توجد عروض أفلييت مضافة حالياً.</div>'; return; }
-      c.innerHTML = affList.map(a => `<article class="card-d overflow-hidden shadow border-amber-500/40 flex flex-col justify-between">${a.image ? `<img src="${escapeHtml(a.image)}" onerror="this.style.display='none'" class="w-full aspect-square object-cover bg-black">` : ''}<div class="p-4 space-y-2"><div class="flex justify-between items-center text-[11px]"><span class="bg-amber-500/20 text-amber-300 font-bold px-2.5 py-0.5 rounded-full">🏷️ ${escapeHtml(a.store || 'عرض خاص')}</span>${a.discount ? `<span class="bg-red-600 text-white font-bold px-2 py-0.5 rounded-full">${escapeHtml(a.discount)}</span>` : ''}</div><h3 class="font-bold text-base text-white">${escapeHtml(a.title)}</h3><p class="text-yellow-300 font-extrabold text-sm">${escapeHtml(a.price)}</p><a href="${escapeHtml(safeUrl(a.link))}" target="_blank" rel="noopener sponsored" class="block w-full text-center bg-orange-500 text-white text-xs font-bold py-2.5 rounded-xl shadow">🛒 اشتري العرض الآن</a></div></article>`).join('');
+      c.innerHTML = affList.map(a => `<article class="card-d overflow-hidden shadow border-amber-500/40 flex flex-col justify-between">${a.image ? `<img src="${escapeHtml(a.image)}" onerror="this.style.display='none'" class="w-full aspect-square object-cover bg-black">` : ''}<div class="p-4 space-y-2"><div class="flex justify-between items-center text-[11px]"><span class="bg-amber-500/20 text-amber-300 font-bold px-2.5 py-0.5 rounded-full">🏷️ ${escapeHtml(a.store || 'عرض خاص')}</span>${a.discount ? `<span class="bg-red-600 text-white font-bold px-2 py-0.5 rounded-full">${escapeHtml(a.discount)}</span>` : ''}</div><h3 class="font-bold text-base text-white">${escapeHtml(a.title)}</h3><p class="text-yellow-300 font-extrabold text-sm">${escapeHtml(a.price)}</p><a href="${escapeHtml(safeUrl(a.link))}" target="_blank" rel="noopener sponsored" class="block w-full text-center bg-orange-500 text-white text-xs font-bold py-2.5 rounded-xl shadow">🛒 اشتري العرض الآن</a></div></article>`;
     }
 
     renderMatches(); renderMedia(); renderUserIptv(); renderAffiliates(); if (appSettings) applyAppSettings();
