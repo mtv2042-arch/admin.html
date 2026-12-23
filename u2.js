@@ -1,4 +1,4 @@
-
+let rxOpen = true;
 function stopStream() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } }
 function attachVideo(box, rawUrl, isStream) {
   let url = safeUrl(rawUrl); stopStream();
@@ -12,7 +12,7 @@ function attachVideo(box, rawUrl, isStream) {
   else if (vm) box.innerHTML = '<iframe class="w-full h-full" src="https://player.vimeo.com/video/' + vm[1] + '?autoplay=1" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>';
   else if (dm) box.innerHTML = '<iframe class="w-full h-full" src="https://www.dailymotion.com/embed/video/' + dm[1] + '?autoplay=1" frameborder="0" allowfullscreen allow="autoplay"></iframe>';
   else if (tt) box.innerHTML = '<iframe class="w-full h-full" src="https://www.tiktok.com/embed/v2/' + tt[1] + '" frameborder="0" allowfullscreen></iframe>';
-  else if (/facebook\.com|fb\.watch/i.test(url)) box.innerHTML = '<iframe class="w-full h-full" src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&autoplay=1" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>';
+  else if (/facebook\.com|fb\.watch|fb\.com/i.test(url)) box.innerHTML = '<iframe class="w-full h-full" src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&autoplay=1" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>';
   else if (gd) box.innerHTML = '<iframe class="w-full h-full" src="https://drive.google.com/file/d/' + gd[1] + '/preview" frameborder="0" allowfullscreen></iframe>';
   else if (/\.ts(\?|$)/i.test(url) && window.mpegts && mpegts.isSupported()) {
     box.innerHTML = '<video id="vMd" class="w-full h-full bg-black" controls autoplay playsinline></video>';
@@ -36,24 +36,37 @@ function openMediaIdx(idx) { const m = renderedMedia[idx]; if (m) openPlayer(m.l
 function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) openPlayer(m.link, m.team1 + ' - ' + m.team2, false, -1); }
 function openIptvUser(idx) { const ch = renderedUserIptv[idx]; if (ch) openPlayer(ch.url, ch.name, true, idx); }
 
+function syncRxLayout(show) {
+  document.getElementById('playerRxPanel').classList.toggle('hidden', !show);
+  document.getElementById('playerVideoCol').className = show ? 'md:col-span-8 flex flex-col min-h-0' : 'md:col-span-12 flex flex-col min-h-0';
+}
+function togglePlayerRx() { rxOpen = !rxOpen; syncRxLayout(rxOpen); }
+
 function openPlayer(rawUrl, title, isStream, iptvIdx) {
   triggerPlayerAd();
   const isCh = (iptvIdx !== undefined && iptvIdx >= 0);
   document.getElementById('prevChBtn').classList.toggle('hidden', !isCh);
   document.getElementById('nextChBtn').classList.toggle('hidden', !isCh);
-  document.getElementById('playerChStrip').classList.toggle('hidden', !isCh);
+  document.getElementById('toggleRxBtn').classList.toggle('hidden', !isCh);
+  rxOpen = isCh; syncRxLayout(isCh);
   if (isCh) { activeIptvIdx = iptvIdx; document.getElementById('playerChName').innerText = 'CH ' + String(iptvIdx + 1).padStart(3, '0') + ' • ' + title; renderPlayerStrip(); }
   else document.getElementById('playerChName').innerText = title || 'المشغل الداخلي';
   attachVideo(document.getElementById('playerContainer'), rawUrl, isStream);
   document.getElementById('playerModal').classList.remove('hidden');
 }
+
 function renderPlayerStrip() {
-  document.getElementById('playerChStrip').innerHTML = renderedUserIptv.slice(0, 60).map((ch, i) => {
-    const cls = i === activeIptvIdx ? 'bg-yellow-400 text-black' : 'bg-[#1a224d] text-white border border-blue-800';
-    const img = ch.logo ? '<img src="' + escapeHtml(ch.logo) + '" onerror="this.style.display=\'none\'" class="w-4 h-4 rounded object-contain bg-white">' : '';
-    return '<button onclick="switchPlayerCh(' + i + ')" class="' + cls + ' px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 shrink-0">' + img + '<span>' + escapeHtml(ch.name) + '</span></button>';
+  const q = (document.getElementById('pChSearch').value || '').toLowerCase();
+  document.getElementById('playerChStrip').innerHTML = renderedUserIptv.map((ch, i) => {
+    const num = String(i + 1).padStart(3, '0');
+    if (q && !(ch.name || '').toLowerCase().includes(q) && !num.includes(q)) return '';
+    const act = i === activeIptvIdx;
+    const rowCls = act ? 'bg-gradient-to-l from-amber-500/30 to-blue-800 border-r-4 border-yellow-400 text-yellow-300' : 'bg-[#121833] text-white border-r-4 border-transparent';
+    const img = ch.logo ? '<img src="' + escapeHtml(ch.logo) + '" onerror="this.style.display=\'none\'" class="max-h-5 max-w-full object-contain">' : '<span class="text-[10px]">📺</span>';
+    return '<div onclick="switchPlayerCh(' + i + ')" class="cursor-pointer ' + rowCls + ' rounded-lg px-2 py-1.5 flex items-center gap-2"><span class="text-[10px] font-mono text-blue-300">' + num + '</span><div class="w-7 h-5 bg-white rounded flex items-center justify-center shrink-0 p-0.5 overflow-hidden">' + img + '</div><span class="text-xs font-bold truncate flex-1">' + escapeHtml(ch.name) + '</span><span class="text-[9px] bg-blue-950 text-blue-300 px-1 rounded">HD</span></div>';
   }).join('');
 }
+
 function switchPlayerCh(idx) {
   const ch = renderedUserIptv[idx]; if (!ch) return;
   activeIptvIdx = idx; chSwitchAdCount++; if (chSwitchAdCount % 5 === 0) triggerPlayerAd();
