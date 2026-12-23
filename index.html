@@ -76,25 +76,33 @@
       <div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-blue-300 text-sm col-span-full">لا توجد عروض أفلييت حالياً.</div></div>
     </section>
   </main>
+
   <div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-4">
-    <div id="playerModalBox" class="max-w-4xl w-full mx-auto bg-[#0f152e] rounded-2xl overflow-hidden border border-blue-700 shadow-2xl flex flex-col relative">
+    <div id="playerModalBox" class="max-w-5xl w-full mx-auto bg-[#0f152e] rounded-2xl overflow-hidden border border-blue-700 shadow-2xl flex flex-col relative max-h-[95vh]">
       <button onclick="closePlayer()" class="absolute top-2 left-2 z-20 bg-red-600/90 text-white text-xs font-bold w-8 h-8 rounded-full shadow">✕</button>
-      <div id="playerContainer" class="w-full aspect-video flex-1 bg-black"></div>
-      <div id="playerAdSlot" class="hidden bg-[#1a1433] border-t border-amber-500/40 px-3 py-1.5"><a id="playerAdLink" href="#" target="_blank" class="flex items-center justify-center gap-2"><img id="playerAdImg" src="" onerror="this.style.display='none'" class="hidden h-10 rounded object-cover" alt=""><span id="playerAdText" class="text-[11px] font-bold text-amber-300 truncate"></span></a></div>
-      <div id="playerBottomBar" class="bg-[#121833] border-t border-blue-900/70 p-2.5 space-y-2 shrink-0">
-        <div class="flex items-center justify-between gap-2">
-          <span id="playerChName" class="text-xs font-bold text-yellow-300 truncate flex-1">المشغل الداخلي</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="prevChBtn" onclick="prevPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⏮️</button>
-            <button id="nextChBtn" onclick="nextPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⏭️</button>
-            <button id="expandBtn" onclick="toggleExpandPlayer()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">⤢ تكبير</button>
-            <button onclick="togglePlayerFull()" class="bg-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⛶</button>
+      <div class="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0">
+        <div id="playerVideoCol" class="md:col-span-12 flex flex-col min-h-0">
+          <div id="playerContainer" class="w-full aspect-video bg-black shrink-0"></div>
+          <div id="playerAdSlot" class="hidden bg-[#1a1433] border-t border-amber-500/40 px-3 py-1.5 shrink-0"><a id="playerAdLink" href="#" target="_blank" class="flex items-center justify-center gap-2"><img id="playerAdImg" src="" onerror="this.style.display='none'" class="hidden h-9 rounded object-cover" alt=""><span id="playerAdText" class="text-[11px] font-bold text-amber-300 truncate"></span></a></div>
+          <div id="playerBottomBar" class="bg-[#121833] border-t border-blue-900/70 p-2 flex items-center justify-between gap-2 shrink-0">
+            <span id="playerChName" class="text-xs font-bold text-yellow-300 truncate flex-1">المشغل الداخلي</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="prevChBtn" onclick="prevPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2 py-1 rounded-lg">⏮️</button>
+              <button id="nextChBtn" onclick="nextPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2 py-1 rounded-lg">⏭️</button>
+              <button id="toggleRxBtn" onclick="togglePlayerRx()" class="hidden bg-emerald-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">📺</button>
+              <button id="expandBtn" onclick="toggleExpandPlayer()" class="bg-blue-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">⤢ تكبير</button>
+              <button onclick="togglePlayerFull()" class="bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-lg">⛶</button>
+            </div>
           </div>
         </div>
-        <div id="playerChStrip" class="hidden flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
+        <div id="playerRxPanel" class="hidden md:col-span-4 bg-[#0a0f24] border-t md:border-t-0 md:border-r border-blue-900/70 flex flex-col max-h-56 md:max-h-[75vh]">
+          <div class="p-2 border-b border-blue-900/60 shrink-0"><input id="pChSearch" type="text" oninput="renderPlayerStrip()" placeholder="🔍 بحث في قنوات الريسفر..." class="w-full bg-[#121833] border border-blue-800 text-white rounded-lg px-2.5 py-1 text-xs outline-none"></div>
+          <div id="playerChStrip" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
+        </div>
       </div>
     </div>
   </div>
+
   <div id="updateModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
     <div class="card-d text-white w-full max-w-sm p-5 text-center space-y-3 shadow-xl">
       <div class="text-4xl">🚀</div><h3 class="font-bold text-lg">تحديث جديد متوفر!</h3>
@@ -112,8 +120,8 @@
       <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-lg">🏷️</span><span class="text-[10px] font-semibold">أفلييت</span></button>
     </div>
   </nav>
-  <script src="u1.js?v=35"></script>
-  <script src="u2.js?v=35"></script>
-  <script src="u3.js?v=35"></script>
+  <script src="u1.js?v=36"></script>
+  <script src="u2.js?v=36"></script>
+  <script src="u3.js?v=36"></script>
 </body>
 </html>
