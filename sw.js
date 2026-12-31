@@ -1,5 +1,5 @@
-// LIVE TV v8 - Fast & Non-Blocking Offline Support
-const VERSION = 'live-tv-v8';
+// LIVE TV v9 - Skip Admin & Faster Reliable Offline for User App
+const VERSION = 'live-tv-v9';
 const STATIC_CACHE = VERSION + '-static';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const IMAGE_CACHE = VERSION + '-images';
@@ -7,7 +7,6 @@ const IMAGE_CACHE = VERSION + '-images';
 const LOCAL_FILES = [
   './',
   './index.html',
-  './admin.html',
   './manifest.json',
   './lang.js?v=39',
   './u1.js?v=39',
@@ -27,10 +26,8 @@ const CDN_FILES = [
   'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js',
   'https://cdn.jsdelivr.net/npm/hls.js@1',
-  'https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js',
-  'https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/legacy/umd/dash.all.min.js'
+  'https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js'
 ];
 
 function fetchWithTimeout(request, ms) {
@@ -38,7 +35,7 @@ function fetchWithTimeout(request, ms) {
     var done = false;
     var timer = setTimeout(function() {
       if (!done) { done = true; reject(new Error('timeout')); }
-    }, ms || 3500);
+    }, ms || 12000);
     fetch(request).then(function(res) {
       if (!done) { done = true; clearTimeout(timer); resolve(res); }
     }).catch(function(err) {
@@ -76,8 +73,9 @@ self.addEventListener('activate', function(event) {
   })());
 });
 
-function isLiveStreamOrApi(url) {
+function isBypassed(url) {
   const host = url.hostname, path = url.pathname.toLowerCase();
+  if (/\/admin\.html$/i.test(path)) return true;
   if (host === 'firestore.googleapis.com' || host.indexOf('googleapis.com') !== -1) return true;
   if (host.indexOf('firebase') !== -1 && host.indexOf('gstatic') === -1) return true;
   if (host.indexOf('translate.google') !== -1) return true;
@@ -94,15 +92,15 @@ self.addEventListener('fetch', function(event) {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (isLiveStreamOrApi(url)) return;
+  if (isBypassed(url)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async function() {
       try {
-        const response = await fetchWithTimeout(request, 3500);
+        const response = await fetchWithTimeout(request, 12000);
         if (response && response.ok) {
           const cache = await caches.open(STATIC_CACHE);
-          cache.put(url.pathname.endsWith('admin.html') ? './admin.html' : './index.html', response.clone());
+          cache.put('./index.html', response.clone());
         }
         return response;
       } catch(e) {
@@ -119,7 +117,7 @@ self.addEventListener('fetch', function(event) {
       const cached = await caches.match(request, { ignoreSearch: true });
       if (cached) return cached;
       try {
-        const response = await fetchWithTimeout(request, 5000);
+        const response = await fetchWithTimeout(request, 8000);
         if (response && (response.ok || response.type === 'opaque')) {
           const cache = await caches.open(IMAGE_CACHE);
           cache.put(request, response.clone());
@@ -135,7 +133,7 @@ self.addEventListener('fetch', function(event) {
   if (url.origin === self.location.origin && /\.(js|html|json|css)$/.test(url.pathname)) {
     event.respondWith((async function() {
       try {
-        const response = await fetchWithTimeout(request, 3500);
+        const response = await fetchWithTimeout(request, 10000);
         if (response && response.ok) {
           const cache = await caches.open(STATIC_CACHE);
           cache.put(request, response.clone());
@@ -154,7 +152,7 @@ self.addEventListener('fetch', function(event) {
     const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
     try {
-      const response = await fetchWithTimeout(request, 5000);
+      const response = await fetchWithTimeout(request, 10000);
       if (response && (response.ok || response.type === 'opaque')) {
         const cache = await caches.open(RUNTIME_CACHE);
         cache.put(request, response.clone());
