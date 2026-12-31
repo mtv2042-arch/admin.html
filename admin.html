@@ -32,8 +32,8 @@
     <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-md border space-y-4">
       <div class="text-center"><div class="w-12 h-12 bg-purple-700 text-yellow-300 font-extrabold rounded-xl flex items-center justify-center mx-auto text-2xl mb-2">📺</div><h1 class="text-lg font-bold">لوحة تحكم الأدمن</h1><p class="text-xs text-purple-700 font-bold">LIVE TV</p></div>
       <div id="envWarning" class="hidden bg-amber-50 text-amber-800 border border-amber-200 text-xs p-2.5 rounded-xl text-center"></div>
-      <div id="authError" class="hidden bg-red-50 text-red-600 border border-red-200 text-xs p-2.5 rounded-xl text-center"></div>
-      <div id="authSuccess" class="hidden bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs p-2.5 rounded-xl text-center"></div>
+      <div id="authError" class="hidden bg-red-50 text-red-600 border border-red-200 text-xs p-2.5 rounded-xl text-center whitespace-pre-line"></div>
+      <div id="authSuccess" class="hidden bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs p-2.5 rounded-xl text-center whitespace-pre-line"></div>
       <form onsubmit="loginAdmin(event)" class="space-y-3">
         <input id="loginEmail" type="email" required placeholder="البريد الإلكتروني" class="inp text-gray-900">
         <div class="relative">
@@ -42,7 +42,10 @@
         </div>
         <button id="loginBtn" type="submit" class="btn-main">دخول للوحة التحكم</button>
       </form>
-      <button type="button" id="forgotPassBtn" onclick="resetAdminPassword()" class="w-full text-center text-xs font-bold text-purple-700 hover:underline py-1">🔑 نسيت كلمة المرور؟</button>
+      <div class="space-y-1.5 pt-1">
+        <button type="button" id="forgotPassBtn" onclick="resetAdminPassword()" class="w-full text-center text-xs font-bold text-purple-700 hover:underline py-1">🔑 نسيت كلمة المرور؟</button>
+        <button type="button" id="diagBtn" onclick="diagnoseConnection()" class="w-full text-center text-[11px] font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl py-2">🔍 فحص الاتصال بـ Firebase</button>
+      </div>
     </div>
   </div>
 
@@ -386,6 +389,7 @@
       if (typeof firebase === 'undefined') showEnvWarning("⚠️ تعذر تحميل Firebase. تأكد من الإنترنت أو أوقف VPN.");
       else {
         firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore();
+        auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
         auth.onAuthStateChanged(u => {
           document.getElementById('authSection').classList.toggle('hidden', !!u);
           document.getElementById('adminSection').classList.toggle('hidden', !u);
@@ -403,6 +407,40 @@
       btn.innerText = show ? '🙈' : '👁️';
     }
 
+    async function diagnoseConnection() {
+      const box = document.getElementById('authError'), okBox = document.getElementById('authSuccess'), btn = document.getElementById('diagBtn');
+      box.classList.add('hidden'); okBox.classList.add('hidden');
+      btn.disabled = true; btn.innerText = "⏳ جاري الفحص...";
+      const lines = [];
+      lines.push('1) المتصفح: ' + (navigator.onLine ? 'متصل ✅' : 'غير متصل ❌'));
+      try {
+        const idbOk = await withTimeout(new Promise(res => {
+          const r = indexedDB.open('livetv_ping_test', 1);
+          r.onsuccess = () => { r.result.close(); res('OK'); };
+          r.onerror = () => res('ERROR');
+          r.onblocked = () => res('BLOCKED');
+        }), 2500, 'TIMEOUT');
+        lines.push('2) قاعدة بيانات المتصفح: ' + (idbOk === 'OK' ? 'سليمة ✅' : 'معلقة ❌ (' + idbOk + ')'));
+      } catch(e) {
+        lines.push('2) قاعدة بيانات المتصفح: متجمدة بسبب تبويب مفتوح ❌');
+      }
+      try {
+        const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'ping@example.com', password: 'ping', returnSecureToken: true })
+        }), 8000, 'NET_TIMEOUT');
+        const d = await r.json().catch(() => ({}));
+        const code = (d && d.error && d.error.message) ? d.error.message : ('HTTP ' + r.status);
+        lines.push('3) خادم Firebase Auth: متصل ✅ (' + code + ')');
+      } catch(e) {
+        lines.push('3) خادم Firebase Auth: غير قابل للوصول ❌ (' + (e.message || e) + ')');
+      }
+      okBox.innerText = lines.join('\n');
+      okBox.classList.remove('hidden');
+      btn.disabled = false; btn.innerText = "🔍 فحص الاتصال بـ Firebase";
+    }
+
     async function resetAdminPassword() {
       const errBox = document.getElementById('authError'), okBox = document.getElementById('authSuccess'), btn = document.getElementById('forgotPassBtn');
       const emailEl = document.getElementById('loginEmail'), email = (emailEl.value || '').trim();
@@ -415,15 +453,16 @@
       btn.disabled = true; btn.innerText = "⏳ جاري إرسال رابط التغيير...";
       try {
         auth.languageCode = 'ar';
-        await withTimeout(auth.sendPasswordResetEmail(email), 15000, 'auth/timeout');
+        await withTimeout(auth.sendPasswordResetEmail(email), 20000, 'auth/timeout');
         okBox.innerText = "✅ تم إرسال رابط تغيير كلمة المرور إلى (" + email + "). افتح بريدك وتحقق أيضاً من مجلد Spam.";
         okBox.classList.remove('hidden');
       } catch (err) {
-        let msg = "❌ تعذر الإرسال: " + (err.message || '');
-        if (err.message === 'auth/timeout' || err.code === 'auth/network-request-failed') msg = "⚠️ تعذر الاتصال بـ Firebase. أوقف الـ VPN وتأكد من الإنترنت ثم أعد المحاولة.";
-        else if (err.code === 'auth/user-not-found') msg = "⚠️ هذا البريد غير مسجل في Firebase.";
-        else if (err.code === 'auth/invalid-email') msg = "⚠️ صيغة البريد الإلكتروني غير صحيحة.";
-        else if (err.code === 'auth/too-many-requests') msg = "⏳ تم إرسال طلبات كثيرة، انتظر قليلاً ثم أعد المحاولة.";
+        const code = err.code || err.message || 'unknown';
+        let msg = "❌ تعذر الإرسال (" + code + ")";
+        if (code === 'auth/user-not-found') msg = "⚠️ هذا البريد غير مسجل في Firebase.";
+        else if (code === 'auth/invalid-email') msg = "⚠️ صيغة البريد الإلكتروني غير صحيحة.";
+        else if (code === 'auth/too-many-requests') msg = "⏳ تم إرسال طلبات كثيرة، انتظر قليلاً ثم أعد المحاولة.";
+        else if (code === 'auth/timeout' || code === 'auth/network-request-failed') msg = "⚠️ تعذر الوصول لخادم Firebase (" + code + "). اضغط زر «فحص الاتصال» بالأسفل.";
         errBox.innerText = msg; errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false; btn.innerText = "🔑 نسيت كلمة المرور؟";
@@ -526,23 +565,38 @@
     async function loginAdmin(e) {
       e.preventDefault();
       const errBox = document.getElementById('authError'), okBox = document.getElementById('authSuccess'), btn = document.getElementById('loginBtn');
+      const email = document.getElementById('loginEmail').value.trim(), pass = document.getElementById('loginPass').value;
       errBox.classList.add('hidden'); okBox.classList.add('hidden');
-      if (!auth) { errBox.innerText = "⚠️ تعذر الاتصال بـ Firebase."; errBox.classList.remove('hidden'); return; }
+      if (!auth) { errBox.innerText = "⚠️ تعذر تحميل مكتبة Firebase."; errBox.classList.remove('hidden'); return; }
       btn.disabled = true; btn.innerText = "⏳ جاري الدخول...";
       try {
-        await withTimeout(
-          auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value),
-          15000,
-          'auth/timeout'
-        );
+        try { await withTimeout(auth.setPersistence(firebase.auth.Auth.Persistence.SESSION), 2500, 'pers_skip'); }
+        catch(pe) { try { await withTimeout(auth.setPersistence(firebase.auth.Auth.Persistence.NONE), 1500, 'pers_none'); } catch(pe2) {} }
+        await withTimeout(auth.signInWithEmailAndPassword(email, pass), 25000, 'auth/timeout');
       } catch (err) {
-        let msg = "الإيميل أو كلمة المرور غير صحيحة.";
-        if (err.message === 'auth/timeout' || err.code === 'auth/network-request-failed') {
-          msg = "⚠️ تعذر الاتصال بـ Firebase (الشبكة بطيئة أو الـ VPN يحجب الاتصال). أوقف الـ VPN ثم حاول مجدداً.";
-        } else if (err.code === 'auth/too-many-requests') {
+        const code = err.code || err.message || 'unknown';
+        let msg = "❌ فشل الدخول (" + code + ")";
+        if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') {
+          msg = "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة. (" + code + ")";
+        } else if (code === 'auth/user-not-found') {
+          msg = "⚠️ هذا البريد غير مسجل في Firebase.";
+        } else if (code === 'auth/too-many-requests') {
           msg = "⏳ محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.";
-        } else if (err.code === 'auth/user-disabled') {
+        } else if (code === 'auth/user-disabled') {
           msg = "⛔ هذا الحساب معطّل في Firebase.";
+        } else if (code === 'auth/timeout' || code === 'auth/network-request-failed') {
+          let diagNote = '';
+          try {
+            const tr = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password: pass, returnSecureToken: true })
+            }), 6000, 'rest_timeout');
+            const td = await tr.json().catch(() => ({}));
+            diagNote = '\nرد السيرفر المباشر: ' + (td.error ? td.error.message : ('HTTP ' + tr.status));
+          } catch(re) {
+            diagNote = '\nالاتصال المباشر بالخادم فشل أيضاً: ' + (re.message || re);
+          }
+          msg = "⚠️ تعذر إتمام الدخول (" + code + ")." + diagNote;
         }
         errBox.innerText = msg; errBox.classList.remove('hidden');
       } finally {
