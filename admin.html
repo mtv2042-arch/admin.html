@@ -42,7 +42,7 @@
       <div class="space-y-1.5 pt-1">
         <button type="button" id="forgotPassBtn" onclick="window.resetAdminPassword && window.resetAdminPassword()" class="w-full text-center text-xs font-bold text-purple-700 hover:underline py-1">🔑 نسيت كلمة المرور؟</button>
         <button type="button" id="diagBtn" onclick="window.diagnoseConnection && window.diagnoseConnection()" class="w-full text-center text-[11px] font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl py-2">🔍 فحص الاتصال بـ Firebase</button>
-        <p id="liveDiagLine" class="text-[10px] text-gray-400 text-center pt-1">الإصدار 44 • جاري تحميل النظام...</p>
+        <p id="liveDiagLine" class="text-[10px] text-gray-400 text-center pt-1">الإصدار 45 • جاري تحميل النظام...</p>
       </div>
     </div>
   </div>
@@ -74,6 +74,32 @@
           <h2 class="font-bold text-sm text-purple-700">⚽ إضافة مباراة أو بث مباشر</h2>
           <form onsubmit="publishMatch(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-2"><input id="mtTeam1" required type="text" placeholder="الفريق الأول" class="inp"><input id="mtTeam2" required type="text" placeholder="الفريق الثاني" class="inp"></div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5">
+                <label class="block text-[11px] font-bold text-gray-700">🛡️ شعار الفريق 1:</label>
+                <input id="mtLogo1File" type="file" accept="image/*" onchange="handleImageFile(event,'mtLogo1','mtLogo1Prev','mtLogo1Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold">
+                <p id="mtLogo1Stat" class="text-[10px] text-purple-700 font-bold"></p>
+                <img id="mtLogo1Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt="">
+                <input id="mtLogo1" type="text" placeholder="أو رابط الشعار" class="w-full bg-white border rounded-lg p-1.5 text-[11px]">
+              </div>
+              <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5">
+                <label class="block text-[11px] font-bold text-gray-700">🛡️ شعار الفريق 2:</label>
+                <input id="mtLogo2File" type="file" accept="image/*" onchange="handleImageFile(event,'mtLogo2','mtLogo2Prev','mtLogo2Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold">
+                <p id="mtLogo2Stat" class="text-[10px] text-purple-700 font-bold"></p>
+                <img id="mtLogo2Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt="">
+                <input id="mtLogo2" type="text" placeholder="أو رابط الشعار" class="w-full bg-white border rounded-lg p-1.5 text-[11px]">
+              </div>
+            </div>
+
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
+              <label class="block text-xs font-bold text-gray-700">📸 صورة / بوستر المباراة (اختياري):</label>
+              <input id="mtImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mtImage','mtImgPreview','mtImgStatus',500)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
+              <p id="mtImgStatus" class="text-[11px] text-red-600 font-bold"></p>
+              <img id="mtImgPreview" class="hidden w-40 h-24 mx-auto object-cover rounded-xl border" alt="">
+              <input id="mtImage" type="text" placeholder="أو رابط صورة المباراة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
+            </div>
+
             <div class="grid grid-cols-2 gap-2">
               <input id="mtTime" required type="text" placeholder="التوقيت (20:00)" class="inp">
               <select id="mtStatus" class="inp"><option value="مباشر الآن">🔴 مباشر الآن</option><option value="قريباً">⏳ قريباً</option><option value="انتهى">✅ انتهى</option></select>
@@ -298,7 +324,13 @@
             <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي</h2>
             <label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر</label>
             <input id="setLiveTitle" type="text" placeholder="عنوان البث" class="inp"><input id="setLiveUrl" type="text" placeholder="رابط البث (أو سيرفرات مفصولة بـ ||)" class="inp">
-            <input id="setLiveImg" type="text" placeholder="صورة البث" class="inp text-xs">
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
+              <label class="block text-xs font-bold text-gray-700">📸 صورة البث (من الملفات أو رابط):</label>
+              <input id="setLiveImgFile" type="file" accept="image/*" onchange="handleImageFile(event,'setLiveImg','setLiveImgPrev','setLiveImgStat',450)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
+              <p id="setLiveImgStat" class="text-[11px] text-red-600 font-bold"></p>
+              <img id="setLiveImgPrev" class="hidden w-36 h-20 mx-auto object-cover rounded-xl border" alt="">
+              <input id="setLiveImg" type="text" placeholder="أو رابط صورة البث https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
+            </div>
           </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
             <h2 class="font-bold text-sm text-purple-700">📂 تحديث التطبيق (بإضافة ملف)</h2>
@@ -359,7 +391,7 @@
       if (!window.__adminReady) {
         var b = document.getElementById('envWarning'), l = document.getElementById('liveDiagLine'), btn = document.getElementById('loginBtn');
         if (b) { b.innerText = "⚠️ تأخر تحميل ملفات Firebase بسبب بطء الشبكة. أعد تحديث الصفحة."; b.classList.remove('hidden'); }
-        if (l) l.innerText = "الإصدار 44 • تأخر تحميل المكتبة ❌";
+        if (l) l.innerText = "الإصدار 45 • تأخر تحميل المكتبة ❌";
         if (btn) { btn.disabled = false; btn.innerText = "دخول للوحة التحكم"; }
       }
     }, 10000);
@@ -463,14 +495,14 @@
         const d = await r.json().catch(() => ({}));
         const code = (d && d.error && d.error.message) ? d.error.message : '';
         if (r.ok || /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(code)) {
-          el.innerText = 'الإصدار 44 • خادم Firebase جاهز ✅';
+          el.innerText = 'الإصدار 45 • خادم Firebase جاهز ✅';
           el.className = 'text-[10px] text-emerald-700 font-bold text-center pt-1';
         } else {
-          el.innerText = 'الإصدار 44 • تنبيه من الخادم: ' + (code || ('رمز ' + r.status));
+          el.innerText = 'الإصدار 45 • تنبيه من الخادم: ' + (code || ('رمز ' + r.status));
           el.className = 'text-[10px] text-amber-700 font-bold text-center pt-1';
         }
       } catch(e) {
-        el.innerText = 'الإصدار 44 • لا يمكن الوصول لخادم Firebase ❌';
+        el.innerText = 'الإصدار 45 • لا يمكن الوصول لخادم Firebase ❌';
         el.className = 'text-[10px] text-red-600 font-bold text-center pt-1';
       }
     }
@@ -480,7 +512,7 @@
       const box = document.getElementById('authError'), okBox = document.getElementById('authSuccess'), btn = document.getElementById('diagBtn');
       box.classList.add('hidden'); okBox.classList.add('hidden');
       btn.disabled = true; btn.innerText = "⏳ جاري الفحص...";
-      const lines = ['الإصدار: 44 (دخول سريع بدون تعليق)'];
+      const lines = ['الإصدار: 45 (دخول سريع بدون تعليق)'];
       lines.push('1) المتصفح: ' + (navigator.onLine ? 'متصل بالإنترنت ✅' : 'غير متصل بالإنترنت ❌'));
       try {
         const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, {
@@ -607,7 +639,7 @@
           const mw = maxDim || 600, cv = document.createElement('canvas'), sc = Math.min(mw / img.width, mw / img.height, 1);
           cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
           cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          let comp = cv.toDataURL('image/jpeg', 0.82); if (comp.length > 750000) comp = cv.toDataURL('image/jpeg', 0.65);
+          let comp = cv.toDataURL('image/jpeg', 0.82); if (comp.length > 450000) comp = cv.toDataURL('image/jpeg', 0.65);
           document.getElementById(inputId).value = comp; const prev = document.getElementById(prevId); prev.src = comp; prev.classList.remove('hidden');
           document.getElementById(statId).innerText = "✅ جاهزة!";
         }; img.src = ev.target.result;
@@ -661,7 +693,26 @@
 
     async function publishMatch(e) {
       e.preventDefault(); const b = document.getElementById('mtPublishBtn'); b.disabled = true; b.innerText = "⏳...";
-      try { await addDoc(collection(db, 'matches'), { team1: document.getElementById('mtTeam1').value.trim(), team2: document.getElementById('mtTeam2').value.trim(), matchTime: document.getElementById('mtTime').value.trim(), status: document.getElementById('mtStatus').value, league: document.getElementById('mtLeague').value.trim(), link: document.getElementById('mtLink').value.trim(), audio2: document.getElementById('mtAudio2').value.trim(), subUrl: document.getElementById('mtSubUrl').value.trim(), createdAt: serverTimestamp() }); e.target.reset(); alert("✅ تم النشر!"); } catch (err) { alert("❌ " + err.message); }
+      try {
+        await addDoc(collection(db, 'matches'), {
+          team1: document.getElementById('mtTeam1').value.trim(),
+          team2: document.getElementById('mtTeam2').value.trim(),
+          team1Logo: document.getElementById('mtLogo1').value.trim(),
+          team2Logo: document.getElementById('mtLogo2').value.trim(),
+          image: document.getElementById('mtImage').value.trim(),
+          matchTime: document.getElementById('mtTime').value.trim(),
+          status: document.getElementById('mtStatus').value,
+          league: document.getElementById('mtLeague').value.trim(),
+          link: document.getElementById('mtLink').value.trim(),
+          audio2: document.getElementById('mtAudio2').value.trim(),
+          subUrl: document.getElementById('mtSubUrl').value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        ['mtLogo1Stat','mtLogo2Stat','mtImgStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = ''; });
+        ['mtLogo1Prev','mtLogo2Prev','mtImgPreview'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+        alert("✅ تم نشر المباراة بالصور!");
+      } catch (err) { alert("❌ " + err.message); }
       b.disabled = false; b.innerText = "🔴 نشر المباراة";
     }
     async function publishMedia(e) {
@@ -982,7 +1033,9 @@
       onSnapshot(query(collection(db, 'matches'), orderBy('createdAt', 'desc')), snap => {
         document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => {
           const m = d.data();
-          return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded font-bold">🕒 ' + escapeHtml(m.matchTime) + ' • ' + escapeHtml(m.status) + '</span><p class="font-bold text-xs mt-1">' + escapeHtml(m.team1) + ' 🆚 ' + escapeHtml(m.team2) + '</p></div><button onclick="deleteDocItem(\'matches\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️</button></div>';
+          const thumbs = (m.team1Logo ? '<img src="' + escapeHtml(safeUrl(m.team1Logo)) + '" class="w-6 h-6 object-contain rounded-full border bg-white">' : '') +
+                         (m.team2Logo ? '<img src="' + escapeHtml(safeUrl(m.team2Logo)) + '" class="w-6 h-6 object-contain rounded-full border bg-white">' : '');
+          return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">' + (m.image ? '<img src="' + escapeHtml(safeUrl(m.image)) + '" class="w-12 h-10 object-cover rounded-lg border shrink-0">' : '') + '<div class="min-w-0"><span class="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded font-bold">🕒 ' + escapeHtml(m.matchTime) + ' • ' + escapeHtml(m.status) + '</span><div class="flex items-center gap-1.5 mt-1">' + thumbs + '<p class="font-bold text-xs truncate">' + escapeHtml(m.team1) + ' 🆚 ' + escapeHtml(m.team2) + '</p></div></div></div><button onclick="deleteDocItem(\'matches\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">🗑️</button></div>';
         }).join('');
       }, () => {});
       onSnapshot(query(collection(db, 'media'), orderBy('createdAt', 'desc')), snap => {
