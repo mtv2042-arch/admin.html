@@ -2,9 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LIVE TV</title>
-  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="LIVE TV" />
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,15 +15,26 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/legacy/umd/dash.all.min.js"></script>
   <style>
-    body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #090d1a; color: #f8fafc; padding-bottom: 85px; margin: 0; }
+    body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #090d1a; color: #f8fafc; padding-bottom: 135px; margin: 0; }
     .hidden { display: none !important; }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .card-d { background: #121833; border: 1px solid rgba(30, 58, 138, 0.55); border-radius: 16px; }
     .inp-d { width: 100%; background: #121833; border: 1px solid rgba(30, 64, 175, 0.6); color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 13px; outline: none; }
-    .btn-m { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 11px; border-radius: 12px; }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
-    .player-expanded { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; border-radius: 0 !important; z-index: 60 !important; }
+    .btn-m { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 11px; border-radius: 12px; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
+    /* المشغل الأسود بملء الشاشة - يعمل حتى بدون إنترنت */
+    #playerModal { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000000 !important; z-index: 60; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+    #playerModalBox { width: 100%; height: 100%; background: #000000 !important; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    #playerContainer { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; background: #000000 !important; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #playerContainer video, #playerContainer iframe { width: 100%; height: 100%; background: #000000; border: 0; }
+    .video-cover { object-fit: cover !important; }
+    .video-contain { object-fit: contain !important; }
+    @keyframes eqBar { 0%,100%{height:25%} 50%{height:100%} }
+    .eq-anim span { display:inline-block; width:3px; background:#facc15; border-radius:2px; animation:eqBar 0.8s infinite ease-in-out; }
+    .eq-anim span:nth-child(2){ animation-delay:0.2s; }
+    .eq-anim span:nth-child(3){ animation-delay:0.4s; }
   </style>
 </head>
 <body>
@@ -29,23 +42,30 @@
     <div class="max-w-md md:max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="bg-gradient-to-br from-purple-600 to-blue-600 text-yellow-300 font-extrabold w-9 h-9 rounded-xl flex items-center justify-center shadow text-lg">📺</div>
-        <div><h1 class="font-extrabold text-base md:text-lg leading-tight text-yellow-300">LIVE TV</h1><p data-t="sub" class="text-[10px] text-blue-200">مباريات • أفلام • مسلسلات • قنوات</p></div>
+        <div><h1 class="font-extrabold text-base md:text-lg leading-tight text-yellow-300">LIVE TV</h1><p data-t="sub" class="text-[10px] text-blue-200">مباريات • أفلام • مسلسلات • قنوات • راديو</p></div>
       </div>
       <div class="flex items-center gap-1.5">
+        <label class="cursor-pointer bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="Offline File">📁<input id="offlineMediaTop" type="file" accept="video/*,audio/*,.mkv,.ts,.m3u8,.mp4,.mp3" onchange="playLocalOfflineFile(event)" class="hidden"></label>
         <button onclick="openLangModal()" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="Languages">🌐</button>
         <button onclick="checkAppUpdate(true)" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">🔄</button>
         <button onclick="toggleTvFull()" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">⛶</button>
       </div>
     </div>
   </header>
+
   <main class="max-w-md md:max-w-6xl mx-auto px-3 pt-4 space-y-4">
-    <div id="offlineBanner" data-t="off" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold px-3 py-2 rounded-xl text-center">📡 وضع عدم الاتصال — بيانات محفوظة</div>
+    <div id="offlineBanner" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold px-3 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2">
+      <span data-t="off">📡 وضع عدم الاتصال — بيانات محفوظة</span>
+      <label class="cursor-pointer bg-amber-500 text-black px-2.5 py-1 rounded-lg text-[11px] font-extrabold">📁 <span data-t="offPlay">تشغيل ملف من الهاتف</span><input type="file" accept="video/*,audio/*,.mkv,.ts,.mp4,.mp3" onchange="playLocalOfflineFile(event)" class="hidden"></label>
+    </div>
+
     <div id="waChannelSlot" class="hidden"><a id="waChannelBtn" href="#" target="_blank" class="w-full bg-green-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between"><span id="waChannelText">📢 انضم لقناتنا على واتساب</span><span>⬅️</span></a></div>
     <button id="liveNoticeBtn" onclick="switchTab('matches')" class="hidden w-full bg-red-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-ping"></span><span data-t="live">بث مباشر</span></span><span>⬅️</span></button>
     <div id="adBannerSlot" class="hidden card-d overflow-hidden shadow border-amber-500/40">
       <div class="bg-amber-500/10 px-3 py-1 flex justify-between items-center text-[10px] text-amber-300 font-bold"><span>Ad</span><span id="admobTag"></span></div>
       <a id="adBannerLink" href="#" target="_blank" class="block"><img id="adBannerImg" src="" onerror="this.style.display='none'" class="hidden w-full max-h-28 object-cover" alt=""><p id="adBannerText" class="hidden p-3 text-xs font-bold text-white text-center"></p></a>
     </div>
+
     <section id="tab-matches" class="space-y-4">
       <div id="liveBox" class="hidden card-d text-white overflow-hidden shadow-lg border-red-500 max-w-2xl mx-auto">
         <div class="bg-red-600 px-3 py-1.5 text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span><span data-t="live">بث مباشر</span></div>
@@ -55,6 +75,7 @@
       <h2 data-t="m" class="font-bold text-sm text-yellow-400">⚽ مباريات</h2>
       <div id="matchesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"><div class="card-d text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
     </section>
+
     <section id="tab-media" class="hidden space-y-4">
       <input id="mediaSearch" data-t="srch" type="text" oninput="renderMedia()" placeholder="بحث..." class="inp-d">
       <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
@@ -64,41 +85,107 @@
         <button data-mtype="قنوات" data-t="ch" onclick="setMediaType('قنوات')" class="mtype-btn bg-[#121833] text-gray-300 border border-blue-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">قنوات</button>
       </div>
       <div id="mediaContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"><div class="text-center py-8 text-blue-300 text-sm col-span-full">...</div></div>
-    </section><section id="tab-iptv" class="hidden space-y-3">
-      <div class="card-d p-2.5 flex items-center justify-between gap-2">
-        <input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs">
-        <label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📂 M3U<input id="localM3uFile" type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleLocalM3u(event)" class="hidden"></label>
+    </section>
+
+    <section id="tab-iptv" class="hidden space-y-3">
+      <div class="card-d p-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
+          <label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📂 M3U<input id="localM3uFile" type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleLocalM3u(event)" class="hidden"></label>
+          <button onclick="document.getElementById('userIptvSetupBox').classList.toggle('hidden')" class="bg-purple-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📡 +</button>
+        </div>
+
+        <div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
+        <p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p>
+
+        <div id="userIptvSetupBox" class="hidden bg-[#090d1a] border border-blue-900 rounded-xl p-3 space-y-2.5">
+          <div class="text-xs font-bold text-yellow-300">⚡ إضافة سيرفر IPTV خاص (Xtream / M3U / DASH / TS)</div>
+          <div class="flex gap-1.5">
+            <input id="userCustomM3uUrl" type="text" placeholder="رابط M3U / M3U8 / MPD / TS مباشر..." class="flex-1 bg-[#121833] border border-blue-800 rounded-xl px-2.5 py-1.5 text-xs text-white">
+            <button onclick="loadUserCustomM3u()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">تشغيل / جلب</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <input id="uXtHost" type="text" placeholder="http://host:8080" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+            <input id="uXtUser" type="text" placeholder="Username" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+            <input id="uXtPass" type="text" placeholder="Password" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="uXtOutput" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+              <option value="m3u8">m3u8 (HLS للمتصفح)</option>
+              <option value="ts">ts (MPEG-TS)</option>
+            </select>
+            <button onclick="connectUserXtream()" class="bg-yellow-500 text-black text-xs font-bold py-1.5 rounded-xl">⚡ اتصال بسيرفر Xtream</button>
+          </div>
+        </div>
       </div>
+
       <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
       <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"><div class="text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
+      <div id="iptvMoreWrap" class="hidden text-center pt-1"><button onclick="showMoreIptv()" class="bg-blue-800/70 text-white text-xs font-bold px-5 py-2 rounded-full">⬇️ عرض المزيد من القنوات</button></div>
     </section>
+
+    <section id="tab-radio" class="hidden space-y-3">
+      <div class="card-d p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-sm text-yellow-300">📻 <span data-t="rad">راديو</span></h2>
+          <div class="flex items-center gap-1.5">
+            <label class="cursor-pointer bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">📁 MP3<input type="file" accept="audio/*,.mp3,.aac,.ogg,.m4a" onchange="handleLocalRadioFile(event)" class="hidden"></label>
+            <button onclick="loadPublicRadios(true)" class="bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">🌍 تحديث المحطات</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="radioSearch" data-t="srch" type="text" oninput="renderRadio()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
+          <select id="radioCountryFilter" onchange="loadPublicRadios(true)" class="bg-[#090d1a] border border-blue-800 text-yellow-300 rounded-xl px-2 py-2 text-xs outline-none max-w-[130px]">
+            <option value="arabic">🌍 عربي وإسلامي</option>
+            <option value="Morocco">🇲🇦 المغرب</option>
+            <option value="Saudi Arabia">🇸🇦 السعودية</option>
+            <option value="Egypt">🇪🇬 مصر</option>
+            <option value="Algeria">🇩🇿 الجزائر</option>
+            <option value="quran">🕌 قرآن كريم</option>
+            <option value="sports">⚽ رياضة</option>
+            <option value="news">📰 أخبار</option>
+            <option value="world">🌐 محطات عالمية</option>
+          </select>
+        </div>
+      </div>
+      <div id="radioGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
+      <div id="radioContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"><div class="text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
+    </section>
+
     <section id="tab-affiliate" class="hidden space-y-4">
       <div class="bg-gradient-to-l from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow"><h2 data-t="a" class="font-bold text-base">🏷️ أفلييت</h2></div>
       <div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-blue-300 text-sm col-span-full">...</div></div>
     </section>
   </main>
 
-  <div id="playerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-center p-2 md:p-4">
-    <div id="playerModalBox" class="max-w-6xl w-full mx-auto bg-[#0f152e] rounded-2xl overflow-hidden border border-blue-700 shadow-2xl flex flex-col relative max-h-[95vh]">
-      <button onclick="closePlayer()" class="absolute top-2 left-2 z-20 bg-red-600/90 text-white text-xs font-bold w-8 h-8 rounded-full shadow">✕</button>
-      <div class="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0">
-        <div id="playerVideoCol" class="md:col-span-12 flex flex-col min-h-0">
-          <div id="playerContainer" class="w-full aspect-video bg-black shrink-0"></div>
-          <div id="playerAdSlot" class="hidden bg-[#1a1433] border-t border-amber-500/40 px-3 py-1.5 shrink-0"><a id="playerAdLink" href="#" target="_blank" class="flex items-center justify-center gap-2"><img id="playerAdImg" src="" onerror="this.style.display='none'" class="hidden h-9 rounded object-cover" alt=""><span id="playerAdText" class="text-[11px] font-bold text-amber-300 truncate"></span></a></div>
-          <div id="playerBottomBar" class="bg-[#121833] border-t border-blue-900/70 p-2 flex items-center justify-between gap-2 shrink-0">
+  <!-- المشغل الداخلي الأسود بملء الشاشة -->
+  <div id="playerModal" class="hidden">
+    <div id="playerModalBox">
+      <button onclick="closePlayer()" class="fixed top-3 left-3 z-30 bg-neutral-900/90 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow-lg">✕</button>
+      <button id="showBarsBtn" onclick="togglePlayerBars()" class="hidden fixed top-3 right-3 z-30 bg-neutral-900/80 border border-neutral-700 text-yellow-300 text-xs font-bold px-2.5 h-9 rounded-full shadow-lg">🎛️</button>
+      <div class="flex flex-col md:flex-row flex-1 min-h-0 w-full h-full bg-black">
+        <div id="playerVideoCol" class="flex-1 flex flex-col min-h-0 bg-black relative">
+          <div id="playerContainer" class="flex-1 w-full h-full min-h-0 bg-black"></div>
+          <div id="playerAdSlot" class="hidden bg-black border-t border-neutral-900 px-3 py-1 shrink-0"><a id="playerAdLink" href="#" target="_blank" class="flex items-center justify-center gap-2"><img id="playerAdImg" src="" onerror="this.style.display='none'" class="hidden h-8 rounded object-cover" alt=""><span id="playerAdText" class="text-[11px] font-bold text-amber-300 truncate"></span></a></div>
+          <div id="playerBottomBar" class="bg-black border-t border-neutral-900 px-2.5 py-2 flex items-center justify-between gap-1.5 shrink-0">
             <span id="playerChName" class="text-xs font-bold text-yellow-300 truncate flex-1">LIVE TV</span>
-            <div class="flex items-center gap-1 shrink-0">
-              <button id="prevChBtn" onclick="prevPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2 py-1 rounded-lg">⏮️</button>
-              <button id="nextChBtn" onclick="nextPlayerCh()" class="hidden bg-white/10 text-white text-xs font-bold px-2 py-1 rounded-lg">⏭️</button>
-              <button id="toggleRxBtn" onclick="togglePlayerRx()" class="hidden bg-emerald-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">📺</button>
-              <button id="expandBtn" onclick="toggleExpandPlayer()" data-t="exp" class="bg-blue-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">⤢</button>
-              <button onclick="togglePlayerFull()" class="bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-lg">⛶</button>
+            <div class="flex items-center gap-1 shrink-0 overflow-x-auto hide-scrollbar">
+              <select id="serverSelect" onchange="changePlayerServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-1.5 py-1 rounded-lg max-w-[95px]"></select>
+              <button id="prevChBtn" onclick="prevPlayerCh()" class="hidden bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2 py-1 rounded-lg">⏮️</button>
+              <button id="nextChBtn" onclick="nextPlayerCh()" class="hidden bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2 py-1 rounded-lg">⏭️</button>
+              <button id="toggleRxBtn" onclick="togglePlayerRx()" class="hidden bg-neutral-900 border border-neutral-700 text-emerald-400 text-[11px] font-bold px-2 py-1 rounded-lg">📺</button>
+              <button id="fitBtn" onclick="toggleVideoFit()" class="bg-neutral-900 border border-neutral-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg" title="Fill/Contain">⤢</button>
+              <button id="expandBtn" onclick="togglePlayerBars()" class="bg-neutral-900 border border-neutral-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg" title="Hide Controls">🎛️</button>
+              <button onclick="togglePlayerFull()" class="bg-neutral-900 border border-neutral-700 text-yellow-300 text-xs font-bold px-2 py-1 rounded-lg">⛶</button>
             </div>
           </div>
         </div>
-        <div id="playerRxPanel" class="hidden md:col-span-4 bg-[#0a0f24] border-t md:border-t-0 md:border-r border-blue-900/70 flex flex-col max-h-56 md:max-h-[75vh]">
-          <div class="p-2 border-b border-blue-900/60 shrink-0"><input id="pChSearch" data-t="srch" type="text" oninput="renderPlayerStrip()" placeholder="بحث..." class="w-full bg-[#121833] border border-blue-800 text-white rounded-lg px-2.5 py-1 text-xs outline-none"></div>
-          <div id="playerChStrip" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
+        <div id="playerRxPanel" class="hidden w-full md:w-80 bg-black border-t md:border-t-0 md:border-r border-neutral-800 flex flex-col max-h-[42vh] md:max-h-full shrink-0">
+          <div class="p-2 border-b border-neutral-900 shrink-0 bg-black flex items-center gap-1.5">
+            <input id="pChSearch" data-t="srch" type="text" oninput="renderPlayerStrip()" placeholder="بحث..." class="flex-1 bg-neutral-950 border border-neutral-800 text-white rounded-lg px-2.5 py-1.5 text-xs outline-none">
+            <button onclick="togglePlayerRx()" class="bg-neutral-900 text-gray-300 text-xs px-2 py-1 rounded-lg">✕</button>
+          </div>
+          <div id="playerChStrip" class="flex-1 overflow-y-auto p-1.5 space-y-1 bg-black"></div>
         </div>
       </div>
     </div>
@@ -123,14 +210,36 @@
     </div>
   </div>
 
+  <!-- مشغل الراديو المصغر المستمر -->
+  <div id="radioBar" class="hidden fixed bottom-[56px] inset-x-0 bg-[#0b1022] border-t border-purple-700/70 z-40 shadow-xl">
+    <div class="max-w-md md:max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <div id="radioEq" class="eq-anim hidden h-4 flex items-end gap-0.5 shrink-0"><span></span><span></span><span></span></div>
+        <img id="radioBarLogo" src="" onerror="this.style.display='none'" class="hidden w-8 h-8 rounded-lg object-cover bg-white shrink-0" alt="">
+        <div class="min-w-0">
+          <p id="radioBarTitle" class="text-xs font-bold text-yellow-300 truncate">Radio</p>
+          <p id="radioBarSub" class="text-[10px] text-blue-300 truncate">...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="prevRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏮️</button>
+        <button id="radioPlayPauseBtn" onclick="toggleRadioPlay()" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">⏸️</button>
+        <button onclick="nextRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏭️</button>
+        <button onclick="stopRadio()" class="bg-red-600/90 text-white text-xs px-2 py-1.5 rounded-lg">✕</button>
+      </div>
+    </div>
+  </div>
+  <audio id="radioAudioEl" playsinline crossorigin="anonymous"></audio>
+
   <nav class="fixed bottom-0 inset-x-0 bg-[#121833] border-t border-blue-900/70 z-40 shadow-lg">
-    <div class="max-w-md md:max-w-6xl mx-auto grid grid-cols-4 text-center py-2">
-      <button onclick="switchTab('matches')" id="nav-matches" class="text-yellow-300 flex flex-col items-center"><span class="text-lg">⚽</span><span data-t="m" class="text-[10px] font-bold">مباريات</span></button>
-      <button onclick="switchTab('media')" id="nav-media" class="text-gray-400 flex flex-col items-center"><span class="text-lg">🎬</span><span data-t="v" class="text-[10px] font-semibold">أفلام ومسلسلات</span></button>
-      <button onclick="switchTab('iptv')" id="nav-iptv" class="text-gray-400 flex flex-col items-center"><span class="text-lg">📺</span><span data-t="c" class="text-[10px] font-semibold">قنوات</span></button>
-      <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-lg">🏷️</span><span data-t="a" class="text-[10px] font-semibold">أفلييت</span></button>
+    <div class="max-w-md md:max-w-6xl mx-auto grid grid-cols-5 text-center py-2">
+      <button onclick="switchTab('matches')" id="nav-matches" class="text-yellow-300 flex flex-col items-center"><span class="text-base">⚽</span><span data-t="m" class="text-[10px] font-bold truncate max-w-full px-0.5">مباريات</span></button>
+      <button onclick="switchTab('media')" id="nav-media" class="text-gray-400 flex flex-col items-center"><span class="text-base">🎬</span><span data-t="v" class="text-[10px] font-semibold truncate max-w-full px-0.5">أفلام</span></button>
+      <button onclick="switchTab('iptv')" id="nav-iptv" class="text-gray-400 flex flex-col items-center"><span class="text-base">📺</span><span data-t="c" class="text-[10px] font-semibold truncate max-w-full px-0.5">قنوات</span></button>
+      <button onclick="switchTab('radio')" id="nav-radio" class="text-gray-400 flex flex-col items-center"><span class="text-base">📻</span><span data-t="rad" class="text-[10px] font-semibold truncate max-w-full px-0.5">راديو</span></button>
+      <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-base">🏷️</span><span data-t="a" class="text-[10px] font-semibold truncate max-w-full px-0.5">أفلييت</span></button>
     </div>
   </nav>
-  <script src="lang.js?v=38"></script><script src="u1.js?v=38"></script><script src="u2.js?v=38"></script><script src="u3.js?v=38"></script>
+  <script src="lang.js?v=39"></script><script src="u1.js?v=39"></script><script src="u2.js?v=39"></script><script src="u3.js?v=39"></script>
 </body>
 </html>
