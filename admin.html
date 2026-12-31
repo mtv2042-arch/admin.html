@@ -45,7 +45,8 @@
     <header class="bg-[#1b1438] text-white sticky top-0 z-40 shadow">
       <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
         <div><h1 class="font-bold text-base text-yellow-300">⚙️ إدارة LIVE TV</h1><p class="text-[11px] text-purple-300">لوحة التحكم السحابية</p></div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <label class="cursor-pointer bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="تشغيل ملف محلي">📁<input id="adminOfflineMedia" type="file" accept="video/*,audio/*,.mkv,.ts,.m3u8,.mp4,.mp3" onchange="playAdminLocalFile(event)" class="hidden"></label>
           <a href="index.html" target="_blank" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">👁️ التطبيق</a>
           <button onclick="logoutAdmin()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">خروج</button>
         </div>
@@ -105,7 +106,35 @@
 
       <section id="asec-iptv" class="hidden space-y-4">
         <div class="bg-[#1b1438] text-white rounded-2xl p-4 space-y-3 shadow">
-          <h2 class="font-bold text-sm text-yellow-300">📡 إدارة IPTV (جميع السيرفرات والصيغ حتى 7,500 قناة)</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-yellow-300">📡 إدارة IPTV (جميع السيرفرات)</h2>
+            <div class="flex items-center gap-1.5">
+              <label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">📂 M3U<input type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleIptvFile(event)" class="hidden"></label>
+              <button type="button" onclick="document.getElementById('adminQuickIptvBox').classList.toggle('hidden')" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">📡 +</button>
+            </div>
+          </div>
+
+          <!-- الصندوق المنقول من صفحة المستخدم للأدمن -->
+          <div id="adminQuickIptvBox" class="bg-[#0f0b1e] border border-blue-800 rounded-xl p-3 space-y-2.5">
+            <div class="text-xs font-bold text-yellow-300">⚡ إضافة سيرفر IPTV خاص (Xtream / M3U / DASH / TS)</div>
+            <div class="flex gap-1.5">
+              <input id="aQuickM3uUrl" type="text" placeholder="رابط TS / MPD / M3U8 / M3U مباشر..." class="flex-1 bg-[#121833] border border-blue-800 rounded-xl px-2.5 py-1.5 text-xs text-white">
+              <button type="button" onclick="adminPlayOrImportUrl()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">تشغيل / جلب</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="aQuickXtHost" type="text" placeholder="http://host:8080" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+              <input id="aQuickXtUser" type="text" placeholder="Username" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+              <input id="aQuickXtPass" type="text" placeholder="Password" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="aQuickXtOut" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
+                <option value="m3u8">m3u8 (HLS للمتصفح)</option>
+                <option value="ts">ts (MPEG-TS)</option>
+              </select>
+              <button type="button" onclick="adminQuickXtream()" class="bg-yellow-500 text-black text-xs font-bold py-1.5 rounded-xl">⚡ اتصال بسيرفر Xtream</button>
+            </div>
+            <p id="aQuickStatus" class="hidden text-[11px] text-emerald-300 font-bold"></p>
+          </div>
 
           <div class="bg-[#130d2a] p-3 rounded-xl space-y-2 border border-purple-800/60">
             <div class="grid grid-cols-2 gap-2">
@@ -298,7 +327,6 @@
     </div>
   </div>
 
-  <!-- مشغل التجربة في الأدمن: أسود بالكامل وبملء الشاشة -->
   <div id="iptvPlayerModal" class="hidden">
     <button onclick="closeIptvPlayer()" class="fixed top-3 left-3 z-30 bg-neutral-900 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow">✕</button>
     <div id="iptvPlayerContainer"></div>
@@ -348,7 +376,55 @@
       }
     } catch (e) { showEnvWarning("⚠️ خطأ: " + e.message); }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-    function safeUrl(u) { u = (u || '').trim(); if (!u || /^javascript:/i.test(u)) return '#'; return /^(https?|rtmp|rtsp|mms):\/\//i.test(u) ? u : 'https://' + u; }
+    function safeUrl(u) { u = (u || '').trim(); if (!u || /^javascript:/i.test(u)) return '#'; if (/^(blob:|data:)/i.test(u)) return u; return /^(https?|rtmp|rtsp|mms):\/\//i.test(u) ? u : 'https://' + u; }
+
+    function playAdminLocalFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const blobUrl = URL.createObjectURL(f);
+      if (/\.(mp3|aac|ogg|m4a|wav|flac)(\?|$)/i.test(f.name) || /^audio\//i.test(f.type)) {
+        playAdminRadio(blobUrl, f.name);
+      } else {
+        document.getElementById('adminPlayerTitle').innerText = f.name;
+        document.getElementById('adminServerSelect').classList.add('hidden');
+        attachAdminVideo(blobUrl);
+        document.getElementById('iptvPlayerModal').classList.remove('hidden');
+      }
+      e.target.value = '';
+    }
+
+    async function adminPlayOrImportUrl() {
+      const u = (document.getElementById('aQuickM3uUrl').value || '').trim(); if (!u) return;
+      const st = document.getElementById('aQuickStatus');
+      if (/\.(m3u8|ts|mpd|flv|mp4|mkv)(\?|$)/i.test(u) && !/get\.php|m3u(\?|$)/i.test(u)) {
+        document.getElementById('adminPlayerTitle').innerText = 'معاينة بث مباشر';
+        document.getElementById('adminServerSelect').classList.add('hidden');
+        attachAdminVideo(u);
+        document.getElementById('iptvPlayerModal').classList.remove('hidden');
+        return;
+      }
+      st.classList.remove('hidden'); st.innerText = "⏳ جاري جلب القائمة ونشرها...";
+      try {
+        const p = parseM3u(await smartFetchText(u));
+        if (p.length) { await syncPlaylistToCloud(p.slice(0, 7500)); st.innerText = "✅ تم نشر " + p.length + " قناة لجميع المستخدمين!"; }
+        else { st.innerText = "⚠️ تعذر استخراج قنوات، جاري التشغيل المباشر..."; attachAdminVideo(u); document.getElementById('iptvPlayerModal').classList.remove('hidden'); }
+      } catch(e) { st.innerText = "⚠️ تم فتح الرابط في المشغل..."; attachAdminVideo(u); document.getElementById('iptvPlayerModal').classList.remove('hidden'); }
+    }
+
+    async function adminQuickXtream() {
+      const h = (document.getElementById('aQuickXtHost').value || '').trim().replace(/\/+$/, '');
+      const u = (document.getElementById('aQuickXtUser').value || '').trim();
+      const p = (document.getElementById('aQuickXtPass').value || '').trim();
+      const out = document.getElementById('aQuickXtOut').value;
+      if (!h || !u || !p) return alert("⚠️ أدخل السيرفر واسم المستخدم وكلمة المرور.");
+      document.getElementById('xtHost').value = h;
+      document.getElementById('xtUser').value = u;
+      document.getElementById('xtPass').value = p;
+      document.getElementById('iptvOutput').value = out;
+      const st = document.getElementById('aQuickStatus');
+      st.classList.remove('hidden'); st.innerText = "⏳ جاري الاتصال بـ Xtream ونشر القنوات...";
+      await fetchXtreamApiAll();
+      st.innerText = document.getElementById('m3uMultiStat').innerText || "✅ تم الانتهاء.";
+    }
 
     function handleImageFile(e, inputId, prevId, statId, maxDim) {
       const file = e.target.files[0]; if (!file) return;
@@ -519,7 +595,14 @@
         if (!list.length) { st.innerText = "⚠️ السيرفر لم يُرجع قنوات، جرب زر الخانة #1."; return; }
         await syncPlaylistToCloud(list.slice(0, 7500));
         st.innerText = "✅ تم جلب " + list.length + " قناة/فيلم عبر Xtream API!";
-      } catch(e) { st.innerText = "❌ تعذر الاتصال المباشر بـ Xtream API، استخدم زر الخانة #1."; }
+      } catch(e) {
+        try {
+          const m3uUrl = h + '/get.php?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p) + '&type=m3u_plus&output=' + out;
+          const pList = parseM3u(await smartFetchText(m3uUrl));
+          if (pList.length) { await syncPlaylistToCloud(pList.slice(0, 7500)); st.innerText = "✅ تم جلب " + pList.length + " قناة من Xtream!"; return; }
+        } catch(e2) {}
+        st.innerText = "❌ تعذر الاتصال بسيرفر Xtream.";
+      }
     }
     function applyXtreamParams(u) {
       if (!/get\.php/i.test(u)) return u;
@@ -615,7 +698,7 @@
       if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
       if (mtsInst) { mtsInst.destroy(); mtsInst = null; }
       if (dashInst) { try { dashInst.reset(); } catch(e) {} dashInst = null; }
-      if (/\.(mp4|webm|mov|mkv)(\?|$)/i.test(url)) box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" src="' + escapeHtml(url) + '" controls autoplay playsinline></video>';
+      if (/\.(mp4|webm|mov|mkv|m4v|3gp)(\?|$)/i.test(url) || /^(blob:|data:)/i.test(url)) box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" src="' + escapeHtml(url) + '" controls autoplay playsinline></video>';
       else if (/\.mpd(\?|$)/i.test(url) && window.dashjs) {
         box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline></video>';
         dashInst = dashjs.MediaPlayer().create(); dashInst.initialize(document.getElementById('iptvVid'), url, true);
