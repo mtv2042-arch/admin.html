@@ -1,5 +1,5 @@
-// LIVE TV v7 - Full Offline Support for GitHub Pages
-const VERSION = 'live-tv-v7';
+// LIVE TV v8 - Fast & Non-Blocking Offline Support
+const VERSION = 'live-tv-v8';
 const STATIC_CACHE = VERSION + '-static';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const IMAGE_CACHE = VERSION + '-images';
@@ -78,8 +78,9 @@ self.addEventListener('activate', function(event) {
 
 function isLiveStreamOrApi(url) {
   const host = url.hostname, path = url.pathname.toLowerCase();
-  if (host === 'firestore.googleapis.com') return true;
+  if (host === 'firestore.googleapis.com' || host.indexOf('googleapis.com') !== -1) return true;
   if (host.indexOf('firebase') !== -1 && host.indexOf('gstatic') === -1) return true;
+  if (host.indexOf('translate.google') !== -1) return true;
   if (host.indexOf('youtube.com') !== -1 || host.indexOf('youtu.be') !== -1) return true;
   if (host.indexOf('vimeo.com') !== -1 || host.indexOf('dailymotion.com') !== -1) return true;
   if (host.indexOf('tiktok.com') !== -1 || host.indexOf('facebook.com') !== -1) return true;
