@@ -24,7 +24,6 @@
     .inp-d { width: 100%; background: #121833; border: 1px solid rgba(30, 64, 175, 0.6); color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 13px; outline: none; }
     .btn-m { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 11px; border-radius: 12px; cursor: pointer; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
-    /* المشغل الأسود بملء الشاشة - يعمل حتى بدون إنترنت */
     #playerModal { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000000 !important; z-index: 60; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
     #playerModalBox { width: 100%; height: 100%; background: #000000 !important; display: flex; flex-direction: column; position: relative; overflow: hidden; }
     #playerContainer { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; background: #000000 !important; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -45,7 +44,6 @@
         <div><h1 class="font-extrabold text-base md:text-lg leading-tight text-yellow-300">LIVE TV</h1><p data-t="sub" class="text-[10px] text-blue-200">مباريات • أفلام • مسلسلات • قنوات • راديو</p></div>
       </div>
       <div class="flex items-center gap-1.5">
-        <label class="cursor-pointer bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="Offline File">📁<input id="offlineMediaTop" type="file" accept="video/*,audio/*,.mkv,.ts,.m3u8,.mp4,.mp3" onchange="playLocalOfflineFile(event)" class="hidden"></label>
         <button onclick="openLangModal()" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="Languages">🌐</button>
         <button onclick="checkAppUpdate(true)" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">🔄</button>
         <button onclick="toggleTvFull()" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">⛶</button>
@@ -54,10 +52,7 @@
   </header>
 
   <main class="max-w-md md:max-w-6xl mx-auto px-3 pt-4 space-y-4">
-    <div id="offlineBanner" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold px-3 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2">
-      <span data-t="off">📡 وضع عدم الاتصال — بيانات محفوظة</span>
-      <label class="cursor-pointer bg-amber-500 text-black px-2.5 py-1 rounded-lg text-[11px] font-extrabold">📁 <span data-t="offPlay">تشغيل ملف من الهاتف</span><input type="file" accept="video/*,audio/*,.mkv,.ts,.mp4,.mp3" onchange="playLocalOfflineFile(event)" class="hidden"></label>
-    </div>
+    <div id="offlineBanner" data-t="off" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold px-3 py-2 rounded-xl text-center">📡 وضع عدم الاتصال — بيانات محفوظة</div>
 
     <div id="waChannelSlot" class="hidden"><a id="waChannelBtn" href="#" target="_blank" class="w-full bg-green-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between"><span id="waChannelText">📢 انضم لقناتنا على واتساب</span><span>⬅️</span></a></div>
     <button id="liveNoticeBtn" onclick="switchTab('matches')" class="hidden w-full bg-red-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-ping"></span><span data-t="live">بث مباشر</span></span><span>⬅️</span></button>
@@ -89,34 +84,9 @@
 
     <section id="tab-iptv" class="hidden space-y-3">
       <div class="card-d p-2.5 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
-          <label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📂 M3U<input id="localM3uFile" type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleLocalM3u(event)" class="hidden"></label>
-          <button onclick="document.getElementById('userIptvSetupBox').classList.toggle('hidden')" class="bg-purple-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📡 +</button>
-        </div>
-
+        <input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="w-full bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
         <div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
         <p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p>
-
-        <div id="userIptvSetupBox" class="hidden bg-[#090d1a] border border-blue-900 rounded-xl p-3 space-y-2.5">
-          <div class="text-xs font-bold text-yellow-300">⚡ إضافة سيرفر IPTV خاص (Xtream / M3U / DASH / TS)</div>
-          <div class="flex gap-1.5">
-            <input id="userCustomM3uUrl" type="text" placeholder="رابط M3U / M3U8 / MPD / TS مباشر..." class="flex-1 bg-[#121833] border border-blue-800 rounded-xl px-2.5 py-1.5 text-xs text-white">
-            <button onclick="loadUserCustomM3u()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">تشغيل / جلب</button>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <input id="uXtHost" type="text" placeholder="http://host:8080" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-            <input id="uXtUser" type="text" placeholder="Username" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-            <input id="uXtPass" type="text" placeholder="Password" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <select id="uXtOutput" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-              <option value="m3u8">m3u8 (HLS للمتصفح)</option>
-              <option value="ts">ts (MPEG-TS)</option>
-            </select>
-            <button onclick="connectUserXtream()" class="bg-yellow-500 text-black text-xs font-bold py-1.5 rounded-xl">⚡ اتصال بسيرفر Xtream</button>
-          </div>
-        </div>
       </div>
 
       <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
@@ -128,10 +98,7 @@
       <div class="card-d p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h2 class="font-bold text-sm text-yellow-300">📻 <span data-t="rad">راديو</span></h2>
-          <div class="flex items-center gap-1.5">
-            <label class="cursor-pointer bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">📁 MP3<input type="file" accept="audio/*,.mp3,.aac,.ogg,.m4a" onchange="handleLocalRadioFile(event)" class="hidden"></label>
-            <button onclick="loadPublicRadios(true)" class="bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">🌍 تحديث المحطات</button>
-          </div>
+          <button onclick="loadPublicRadios(true)" class="bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">🌍 تحديث المحطات</button>
         </div>
         <div class="flex gap-2">
           <input id="radioSearch" data-t="srch" type="text" oninput="renderRadio()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
@@ -158,7 +125,6 @@
     </section>
   </main>
 
-  <!-- المشغل الداخلي الأسود بملء الشاشة -->
   <div id="playerModal" class="hidden">
     <div id="playerModalBox">
       <button onclick="closePlayer()" class="fixed top-3 left-3 z-30 bg-neutral-900/90 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow-lg">✕</button>
@@ -210,7 +176,6 @@
     </div>
   </div>
 
-  <!-- مشغل الراديو المصغر المستمر -->
   <div id="radioBar" class="hidden fixed bottom-[56px] inset-x-0 bg-[#0b1022] border-t border-purple-700/70 z-40 shadow-xl">
     <div class="max-w-md md:max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -229,7 +194,7 @@
       </div>
     </div>
   </div>
-  <audio id="radioAudioEl" playsinline crossorigin="anonymous"></audio>
+  <audio id="radioAudioEl" playsinline></audio>
 
   <nav class="fixed bottom-0 inset-x-0 bg-[#121833] border-t border-blue-900/70 z-40 shadow-lg">
     <div class="max-w-md md:max-w-6xl mx-auto grid grid-cols-5 text-center py-2">
