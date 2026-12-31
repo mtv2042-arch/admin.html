@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>إدارة LIVE TV | لوحة الأدمن</title>
   <meta name="theme-color" content="#1b1438" />
-  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -45,6 +44,7 @@
       <div class="space-y-1.5 pt-1">
         <button type="button" id="forgotPassBtn" onclick="resetAdminPassword()" class="w-full text-center text-xs font-bold text-purple-700 hover:underline py-1">🔑 نسيت كلمة المرور؟</button>
         <button type="button" id="diagBtn" onclick="diagnoseConnection()" class="w-full text-center text-[11px] font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl py-2">🔍 فحص الاتصال بـ Firebase</button>
+        <p id="liveDiagLine" class="text-[10px] text-gray-400 text-center pt-1">v43 • جاري فحص الاتصال بـ Firebase...</p>
       </div>
     </div>
   </div>
@@ -357,7 +357,6 @@
   </div>
 
   <script>
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
     let auth = null, db = null, iptvSaved = [], iptvImported = [], iptvShards = {0:[],1:[],2:[],3:[],4:[]}, renderedIptv = [], adminIptvGroupsArr = ['الكل'], adminIptvGroup = 'الكل', adminIptvLimit = 120, renderIptvTimer = null, listenersStarted = false, worldSlotCount = 15, updateFileData = '', updateFileName = '', hlsInst = null, mtsInst = null, dashInst = null, adminRadioHls = null, adminFitCover = false, adminCurServers = [];
     const ADMIN_IPTV_PRESETS = [
@@ -407,11 +406,29 @@
       btn.innerText = show ? '🙈' : '👁️';
     }
 
+    async function autoCheckFirebase() {
+      const el = document.getElementById('liveDiagLine'); if (!el) return;
+      try {
+        const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'ping@example.com', password: 'ping', returnSecureToken: true })
+        }), 7000, 'NET_TIMEOUT');
+        const d = await r.json().catch(() => ({}));
+        const code = (d && d.error && d.error.message) ? d.error.message : ('HTTP ' + r.status);
+        el.innerText = 'v43 • خادم Firebase جاهز ✅ (' + code + ')';
+        el.className = 'text-[10px] text-emerald-700 font-bold text-center pt-1';
+      } catch(e) {
+        el.innerText = 'v43 • لا يمكن الوصول لخادم Firebase ❌ (' + (e.message || e) + ')';
+        el.className = 'text-[10px] text-red-600 font-bold text-center pt-1';
+      }
+    }
+    autoCheckFirebase();
+
     async function diagnoseConnection() {
       const box = document.getElementById('authError'), okBox = document.getElementById('authSuccess'), btn = document.getElementById('diagBtn');
       box.classList.add('hidden'); okBox.classList.add('hidden');
       btn.disabled = true; btn.innerText = "⏳ جاري الفحص...";
-      const lines = [];
+      const lines = ['الإصدار: v43'];
       lines.push('1) المتصفح: ' + (navigator.onLine ? 'متصل ✅' : 'غير متصل ❌'));
       try {
         const idbOk = await withTimeout(new Promise(res => {
@@ -426,8 +443,7 @@
       }
       try {
         const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: 'ping@example.com', password: 'ping', returnSecureToken: true })
         }), 8000, 'NET_TIMEOUT');
         const d = await r.json().catch(() => ({}));
@@ -453,7 +469,7 @@
       btn.disabled = true; btn.innerText = "⏳ جاري إرسال رابط التغيير...";
       try {
         auth.languageCode = 'ar';
-        await withTimeout(auth.sendPasswordResetEmail(email), 20000, 'auth/timeout');
+        await withTimeout(auth.sendPasswordResetEmail(email), 25000, 'auth/timeout');
         okBox.innerText = "✅ تم إرسال رابط تغيير كلمة المرور إلى (" + email + "). افتح بريدك وتحقق أيضاً من مجلد Spam.";
         okBox.classList.remove('hidden');
       } catch (err) {
@@ -572,7 +588,7 @@
       try {
         try { await withTimeout(auth.setPersistence(firebase.auth.Auth.Persistence.SESSION), 2500, 'pers_skip'); }
         catch(pe) { try { await withTimeout(auth.setPersistence(firebase.auth.Auth.Persistence.NONE), 1500, 'pers_none'); } catch(pe2) {} }
-        await withTimeout(auth.signInWithEmailAndPassword(email, pass), 25000, 'auth/timeout');
+        await withTimeout(auth.signInWithEmailAndPassword(email, pass), 30000, 'auth/timeout');
       } catch (err) {
         const code = err.code || err.message || 'unknown';
         let msg = "❌ فشل الدخول (" + code + ")";
