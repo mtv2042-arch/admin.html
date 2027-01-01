@@ -17,9 +17,9 @@
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .inp { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; font-size: 14px; outline: none; }
     .btn-main { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 12px; border-radius: 12px; cursor: pointer; }
-    #iptvPlayerModal { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000000 !important; z-index: 60; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-    #iptvPlayerContainer { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; background: #000000 !important; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    #iptvPlayerContainer video, #iptvPlayerContainer iframe { width: 100%; height: 100%; background: #000000; border: 0; }
+    #iptvPlayerModal { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000 !important; z-index: 60; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+    #iptvPlayerContainer { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; background: #000 !important; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #iptvPlayerContainer video, #iptvPlayerContainer iframe { width: 100%; height: 100%; background: #000; border: 0; }
     .video-cover { object-fit: cover !important; }
     .video-contain { object-fit: contain !important; }
   </style>
@@ -33,16 +33,13 @@
       <div id="authSuccess" class="hidden bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs p-2.5 rounded-xl text-center whitespace-pre-line"></div>
       <form onsubmit="return window.loginAdmin ? window.loginAdmin(event) : false" class="space-y-3">
         <input id="loginEmail" type="email" required placeholder="البريد الإلكتروني" class="inp text-gray-900">
-        <div class="relative">
-          <input id="loginPass" type="password" required placeholder="كلمة المرور" class="inp text-gray-900 pl-10">
-          <button type="button" id="toggleLoginPassBtn" onclick="window.toggleLoginPass && window.toggleLoginPass()" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm">👁️</button>
-        </div>
+        <div class="relative"><input id="loginPass" type="password" required placeholder="كلمة المرور" class="inp text-gray-900 pl-10"><button type="button" id="toggleLoginPassBtn" onclick="window.toggleLoginPass && window.toggleLoginPass()" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm">👁️</button></div>
         <button id="loginBtn" type="submit" disabled class="btn-main">⏳ جاري تجهيز الاتصال...</button>
       </form>
       <div class="space-y-1.5 pt-1">
         <button type="button" id="forgotPassBtn" onclick="window.resetAdminPassword && window.resetAdminPassword()" class="w-full text-center text-xs font-bold text-purple-700 hover:underline py-1">🔑 نسيت كلمة المرور؟</button>
         <button type="button" id="diagBtn" onclick="window.diagnoseConnection && window.diagnoseConnection()" class="w-full text-center text-[11px] font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl py-2">🔍 فحص الاتصال بـ Firebase</button>
-        <p id="liveDiagLine" class="text-[10px] text-gray-400 text-center pt-1">الإصدار 45 • جاري تحميل النظام...</p>
+        <p id="liveDiagLine" class="text-[10px] text-gray-400 text-center pt-1">الإصدار 46 • جاري تحميل النظام...</p>
       </div>
     </div>
   </div>
@@ -74,39 +71,14 @@
           <h2 class="font-bold text-sm text-purple-700">⚽ إضافة مباراة أو بث مباشر</h2>
           <form onsubmit="publishMatch(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-2"><input id="mtTeam1" required type="text" placeholder="الفريق الأول" class="inp"><input id="mtTeam2" required type="text" placeholder="الفريق الثاني" class="inp"></div>
-
             <div class="grid grid-cols-2 gap-2">
-              <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5">
-                <label class="block text-[11px] font-bold text-gray-700">🛡️ شعار الفريق 1:</label>
-                <input id="mtLogo1File" type="file" accept="image/*" onchange="handleImageFile(event,'mtLogo1','mtLogo1Prev','mtLogo1Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold">
-                <p id="mtLogo1Stat" class="text-[10px] text-purple-700 font-bold"></p>
-                <img id="mtLogo1Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt="">
-                <input id="mtLogo1" type="text" placeholder="أو رابط الشعار" class="w-full bg-white border rounded-lg p-1.5 text-[11px]">
-              </div>
-              <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5">
-                <label class="block text-[11px] font-bold text-gray-700">🛡️ شعار الفريق 2:</label>
-                <input id="mtLogo2File" type="file" accept="image/*" onchange="handleImageFile(event,'mtLogo2','mtLogo2Prev','mtLogo2Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold">
-                <p id="mtLogo2Stat" class="text-[10px] text-purple-700 font-bold"></p>
-                <img id="mtLogo2Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt="">
-                <input id="mtLogo2" type="text" placeholder="أو رابط الشعار" class="w-full bg-white border rounded-lg p-1.5 text-[11px]">
-              </div>
+              <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5"><label class="block text-[11px] font-bold text-gray-700">🛡️ شعار الفريق 1:</label><input id="mtLogo1File" type="file" accept="image/*" onchange="handleImageFile(event,'mtLogo1','mtLogo1Prev','mtLogo1Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold"><p id="mtLogo1Stat" class="text-[10px] text-purple-700 font-bold"></p><img id="mtLogo1Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt=""><input id="mtLogo1" type="text" placeholder="أو رابط الشعار" class="w-full bg-white border rounded-lg p-1.5 text-[11px]"></div>
+              <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5"><label class="block text-[11px] font-bold text-gray-700">🛡️ شعار الفريق 2:</label><input id="mtLogo2File" type="file" accept="image/*" onchange="handleImageFile(event,'mtLogo2','mtLogo2Prev','mtLogo2Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold"><p id="mtLogo2Stat" class="text-[10px] text-purple-700 font-bold"></p><img id="mtLogo2Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt=""><input id="mtLogo2" type="text" placeholder="أو رابط الشعار" class="w-full bg-white border rounded-lg p-1.5 text-[11px]"></div>
             </div>
-
-            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-              <label class="block text-xs font-bold text-gray-700">📸 صورة / بوستر المباراة (اختياري):</label>
-              <input id="mtImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mtImage','mtImgPreview','mtImgStatus',500)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-              <p id="mtImgStatus" class="text-[11px] text-red-600 font-bold"></p>
-              <img id="mtImgPreview" class="hidden w-40 h-24 mx-auto object-cover rounded-xl border" alt="">
-              <input id="mtImage" type="text" placeholder="أو رابط صورة المباراة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <input id="mtTime" required type="text" placeholder="التوقيت (20:00)" class="inp">
-              <select id="mtStatus" class="inp"><option value="مباشر الآن">🔴 مباشر الآن</option><option value="قريباً">⏳ قريباً</option><option value="انتهى">✅ انتهى</option></select>
-            </div>
-            <input id="mtLeague" type="text" placeholder="البطولة والقناة الناقلة" class="inp">
-            <input id="mtLink" type="text" placeholder="رابط البث (أو عدة سيرفرات مفصولة بـ ||)" class="inp">
-            <div class="grid grid-cols-2 gap-2"><input id="mtAudio2" type="text" placeholder="🔊 رابط صوتي/تعليق آخر (اختياري)" class="inp text-xs"><input id="mtSubUrl" type="text" placeholder="💬 رابط ترجمة VTT/SRT (اختياري)" class="inp text-xs"></div>
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">📸 صورة / بوستر المباراة (اختياري):</label><input id="mtImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mtImage','mtImgPreview','mtImgStatus',500)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="mtImgStatus" class="text-[11px] text-red-600 font-bold"></p><img id="mtImgPreview" class="hidden w-40 h-24 mx-auto object-cover rounded-xl border" alt=""><input id="mtImage" type="text" placeholder="أو رابط صورة المباراة https://..." class="w-full bg-white border rounded-xl p-2 text-xs"></div>
+            <div class="grid grid-cols-2 gap-2"><input id="mtTime" required type="text" placeholder="التوقيت (20:00)" class="inp"><select id="mtStatus" class="inp"><option value="مباشر الآن">🔴 مباشر الآن</option><option value="قريباً">⏳ قريباً</option><option value="انتهى">✅ انتهى</option></select></div>
+            <input id="mtLeague" type="text" placeholder="البطولة والقناة الناقلة" class="inp"><input id="mtLink" type="text" placeholder="رابط البث (أو عدة سيرفرات مفصولة بـ ||)" class="inp">
+            <div class="grid grid-cols-2 gap-2"><input id="mtAudio2" type="text" placeholder="🔊 رابط صوتي آخر (اختياري)" class="inp text-xs"><input id="mtSubUrl" type="text" placeholder="💬 رابط ترجمة VTT/SRT (اختياري)" class="inp text-xs"></div>
             <button type="submit" id="mtPublishBtn" class="btn-main bg-red-600">🔴 نشر المباراة</button>
           </form>
         </div>
@@ -118,19 +90,10 @@
           <h2 class="font-bold text-sm text-purple-700">🎬 إضافة فيلم / مسلسل / قناة</h2>
           <form onsubmit="publishMedia(event)" class="space-y-3">
             <select id="mType" class="inp"><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option><option value="قنوات">📡 قنوات</option></select>
-            <input id="mTitle" required type="text" placeholder="اسم الفيلم أو المسلسل" class="inp">
-            <input id="mLink" required type="text" placeholder="الرابط الرئيسي (أو عدة سيرفرات مفصولة بـ ||)" class="inp">
-            <input id="mAudioTracks" type="text" placeholder="🔊 روابط اللغات الصوتية (مثال: عربي=رابط, فرنسي=رابط)" class="inp text-xs">
-            <input id="mSubUrl" type="text" placeholder="💬 رابط الترجمة VTT أو SRT (اختياري)" class="inp text-xs">
-            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-              <label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف (مربع):</label>
-              <input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus',600)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-              <p id="mImgStatus" class="text-[11px] text-purple-700 font-bold"></p>
-              <img id="mImgPreview" class="hidden w-32 aspect-square mx-auto object-cover rounded-xl border" alt="">
-              <input id="mImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
-            </div>
-            <input id="mDesc" type="text" placeholder="وصف قصير أو رقم الحلقة/الموسم" class="inp">
-            <button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر</button>
+            <input id="mTitle" required type="text" placeholder="اسم الفيلم أو المسلسل" class="inp"><input id="mLink" required type="text" placeholder="الرابط الرئيسي (أو عدة سيرفرات مفصولة بـ ||)" class="inp">
+            <input id="mAudioTracks" type="text" placeholder="🔊 روابط اللغات الصوتية (عربي=رابط, فرنسي=رابط)" class="inp text-xs"><input id="mSubUrl" type="text" placeholder="💬 رابط الترجمة VTT أو SRT (اختياري)" class="inp text-xs">
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف:</label><input id="mImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus',600)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="mImgStatus" class="text-[11px] text-purple-700 font-bold"></p><img id="mImgPreview" class="hidden w-32 aspect-square mx-auto object-cover rounded-xl border" alt=""><input id="mImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs"></div>
+            <input id="mDesc" type="text" placeholder="وصف قصير أو رقم الحلقة/الموسم" class="inp"><button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر</button>
           </form>
         </div>
         <div id="mediaManageList" class="space-y-2"></div>
@@ -139,87 +102,48 @@
       <section id="asec-iptv" class="hidden space-y-4">
         <div class="bg-[#1b1438] text-white rounded-2xl p-4 space-y-3 shadow">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="font-bold text-sm text-yellow-300">📡 إدارة IPTV (جميع السيرفرات)</h2>
-            <div class="flex items-center gap-1.5">
-              <label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">📂 ملف M3U<input type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleIptvFile(event)" class="hidden"></label>
-              <button type="button" onclick="document.getElementById('adminQuickIptvBox').classList.toggle('hidden')" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">📡 +</button>
-            </div>
+            <h2 class="font-bold text-sm text-yellow-300">📡 إدارة IPTV (حتى 9,000 قناة + فحص تلقائي)</h2>
+            <div class="flex items-center gap-1.5"><label class="cursor-pointer bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">📂 ملف M3U<input type="file" accept=".m3u,.m3u8,.txt,*/*" onchange="handleIptvFile(event)" class="hidden"></label><button type="button" onclick="document.getElementById('adminQuickIptvBox').classList.toggle('hidden')" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">📡 +</button></div>
           </div>
 
           <div id="adminQuickIptvBox" class="bg-[#0f0b1e] border border-blue-800 rounded-xl p-3 space-y-2.5">
             <div class="text-xs font-bold text-yellow-300">⚡ إضافة سيرفر IPTV خاص (اكستريم / M3U / DASH / TS)</div>
-            <div class="flex gap-1.5">
-              <input id="aQuickM3uUrl" type="text" placeholder="رابط TS / MPD / M3U8 / M3U مباشر..." class="flex-1 bg-[#121833] border border-blue-800 rounded-xl px-2.5 py-1.5 text-xs text-white">
-              <button type="button" onclick="adminPlayOrImportUrl()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">تشغيل / جلب</button>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <input id="aQuickXtHost" type="text" placeholder="رابط السيرفر http://host:8080" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-              <input id="aQuickXtUser" type="text" placeholder="اسم المستخدم" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-              <input id="aQuickXtPass" type="text" placeholder="كلمة المرور" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <select id="aQuickXtOut" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white">
-                <option value="m3u8">m3u8 (للمتصفح - HLS)</option>
-                <option value="ts">ts (MPEG-TS)</option>
-              </select>
-              <button type="button" onclick="adminQuickXtream()" class="bg-yellow-500 text-black text-xs font-bold py-1.5 rounded-xl">⚡ اتصال بسيرفر اكستريم</button>
-            </div>
+            <div class="flex gap-1.5"><input id="aQuickM3uUrl" type="text" placeholder="رابط TS / MPD / M3U8 / M3U مباشر..." class="flex-1 bg-[#121833] border border-blue-800 rounded-xl px-2.5 py-1.5 text-xs text-white"><button type="button" onclick="adminPlayOrImportUrl()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">تشغيل / جلب</button></div>
+            <div class="grid grid-cols-3 gap-1.5"><input id="aQuickXtHost" type="text" placeholder="http://host:8080" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white"><input id="aQuickXtUser" type="text" placeholder="اسم المستخدم" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white"><input id="aQuickXtPass" type="text" placeholder="كلمة المرور" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white"></div>
+            <div class="grid grid-cols-2 gap-1.5"><select id="aQuickXtOut" class="bg-[#121833] border border-blue-800 rounded-xl px-2 py-1.5 text-[11px] text-white"><option value="m3u8">m3u8 (للمتصفح - HLS)</option><option value="ts">ts (MPEG-TS)</option></select><button type="button" onclick="adminQuickXtream()" class="bg-yellow-500 text-black text-xs font-bold py-1.5 rounded-xl">⚡ اتصال بسيرفر اكستريم</button></div>
             <p id="aQuickStatus" class="hidden text-[11px] text-emerald-300 font-bold"></p>
           </div>
 
           <div class="bg-[#130d2a] p-3 rounded-xl space-y-2 border border-purple-800/60">
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold text-purple-300 mb-1">نوع اللائحة:</label>
-                <select id="iptvType" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
-                  <option value="m3u_plus">m3u_plus (قنوات + أفلام + مسلسلات)</option>
-                  <option value="m3u">m3u (لائحة عادية)</option>
-                  <option value="simple">simple (لائحة بسيطة)</option>
-                  <option value="enigma2">enigma2 (أجهزة Enigma2)</option>
-                  <option value="enigma216">enigma216 (إصدار 16)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-purple-300 mb-1">صيغة البث:</label>
-                <select id="iptvOutput" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
-                  <option value="m3u8">m3u8 (خفيفة للمتصفح)</option>
-                  <option value="ts">ts (أجهزة الاستقبال / TiviMate)</option>
-                  <option value="mpegts">mpegts (حسب السيرفر)</option>
-                  <option value="rtmp">rtmp (حسب السيرفر)</option>
-                </select>
-              </div>
+              <div><label class="block text-[10px] font-bold text-purple-300 mb-1">نوع اللائحة:</label><select id="iptvType" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"><option value="m3u_plus">m3u_plus (شاملة)</option><option value="m3u">m3u (عادية)</option><option value="simple">simple</option><option value="enigma2">enigma2</option><option value="enigma216">enigma216</option></select></div>
+              <div><label class="block text-[10px] font-bold text-purple-300 mb-1">صيغة البث:</label><select id="iptvOutput" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"><option value="m3u8">m3u8 (للمتصفح)</option><option value="ts">ts (أجهزة الاستقبال)</option><option value="mpegts">mpegts</option><option value="rtmp">rtmp</option></select></div>
             </div>
-            <select id="iptvImportKind" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
-              <option value="تلقائي">🤖 فرز تلقائي (قنوات + أفلام + مسلسلات)</option>
-              <option value="قنوات">📺 استيراد كـ قنوات</option><option value="أفلام">🎬 استيراد كـ أفلام</option><option value="مسلسلات">📺 استيراد كـ مسلسلات</option>
-            </select>
+            <select id="iptvImportKind" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"><option value="تلقائي">🤖 فرز تلقائي (قنوات + أفلام + مسلسلات)</option><option value="قنوات">📺 استيراد كـ قنوات</option><option value="أفلام">🎬 استيراد كـ أفلام</option><option value="مسلسلات">📺 استيراد كـ مسلسلات</option></select>
           </div>
 
           <div class="bg-[#130d2a] p-3 rounded-xl space-y-2 border border-blue-700/50">
-            <div class="flex justify-between items-center">
-              <label class="text-xs font-bold text-yellow-300">🌐 سيرفرات IPTV العالمية والمجانية الجاهزة:</label>
-              <button type="button" onclick="selectAllIptvPresets()" class="text-[10px] bg-blue-700 px-2 py-0.5 rounded">تحديد الكل</button>
-            </div>
-            <div id="adminPresetList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
+            <div class="flex justify-between items-center gap-2"><label class="text-xs font-bold text-yellow-300">🌐 سيرفرات IPTV العالمية والمجانية (22 قائمة):</label><button type="button" onclick="selectAllIptvPresets()" class="text-[10px] bg-blue-700 px-2 py-0.5 rounded shrink-0">تحديد الكل</button></div>
+            <div id="adminPresetList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] max-h-52 overflow-y-auto pr-1"></div>
+            <label class="flex items-center gap-2 text-[11px] text-emerald-300 font-bold"><input id="autoCheckAfterImport" type="checkbox" checked class="w-4 h-4"> 🧹 فحص تلقائي وإزالة القنوات غير الشغالة بعد الاستيراد</label>
             <button type="button" onclick="importSelectedPresets()" class="w-full bg-blue-600 text-white text-xs font-bold py-2 rounded-xl">📥 جلب السيرفرات المحددة ونشرها للمستخدمين</button>
             <p id="presetStat" class="text-[11px] text-emerald-300 font-bold"></p>
           </div>
 
-          <div class="bg-[#130d2a] p-3 rounded-xl space-y-2">
-            <label class="block text-[11px] font-bold text-yellow-300">⚡ سيرفرات اكستريم (توليد رابط أو اتصال مباشر):</label>
-            <input id="xtHost" type="text" placeholder="السيرفر (http://server.com:8080)" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
-            <div class="grid grid-cols-2 gap-2"><input id="xtUser" type="text" placeholder="اسم المستخدم" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"><input id="xtPass" type="text" placeholder="كلمة المرور" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"></div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="buildXtreamToSlot1()" class="bg-yellow-500 text-black text-xs font-bold py-2 rounded-xl">⚡ توليد في الخانة #1</button>
-              <button type="button" onclick="fetchXtreamApiAll()" class="bg-purple-600 text-white text-xs font-bold py-2 rounded-xl">🚀 جلب عبر Xtream API</button>
-            </div>
+          <div class="bg-[#130d2a] p-3 rounded-xl space-y-2 border border-amber-600/50">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-amber-300">🧹 فحص تلقائي للقنوات وإزالة غير الشغالة</span><span id="adminTotalIptvBadge" class="text-[10px] bg-purple-900 text-yellow-300 px-2 py-0.5 rounded-full font-bold">0 📺</span></div>
+            <div class="flex gap-2"><button type="button" id="startCheckBtn" onclick="startAdminChannelCheck()" class="flex-1 bg-amber-500 text-black text-xs font-bold py-2 rounded-xl">🔍 فحص القنوات الآن وحذف المعطلة</button><button type="button" id="stopCheckBtn" onclick="stopAdminChannelCheck()" class="hidden bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⏹️ إيقاف</button></div>
+            <p id="adminCheckStat" class="hidden text-[11px] text-yellow-300 font-bold"></p>
           </div>
 
-          <div class="bg-purple-950/60 border border-dashed border-purple-400 p-3 rounded-xl space-y-2">
-            <label class="block text-xs font-bold text-purple-200">📂 تحميل مستند من الهاتف (M3U / M3U8 / Enigma2 / TXT):</label>
-            <input id="iptvFileInput" type="file" accept=".m3u,.m3u8,.txt,text/plain,*/*" onchange="handleIptvFile(event)" class="w-full text-xs text-white file:bg-emerald-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-            <p id="iptvFileStatus" class="text-[11px] text-emerald-300 font-bold"></p>
+          <div class="bg-[#130d2a] p-3 rounded-xl space-y-2">
+            <label class="block text-[11px] font-bold text-yellow-300">⚡ سيرفرات اكستريم:</label>
+            <input id="xtHost" type="text" placeholder="السيرفر (http://server.com:8080)" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
+            <div class="grid grid-cols-2 gap-2"><input id="xtUser" type="text" placeholder="اسم المستخدم" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"><input id="xtPass" type="text" placeholder="كلمة المرور" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"></div>
+            <div class="grid grid-cols-2 gap-2"><button type="button" onclick="buildXtreamToSlot1()" class="bg-yellow-500 text-black text-xs font-bold py-2 rounded-xl">⚡ توليد في #1</button><button type="button" onclick="fetchXtreamApiAll()" class="bg-purple-600 text-white text-xs font-bold py-2 rounded-xl">🚀 جلب عبر Xtream API</button></div>
           </div>
+
+          <div class="bg-purple-950/60 border border-dashed border-purple-400 p-3 rounded-xl space-y-2"><label class="block text-xs font-bold text-purple-200">📂 تحميل مستند من الهاتف (M3U / M3U8 / TXT):</label><input id="iptvFileInput" type="file" accept=".m3u,.m3u8,.txt,text/plain,*/*" onchange="handleIptvFile(event)" class="w-full text-xs text-white file:bg-emerald-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="iptvFileStatus" class="text-[11px] text-emerald-300 font-bold"></p></div>
 
           <div class="space-y-2 bg-[#130d2a] p-3 rounded-xl border border-emerald-700/50">
             <label class="block text-xs font-bold text-emerald-300">🔗 جلب جميع روابط IPTV M3U (10 أماكن):</label>
@@ -258,39 +182,18 @@
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
           <h2 class="font-bold text-sm text-purple-700">📻 إضافة محطة راديو جديدة</h2>
           <form onsubmit="publishRadio(event)" class="space-y-3">
-            <div class="grid grid-cols-2 gap-2">
-              <input id="rName" required type="text" placeholder="اسم الإذاعة (مثال: إذاعة القرآن)" class="inp">
-              <input id="rGroup" type="text" placeholder="الفئة (قرآن، أخبار، رياضة، موسيقى...)" class="inp">
-            </div>
+            <div class="grid grid-cols-2 gap-2"><input id="rName" required type="text" placeholder="اسم الإذاعة" class="inp"><input id="rGroup" type="text" placeholder="الفئة (قرآن، أخبار، رياضة...)" class="inp"></div>
             <input id="rUrl" required type="text" placeholder="رابط البث المباشر (MP3 / AAC / M3U8)" class="inp text-xs">
-            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-              <input id="rLogoFile" type="file" accept="image/*" onchange="handleImageFile(event,'rLogo','rLogoPrev','rLogoStat',300)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-              <p id="rLogoStat" class="text-[11px] text-purple-700 font-bold"></p>
-              <img id="rLogoPrev" class="hidden w-20 aspect-square mx-auto object-cover rounded-xl border" alt="">
-              <input id="rLogo" type="text" placeholder="أو رابط شعار الإذاعة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
-            </div>
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><input id="rLogoFile" type="file" accept="image/*" onchange="handleImageFile(event,'rLogo','rLogoPrev','rLogoStat',300)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="rLogoStat" class="text-[11px] text-purple-700 font-bold"></p><img id="rLogoPrev" class="hidden w-20 aspect-square mx-auto object-cover rounded-xl border" alt=""><input id="rLogo" type="text" placeholder="أو رابط شعار الإذاعة https://..." class="w-full bg-white border rounded-xl p-2 text-xs"></div>
             <button type="submit" id="rPublishBtn" class="btn-main">📻 نشر الإذاعة</button>
           </form>
-
           <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 space-y-2">
-            <label class="block text-xs font-bold text-purple-800">🌍 استيراد إذاعات جاهزة بضغطة زر:</label>
-            <div class="flex gap-2">
-              <select id="adminRadioPresetType" class="flex-1 bg-white border rounded-xl p-2 text-xs">
-                <option value="arabic">🌍 إذاعات عربية (أفضل 15)</option>
-                <option value="Morocco">🇲🇦 إذاعات المغرب</option>
-                <option value="quran">🕌 إذاعات القرآن الكريم</option>
-                <option value="sports">⚽ إذاعات رياضية</option>
-                <option value="news">📰 إذاعات إخبارية</option>
-              </select>
-              <button type="button" id="rPresetBtn" onclick="importAdminRadioPreset()" class="bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📥 استيراد ونشر</button>
-            </div>
+            <label class="block text-xs font-bold text-purple-800">🌍 استيراد إذاعات جاهزة:</label>
+            <div class="flex gap-2"><select id="adminRadioPresetType" class="flex-1 bg-white border rounded-xl p-2 text-xs"><option value="arabic">🌍 إذاعات عربية</option><option value="Morocco">🇲🇦 المغرب</option><option value="quran">🕌 قرآن كريم</option><option value="sports">⚽ رياضية</option><option value="news">📰 إخبارية</option></select><button type="button" id="rPresetBtn" onclick="importAdminRadioPreset()" class="bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📥 استيراد ونشر</button></div>
             <p id="rPresetStat" class="text-[11px] text-emerald-700 font-bold"></p>
           </div>
         </div>
-        <div id="adminRadioPlayerBar" class="hidden bg-[#1b1438] text-white p-3 rounded-xl flex items-center justify-between gap-2">
-          <span id="adminRadioNow" class="text-xs font-bold text-yellow-300 truncate">📻 ...</span>
-          <button onclick="stopAdminRadio()" class="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⏹️ إيقاف</button>
-        </div>
+        <div id="adminRadioPlayerBar" class="hidden bg-[#1b1438] text-white p-3 rounded-xl flex items-center justify-between gap-2"><span id="adminRadioNow" class="text-xs font-bold text-yellow-300 truncate">📻 ...</span><button onclick="stopAdminRadio()" class="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⏹️ إيقاف</button></div>
         <audio id="adminRadioAudio" class="hidden"></audio>
         <div id="radioManageList" class="space-y-2"></div>
       </section>
@@ -299,14 +202,9 @@
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
           <h2 class="font-bold text-sm text-orange-600">🏷️ إضافة عرض أفلييت</h2>
           <form onsubmit="publishAffiliate(event)" class="space-y-3">
-            <input id="afTitle" required type="text" placeholder="اسم المنتج" class="inp">
-            <div class="grid grid-cols-2 gap-2"><input id="afStore" type="text" placeholder="المتجر" class="inp"><input id="afPrice" required type="text" placeholder="الثمن" class="inp"></div>
+            <input id="afTitle" required type="text" placeholder="اسم المنتج" class="inp"><div class="grid grid-cols-2 gap-2"><input id="afStore" type="text" placeholder="المتجر" class="inp"><input id="afPrice" required type="text" placeholder="الثمن" class="inp"></div>
             <input id="afDiscount" type="text" placeholder="الخصم (اختياري)" class="inp"><input id="afLink" required type="text" placeholder="رابط الأفلييت https://..." class="inp">
-            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-              <input id="afImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'afImage','afImgPreview','afImgStatus',600)" class="w-full text-xs file:bg-orange-500 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-              <p id="afImgStatus" class="text-[11px] text-orange-700 font-bold"></p><img id="afImgPreview" class="hidden w-32 aspect-square mx-auto object-cover rounded-xl border" alt="">
-              <input id="afImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
-            </div>
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><input id="afImageFile" type="file" accept="image/*" onchange="handleImageFile(event,'afImage','afImgPreview','afImgStatus',600)" class="w-full text-xs file:bg-orange-500 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="afImgStatus" class="text-[11px] text-orange-700 font-bold"></p><img id="afImgPreview" class="hidden w-32 aspect-square mx-auto object-cover rounded-xl border" alt=""><input id="afImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs"></div>
             <button type="submit" id="afPublishBtn" class="btn-main bg-orange-500">🏷️ نشر عرض الأفلييت</button>
           </form>
         </div>
@@ -315,120 +213,49 @@
 
       <section id="asec-settings" class="hidden space-y-4">
         <form onsubmit="saveAppSettings(event)" class="space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-green-700">📢 التحكم في قناة واتساب</h2>
-            <label class="flex items-center gap-2 text-xs font-bold"><input id="setWaEnabled" type="checkbox" class="w-4 h-4"> إظهار زر قناة واتساب</label>
-            <input id="setWaText" type="text" placeholder="النص على الزر" class="inp"><input id="setWaUrl" type="text" placeholder="رابط قناة واتساب" class="inp text-xs">
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي</h2>
-            <label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر</label>
-            <input id="setLiveTitle" type="text" placeholder="عنوان البث" class="inp"><input id="setLiveUrl" type="text" placeholder="رابط البث (أو سيرفرات مفصولة بـ ||)" class="inp">
-            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2">
-              <label class="block text-xs font-bold text-gray-700">📸 صورة البث (من الملفات أو رابط):</label>
-              <input id="setLiveImgFile" type="file" accept="image/*" onchange="handleImageFile(event,'setLiveImg','setLiveImgPrev','setLiveImgStat',450)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold">
-              <p id="setLiveImgStat" class="text-[11px] text-red-600 font-bold"></p>
-              <img id="setLiveImgPrev" class="hidden w-36 h-20 mx-auto object-cover rounded-xl border" alt="">
-              <input id="setLiveImg" type="text" placeholder="أو رابط صورة البث https://..." class="w-full bg-white border rounded-xl p-2 text-xs">
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-purple-700">📂 تحديث التطبيق (بإضافة ملف)</h2>
-            <label class="flex items-center gap-2 text-xs font-bold"><input id="setUpdateEnabled" type="checkbox" class="w-4 h-4"> تفعيل إشعار التحديث</label>
-            <label class="flex items-center gap-2 text-xs font-bold text-red-600"><input id="setForceUpdate" type="checkbox" class="w-4 h-4"> تحديث إجباري</label>
-            <input id="setLatestVer" type="text" placeholder="الإصدار الجديد" class="inp">
-            <input id="setUpdateFile" type="file" onchange="handleUpdateFile(event)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1 rounded-lg file:font-bold">
-            <p id="updateFileStat" class="text-[11px] text-emerald-700 font-bold"></p>
-            <input id="setUpdateUrl" type="text" placeholder="أو رابط ملف التحديث" class="inp text-xs"><textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="inp"></textarea>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-            <h2 class="font-bold text-sm text-amber-700">💰 إعلانات Google AdMob + الويب</h2>
-            <label class="flex items-center gap-2 text-xs font-bold"><input id="setAdsEnabled" type="checkbox" class="w-4 h-4"> تفعيل الإعلانات</label>
-            <input id="setAdmobAppId" type="text" placeholder="1. معرّف التطبيق (App ID)" class="inp text-xs"><input id="setAdmobAppOpenId" type="text" placeholder="2. إعلان فتح التطبيق (App Open ID)" class="inp text-xs"><input id="setAdmobBannerId" type="text" placeholder="3. إعلان البانر (Banner ID)" class="inp text-xs"><input id="setAdmobInterId" type="text" placeholder="4. الإعلان البيني (Interstitial ID)" class="inp text-xs"><input id="setAdmobRewardedId" type="text" placeholder="5. إعلان المكافأة (Rewarded ID)" class="inp text-xs"><input id="setAdmobRewardedInterId" type="text" placeholder="6. بيني بمكافأة (Rewarded Interstitial)" class="inp text-xs"><input id="setAdmobNativeId" type="text" placeholder="7. الإعلان المدمج (Native ID)" class="inp text-xs">
-            <hr><input id="setAdBannerText" type="text" placeholder="نص الإعلان" class="inp"><input id="setAdBannerImg" type="text" placeholder="صورة البانر" class="inp text-xs"><input id="setAdBannerLink" type="text" placeholder="رابط الإعلان" class="inp text-xs">
-          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-green-700">📢 قناة واتساب</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setWaEnabled" type="checkbox" class="w-4 h-4"> إظهار زر قناة واتساب</label><input id="setWaText" type="text" placeholder="النص على الزر" class="inp"><input id="setWaUrl" type="text" placeholder="رابط قناة واتساب" class="inp text-xs"></div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر</label><input id="setLiveTitle" type="text" placeholder="عنوان البث" class="inp"><input id="setLiveUrl" type="text" placeholder="رابط البث (أو سيرفرات مفصولة بـ ||)" class="inp"><div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">📸 صورة البث:</label><input id="setLiveImgFile" type="file" accept="image/*" onchange="handleImageFile(event,'setLiveImg','setLiveImgPrev','setLiveImgStat',450)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="setLiveImgStat" class="text-[11px] text-red-600 font-bold"></p><img id="setLiveImgPrev" class="hidden w-36 h-20 mx-auto object-cover rounded-xl border" alt=""><input id="setLiveImg" type="text" placeholder="أو رابط صورة البث" class="w-full bg-white border rounded-xl p-2 text-xs"></div></div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-purple-700">📂 تحديث التطبيق</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setUpdateEnabled" type="checkbox" class="w-4 h-4"> تفعيل إشعار التحديث</label><label class="flex items-center gap-2 text-xs font-bold text-red-600"><input id="setForceUpdate" type="checkbox" class="w-4 h-4"> تحديث إجباري</label><input id="setLatestVer" type="text" placeholder="الإصدار الجديد" class="inp"><input id="setUpdateFile" type="file" onchange="handleUpdateFile(event)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1 rounded-lg file:font-bold"><p id="updateFileStat" class="text-[11px] text-emerald-700 font-bold"></p><input id="setUpdateUrl" type="text" placeholder="أو رابط ملف التحديث" class="inp text-xs"><textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="inp"></textarea></div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-amber-700">💰 إعلانات Google AdMob + الويب</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setAdsEnabled" type="checkbox" class="w-4 h-4"> تفعيل الإعلانات</label><input id="setAdmobAppId" type="text" placeholder="1. App ID" class="inp text-xs"><input id="setAdmobAppOpenId" type="text" placeholder="2. App Open ID" class="inp text-xs"><input id="setAdmobBannerId" type="text" placeholder="3. Banner ID" class="inp text-xs"><input id="setAdmobInterId" type="text" placeholder="4. Interstitial ID" class="inp text-xs"><input id="setAdmobRewardedId" type="text" placeholder="5. Rewarded ID" class="inp text-xs"><input id="setAdmobRewardedInterId" type="text" placeholder="6. Rewarded Interstitial" class="inp text-xs"><input id="setAdmobNativeId" type="text" placeholder="7. Native ID" class="inp text-xs"><hr><input id="setAdBannerText" type="text" placeholder="نص الإعلان" class="inp"><input id="setAdBannerImg" type="text" placeholder="صورة البانر" class="inp text-xs"><input id="setAdBannerLink" type="text" placeholder="رابط الإعلان" class="inp text-xs"></div>
           <button type="submit" id="saveSetBtn" class="btn-main">💾 حفظ جميع الإعدادات</button>
         </form>
-
-        <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm text-purple-700">🔐 تغيير كلمة مرور الأدمن</h2>
-          <input id="newAdminPass" type="password" placeholder="كلمة المرور الجديدة (6 أحرف على الأقل)" class="inp text-xs">
-          <input id="confirmAdminPass" type="password" placeholder="تأكيد كلمة المرور الجديدة" class="inp text-xs">
-          <button type="button" id="changePassBtn" onclick="changeLoggedAdminPass()" class="btn-main bg-gray-900">🔄 تحديث كلمة المرور</button>
-          <p id="changePassMsg" class="hidden text-xs font-bold text-center"></p>
-        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-purple-700">🔐 تغيير كلمة مرور الأدمن</h2><input id="newAdminPass" type="password" placeholder="كلمة المرور الجديدة (6 أحرف+)" class="inp text-xs"><input id="confirmAdminPass" type="password" placeholder="تأكيد كلمة المرور الجديدة" class="inp text-xs"><button type="button" id="changePassBtn" onclick="changeLoggedAdminPass()" class="btn-main bg-gray-900">🔄 تحديث كلمة المرور</button><p id="changePassMsg" class="hidden text-xs font-bold text-center"></p></div>
       </section>
     </main>
   </div>
 
-  <div id="editIptvModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl">
-      <div class="flex justify-between items-center"><h3 class="font-bold text-sm">✏️ تعديل قناة / رابط IPTV</h3><button onclick="closeEditIptv()" class="text-xl font-bold text-gray-400">&times;</button></div>
-      <form onsubmit="saveIptvEdit(event)" class="space-y-2.5">
-        <input id="editIdx" type="hidden"><select id="editKind" class="inp text-xs"><option value="قنوات">📺 قنوات</option><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option></select>
-        <input id="editName" required type="text" placeholder="الاسم" class="inp text-sm"><input id="editGroup" type="text" placeholder="المجموعة" class="inp text-sm">
-        <input id="editUrl" required type="text" placeholder="الرابط (أو سيرفر1 || سيرفر2)" class="inp text-xs"><input id="editLogo" type="text" placeholder="الشعار" class="inp text-xs">
-        <button id="editSaveBtn" type="submit" class="btn-main">💾 حفظ التعديل</button>
-      </form>
-    </div>
-  </div>
+  <div id="editIptvModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">✏️ تعديل قناة / رابط IPTV</h3><button onclick="closeEditIptv()" class="text-xl font-bold text-gray-400">&times;</button></div><form onsubmit="saveIptvEdit(event)" class="space-y-2.5"><input id="editIdx" type="hidden"><select id="editKind" class="inp text-xs"><option value="قنوات">📺 قنوات</option><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option></select><input id="editName" required type="text" placeholder="الاسم" class="inp text-sm"><input id="editGroup" type="text" placeholder="المجموعة" class="inp text-sm"><input id="editUrl" required type="text" placeholder="الرابط (أو سيرفر1 || سيرفر2)" class="inp text-xs"><input id="editLogo" type="text" placeholder="الشعار" class="inp text-xs"><button id="editSaveBtn" type="submit" class="btn-main">💾 حفظ التعديل</button></form></div></div>
 
   <div id="iptvPlayerModal" class="hidden">
     <button onclick="closeIptvPlayer()" class="fixed top-3 left-3 z-30 bg-neutral-900 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow">✕</button>
     <div id="iptvPlayerContainer"></div>
     <div class="bg-black border-t border-neutral-900 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
       <span id="adminPlayerTitle" class="text-xs font-bold text-yellow-300 truncate flex-1">LIVE TV</span>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <select id="adminServerSelect" onchange="changeAdminServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-2 py-1 rounded-lg"></select>
-        <button id="adminFitBtn" onclick="toggleAdminFit()" class="bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⤢</button>
-        <button onclick="toggleAdminFull()" class="bg-neutral-900 border border-neutral-700 text-yellow-300 text-xs font-bold px-2.5 py-1 rounded-lg">⛶</button>
-      </div>
+      <div class="flex items-center gap-1.5 shrink-0"><select id="adminServerSelect" onchange="changeAdminServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-2 py-1 rounded-lg"></select><button id="adminFitBtn" onclick="toggleAdminFit()" class="bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⤢</button><button onclick="toggleAdminFull()" class="bg-neutral-900 border border-neutral-700 text-yellow-300 text-xs font-bold px-2.5 py-1 rounded-lg">⛶</button></div>
     </div>
   </div>
 
-  <script>
-    setTimeout(function() {
-      if (!window.__adminReady) {
-        var b = document.getElementById('envWarning'), l = document.getElementById('liveDiagLine'), btn = document.getElementById('loginBtn');
-        if (b) { b.innerText = "⚠️ تأخر تحميل ملفات Firebase بسبب بطء الشبكة. أعد تحديث الصفحة."; b.classList.remove('hidden'); }
-        if (l) l.innerText = "الإصدار 45 • تأخر تحميل المكتبة ❌";
-        if (btn) { btn.disabled = false; btn.innerText = "دخول للوحة التحكم"; }
-      }
-    }, 10000);
-  </script>
+  <script>setTimeout(function(){if(!window.__adminReady){var b=document.getElementById('envWarning'),l=document.getElementById('liveDiagLine'),btn=document.getElementById('loginBtn');if(b){b.innerText="⚠️ تأخر تحميل ملفات Firebase. أعد تحديث الصفحة.";b.classList.remove('hidden');}if(l)l.innerText="الإصدار 46 • تأخر التحميل ❌";if(btn){btn.disabled=false;btn.innerText="دخول للوحة التحكم";}}},10000);</script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import {
-      initializeAuth,
-      browserSessionPersistence,
-      inMemoryPersistence,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged,
-      sendPasswordResetEmail,
-      updatePassword
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import {
-      initializeFirestore,
-      collection,
-      doc,
-      addDoc,
-      setDoc,
-      getDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      query,
-      orderBy,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { initializeAuth, browserSessionPersistence, inMemoryPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { initializeFirestore, collection, doc, addDoc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
-    let app = null, auth = null, db = null, iptvSaved = [], iptvImported = [], iptvShards = {0:[],1:[],2:[],3:[],4:[]}, renderedIptv = [], adminIptvGroupsArr = ['الكل'], adminIptvGroup = 'الكل', adminIptvLimit = 120, renderIptvTimer = null, listenersStarted = false, worldSlotCount = 15, updateFileData = '', updateFileName = '', hlsInst = null, mtsInst = null, dashInst = null, adminRadioHls = null, adminFitCover = false, adminCurServers = [];
+    let app = null, auth = null, db = null, iptvSaved = [], iptvImported = [], iptvShards = {0:[],1:[],2:[],3:[],4:[]}, renderedIptv = [], adminIptvGroupsArr = ['الكل'], adminIptvGroup = 'الكل', adminIptvLimit = 120, renderIptvTimer = null, listenersStarted = false, worldSlotCount = 15, updateFileData = '', updateFileName = '', hlsInst = null, mtsInst = null, dashInst = null, adminRadioHls = null, adminFitCover = false, adminCurServers = [], adminCheckStop = false, adminCheckRunning = false;
     const ADMIN_IPTV_PRESETS = [
-      { id: 'ara', name: '🇸🇦 القنوات العربية', url: 'https://iptv-org.github.io/iptv/languages/ara.m3u' },
+      { id: 'ara', name: '🇸🇦 العربية', url: 'https://iptv-org.github.io/iptv/languages/ara.m3u' },
       { id: 'ma', name: '🇲🇦 المغرب', url: 'https://iptv-org.github.io/iptv/countries/ma.m3u' },
+      { id: 'eg', name: '🇪🇬 مصر', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
+      { id: 'sa', name: '🇸🇦 السعودية', url: 'https://iptv-org.github.io/iptv/countries/sa.m3u' },
+      { id: 'dz', name: '🇩🇿 الجزائر', url: 'https://iptv-org.github.io/iptv/countries/dz.m3u' },
+      { id: 'tn', name: '🇹🇳 تونس', url: 'https://iptv-org.github.io/iptv/countries/tn.m3u' },
+      { id: 'ae', name: '🇦🇪 الإمارات', url: 'https://iptv-org.github.io/iptv/countries/ae.m3u' },
+      { id: 'fr', name: '🇫🇷 فرنسا', url: 'https://iptv-org.github.io/iptv/countries/fr.m3u' },
+      { id: 'es', name: '🇪🇸 إسبانيا', url: 'https://iptv-org.github.io/iptv/countries/es.m3u' },
+      { id: 'us', name: '🇺🇸 أمريكا', url: 'https://iptv-org.github.io/iptv/countries/us.m3u' },
+      { id: 'uk', name: '🇬🇧 بريطانيا', url: 'https://iptv-org.github.io/iptv/countries/uk.m3u' },
       { id: 'sports', name: '⚽ رياضة', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u' },
       { id: 'movies', name: '🎬 أفلام', url: 'https://iptv-org.github.io/iptv/categories/movies.m3u' },
       { id: 'series', name: '📺 مسلسلات', url: 'https://iptv-org.github.io/iptv/categories/series.m3u' },
@@ -437,98 +264,57 @@
       { id: 'rel', name: '🕌 دينية', url: 'https://iptv-org.github.io/iptv/categories/religious.m3u' },
       { id: 'doc', name: '📚 وثائقية', url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u' },
       { id: 'music', name: '🎵 موسيقى', url: 'https://iptv-org.github.io/iptv/categories/music.m3u' },
-      { id: 'freetv', name: '🌍 قنوات مجانية عالمية', url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8' },
-      { id: 'cat', name: '🗂️ كل الفئات', url: 'https://iptv-org.github.io/iptv/index.category.m3u' }
+      { id: 'freetv', name: '🌍 Free-TV', url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8' },
+      { id: 'cat', name: '🗂️ كل الفئات', url: 'https://iptv-org.github.io/iptv/index.category.m3u' },
+      { id: 'all', name: '🌐 كل العالم (+9,000)', url: 'https://iptv-org.github.io/iptv/index.m3u' }
     ];
     try { iptvImported = JSON.parse(localStorage.getItem('livetv_admin_iptv') || '[]'); } catch(e) {}
     function updateAdminOnlineUI() { const b = document.getElementById('adminOfflineBanner'); if (b) b.classList.toggle('hidden', navigator.onLine); }
     window.addEventListener('online', updateAdminOnlineUI); window.addEventListener('offline', updateAdminOnlineUI); updateAdminOnlineUI();
     function showEnvWarning(m) { const b = document.getElementById('envWarning'); if (b) { b.innerText = m; b.classList.remove('hidden'); } }
     if (!['http:', 'https:'].includes(window.location.protocol)) showEnvWarning("⚠️ افتح الملف من رابط GitHub Pages في Chrome.");
-
-    function withTimeout(promise, ms, msg) {
-      return new Promise((resolve, reject) => {
-        const t = setTimeout(() => reject(new Error(msg || 'timeout')), ms);
-        promise.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
-      });
-    }
+    function withTimeout(promise, ms, msg) { return new Promise((resolve, reject) => { const t = setTimeout(() => reject(new Error(msg || 'timeout')), ms); promise.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); }); }); }
 
     try {
       app = initializeApp(firebaseConfig);
-      try {
-        auth = initializeAuth(app, { persistence: [browserSessionPersistence, inMemoryPersistence], popupRedirectResolver: undefined });
-      } catch (ae) {
-        auth = initializeAuth(app, { persistence: inMemoryPersistence, popupRedirectResolver: undefined });
-      }
+      try { auth = initializeAuth(app, { persistence: [browserSessionPersistence, inMemoryPersistence], popupRedirectResolver: undefined }); }
+      catch (ae) { auth = initializeAuth(app, { persistence: inMemoryPersistence, popupRedirectResolver: undefined }); }
       db = initializeFirestore(app, { experimentalForceLongPolling: true });
       window.__adminReady = true;
-      const lb = document.getElementById('loginBtn');
-      if (lb) { lb.disabled = false; lb.innerText = "دخول للوحة التحكم"; }
-
+      const lb = document.getElementById('loginBtn'); if (lb) { lb.disabled = false; lb.innerText = "دخول للوحة التحكم"; }
       onAuthStateChanged(auth, u => {
         document.getElementById('authSection').classList.toggle('hidden', !!u);
         document.getElementById('adminSection').classList.toggle('hidden', !u);
         if (u && !listenersStarted) { listenersStarted = true; startAdminListeners(); }
       });
-    } catch (e) {
-      window.__adminReady = true;
-      showEnvWarning("⚠️ خطأ في التهيئة: " + e.message);
-    }
+    } catch (e) { window.__adminReady = true; showEnvWarning("⚠️ خطأ: " + e.message); }
 
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function safeUrl(u) { u = (u || '').trim(); if (!u || /^javascript:/i.test(u)) return '#'; if (/^(blob:|data:)/i.test(u)) return u; return /^(https?|rtmp|rtsp|mms):\/\//i.test(u) ? u : 'https://' + u; }
-
-    function toggleLoginPass() {
-      const inp = document.getElementById('loginPass'), btn = document.getElementById('toggleLoginPassBtn');
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      btn.innerText = show ? '🙈' : '👁️';
-    }
+    function toggleLoginPass() { const inp = document.getElementById('loginPass'), btn = document.getElementById('toggleLoginPassBtn'), show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; btn.innerText = show ? '🙈' : '👁️'; }
 
     async function autoCheckFirebase() {
       const el = document.getElementById('liveDiagLine'); if (!el) return;
       try {
-        const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: 'ping@example.com', password: 'ping', returnSecureToken: true })
-        }), 7000, 'انتهت مهلة الشبكة');
-        const d = await r.json().catch(() => ({}));
-        const code = (d && d.error && d.error.message) ? d.error.message : '';
-        if (r.ok || /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(code)) {
-          el.innerText = 'الإصدار 45 • خادم Firebase جاهز ✅';
-          el.className = 'text-[10px] text-emerald-700 font-bold text-center pt-1';
-        } else {
-          el.innerText = 'الإصدار 45 • تنبيه من الخادم: ' + (code || ('رمز ' + r.status));
-          el.className = 'text-[10px] text-amber-700 font-bold text-center pt-1';
-        }
-      } catch(e) {
-        el.innerText = 'الإصدار 45 • لا يمكن الوصول لخادم Firebase ❌';
-        el.className = 'text-[10px] text-red-600 font-bold text-center pt-1';
-      }
+        const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ping@example.com', password: 'ping', returnSecureToken: true }) }), 7000, 'timeout');
+        const d = await r.json().catch(() => ({})), code = (d && d.error && d.error.message) ? d.error.message : '';
+        if (r.ok || /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(code)) { el.innerText = 'الإصدار 46 • خادم Firebase جاهز ✅'; el.className = 'text-[10px] text-emerald-700 font-bold text-center pt-1'; }
+        else { el.innerText = 'الإصدار 46 • تنبيه: ' + (code || r.status); el.className = 'text-[10px] text-amber-700 font-bold text-center pt-1'; }
+      } catch(e) { el.innerText = 'الإصدار 46 • لا يمكن الوصول للخادم ❌'; el.className = 'text-[10px] text-red-600 font-bold text-center pt-1'; }
     }
     autoCheckFirebase();
 
     async function diagnoseConnection() {
       const box = document.getElementById('authError'), okBox = document.getElementById('authSuccess'), btn = document.getElementById('diagBtn');
-      box.classList.add('hidden'); okBox.classList.add('hidden');
-      btn.disabled = true; btn.innerText = "⏳ جاري الفحص...";
-      const lines = ['الإصدار: 45 (دخول سريع بدون تعليق)'];
-      lines.push('1) المتصفح: ' + (navigator.onLine ? 'متصل بالإنترنت ✅' : 'غير متصل بالإنترنت ❌'));
+      box.classList.add('hidden'); okBox.classList.add('hidden'); btn.disabled = true; btn.innerText = "⏳ جاري الفحص...";
+      const lines = ['الإصدار: 46', '1) المتصفح: ' + (navigator.onLine ? 'متصل ✅' : 'غير متصل ❌')];
       try {
-        const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: 'ping@example.com', password: 'ping', returnSecureToken: true })
-        }), 8000, 'انتهت المهلة');
-        const d = await r.json().catch(() => ({}));
-        const code = (d && d.error && d.error.message) ? d.error.message : ('رمز ' + r.status);
+        const r = await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + firebaseConfig.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ping@example.com', password: 'ping', returnSecureToken: true }) }), 8000, 'timeout');
+        const d = await r.json().catch(() => ({})), code = (d && d.error && d.error.message) ? d.error.message : ('HTTP ' + r.status);
         const ok = r.ok || /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(code);
-        lines.push('2) خادم تسجيل الدخول Firebase: ' + (ok ? 'متصل وجاهز ✅' : ('⚠️ ' + code)));
-      } catch(e) {
-        lines.push('2) خادم تسجيل الدخول Firebase: تعذر الوصول ❌');
-      }
-      okBox.innerText = lines.join('\n');
-      okBox.classList.remove('hidden');
-      btn.disabled = false; btn.innerText = "🔍 فحص الاتصال بـ Firebase";
+        lines.push('2) خادم Firebase: ' + (ok ? 'متصل وجاهز ✅' : ('⚠️ ' + code)));
+      } catch(e) { lines.push('2) خادم Firebase: تعذر الوصول ❌'); }
+      okBox.innerText = lines.join('\n'); okBox.classList.remove('hidden'); btn.disabled = false; btn.innerText = "🔍 فحص الاتصال بـ Firebase";
     }
 
     async function resetAdminPassword() {
@@ -536,63 +322,38 @@
       const emailEl = document.getElementById('loginEmail'), email = (emailEl.value || '').trim();
       errBox.classList.add('hidden'); okBox.classList.add('hidden');
       if (!auth) { errBox.innerText = "⚠️ تعذر الاتصال بـ Firebase."; errBox.classList.remove('hidden'); return; }
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errBox.innerText = "⚠️ اكتب بريدك الإلكتروني في الخانة بالأعلى أولاً ثم اضغط على نسيت كلمة المرور.";
-        errBox.classList.remove('hidden'); emailEl.focus(); return;
-      }
-      btn.disabled = true; btn.innerText = "⏳ جاري إرسال رابط التغيير...";
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errBox.innerText = "⚠️ اكتب بريدك الإلكتروني بالأعلى أولاً."; errBox.classList.remove('hidden'); emailEl.focus(); return; }
+      btn.disabled = true; btn.innerText = "⏳ جاري الإرسال...";
       try {
         auth.languageCode = 'ar';
         await withTimeout(sendPasswordResetEmail(auth, email), 25000, 'auth/timeout');
-        okBox.innerText = "✅ تم إرسال رابط تغيير كلمة المرور إلى (" + email + "). افتح بريدك وتحقق أيضاً من مجلد الرسائل غير المرغوب فيها.";
-        okBox.classList.remove('hidden');
+        okBox.innerText = "✅ تم إرسال رابط تغيير كلمة المرور إلى (" + email + "). تحقق من بريدك ومجلد Spam."; okBox.classList.remove('hidden');
       } catch (err) {
         const code = err.code || err.message || 'unknown';
-        let msg = "❌ تعذر الإرسال (" + code + ")";
-        if (code === 'auth/user-not-found') msg = "⚠️ هذا البريد غير مسجل في Firebase.";
-        else if (code === 'auth/invalid-email') msg = "⚠️ صيغة البريد الإلكتروني غير صحيحة.";
-        else if (code === 'auth/too-many-requests') msg = "⏳ تم إرسال طلبات كثيرة، انتظر قليلاً ثم أعد المحاولة.";
-        else if (code === 'auth/timeout' || code === 'auth/network-request-failed') msg = "⚠️ تعذر الوصول للخادم، تأكد من جودة الإنترنت.";
-        errBox.innerText = msg; errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false; btn.innerText = "🔑 نسيت كلمة المرور؟";
-      }
+        errBox.innerText = code === 'auth/user-not-found' ? "⚠️ هذا البريد غير مسجل." : (code === 'auth/invalid-email' ? "⚠️ صيغة البريد غير صحيحة." : "❌ تعذر الإرسال (" + code + ")");
+        errBox.classList.remove('hidden');
+      } finally { btn.disabled = false; btn.innerText = "🔑 نسيت كلمة المرور؟"; }
     }
 
     async function changeLoggedAdminPass() {
-      const p1 = document.getElementById('newAdminPass').value, p2 = document.getElementById('confirmAdminPass').value;
-      const msgEl = document.getElementById('changePassMsg'), btn = document.getElementById('changePassBtn');
+      const p1 = document.getElementById('newAdminPass').value, p2 = document.getElementById('confirmAdminPass').value, msgEl = document.getElementById('changePassMsg'), btn = document.getElementById('changePassBtn');
       msgEl.classList.remove('hidden'); msgEl.className = "text-xs font-bold text-center text-red-600";
       if (!auth || !auth.currentUser) { msgEl.innerText = "⚠️ يجب تسجيل الدخول أولاً."; return; }
-      if (!p1 || p1.length < 6) { msgEl.innerText = "⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل."; return; }
+      if (!p1 || p1.length < 6) { msgEl.innerText = "⚠️ كلمة المرور 6 أحرف على الأقل."; return; }
       if (p1 !== p2) { msgEl.innerText = "⚠️ كلمتا المرور غير متطابقتين."; return; }
       btn.disabled = true; btn.innerText = "⏳...";
       try {
         await withTimeout(updatePassword(auth.currentUser, p1), 15000, 'auth/timeout');
-        document.getElementById('newAdminPass').value = '';
-        document.getElementById('confirmAdminPass').value = '';
-        msgEl.className = "text-xs font-bold text-center text-emerald-700";
-        msgEl.innerText = "✅ تم تحديث كلمة المرور بنجاح!";
-      } catch (err) {
-        msgEl.innerText = err.code === 'auth/requires-recent-login'
-          ? "⚠️ للأمان: سجّل الخروج وأعد الدخول (أو استخدم «نسيت كلمة المرور»)."
-          : ("❌ " + (err.message || "تعذر التحديث."));
-      } finally {
-        btn.disabled = false; btn.innerText = "🔄 تحديث كلمة المرور";
-      }
+        document.getElementById('newAdminPass').value = ''; document.getElementById('confirmAdminPass').value = '';
+        msgEl.className = "text-xs font-bold text-center text-emerald-700"; msgEl.innerText = "✅ تم التحديث بنجاح!";
+      } catch (err) { msgEl.innerText = err.code === 'auth/requires-recent-login' ? "⚠️ سجّل الخروج وأعد الدخول ثم أعد المحاولة." : ("❌ " + (err.message || "خطأ")); }
+      finally { btn.disabled = false; btn.innerText = "🔄 تحديث كلمة المرور"; }
     }
 
     function playAdminLocalFile(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const blobUrl = URL.createObjectURL(f);
-      if (/\.(mp3|aac|ogg|m4a|wav|flac)(\?|$)/i.test(f.name) || /^audio\//i.test(f.type)) {
-        playAdminRadio(blobUrl, f.name);
-      } else {
-        document.getElementById('adminPlayerTitle').innerText = f.name;
-        document.getElementById('adminServerSelect').classList.add('hidden');
-        attachAdminVideo(blobUrl);
-        document.getElementById('iptvPlayerModal').classList.remove('hidden');
-      }
+      const f = e.target.files[0]; if (!f) return; const blobUrl = URL.createObjectURL(f);
+      if (/\.(mp3|aac|ogg|m4a|wav|flac)(\?|$)/i.test(f.name) || /^audio\//i.test(f.type)) playAdminRadio(blobUrl, f.name);
+      else { document.getElementById('adminPlayerTitle').innerText = f.name; document.getElementById('adminServerSelect').classList.add('hidden'); attachAdminVideo(blobUrl); document.getElementById('iptvPlayerModal').classList.remove('hidden'); }
       e.target.value = '';
     }
 
@@ -600,34 +361,22 @@
       const u = (document.getElementById('aQuickM3uUrl').value || '').trim(); if (!u) return;
       const st = document.getElementById('aQuickStatus');
       if (/\.(m3u8|ts|mpd|flv|mp4|mkv)(\?|$)/i.test(u) && !/get\.php|m3u(\?|$)/i.test(u)) {
-        document.getElementById('adminPlayerTitle').innerText = 'معاينة بث مباشر';
-        document.getElementById('adminServerSelect').classList.add('hidden');
-        attachAdminVideo(u);
-        document.getElementById('iptvPlayerModal').classList.remove('hidden');
-        return;
+        document.getElementById('adminPlayerTitle').innerText = 'معاينة بث'; document.getElementById('adminServerSelect').classList.add('hidden'); attachAdminVideo(u); document.getElementById('iptvPlayerModal').classList.remove('hidden'); return;
       }
       st.classList.remove('hidden'); st.innerText = "⏳ جاري جلب القائمة ونشرها...";
       try {
         const p = parseM3u(await smartFetchText(u));
-        if (p.length) { await syncPlaylistToCloud(p.slice(0, 7500)); st.innerText = "✅ تم نشر " + p.length + " قناة لجميع المستخدمين!"; }
-        else { st.innerText = "⚠️ تعذر استخراج قنوات، جاري التشغيل المباشر..."; attachAdminVideo(u); document.getElementById('iptvPlayerModal').classList.remove('hidden'); }
-      } catch(e) { st.innerText = "⚠️ تم فتح الرابط في المشغل..."; attachAdminVideo(u); document.getElementById('iptvPlayerModal').classList.remove('hidden'); }
+        if (p.length) { await syncPlaylistToCloud(dedupeIptvList([...iptvImported, ...p]).slice(0, 9000)); st.innerText = "✅ تم نشر " + p.length + " قناة!"; if (document.getElementById('autoCheckAfterImport')?.checked) startAdminChannelCheck(); }
+        else { st.innerText = "⚠️ تشغيل مباشر..."; attachAdminVideo(u); document.getElementById('iptvPlayerModal').classList.remove('hidden'); }
+      } catch(e) { st.innerText = "⚠️ تم الفتح في المشغل..."; attachAdminVideo(u); document.getElementById('iptvPlayerModal').classList.remove('hidden'); }
     }
 
     async function adminQuickXtream() {
-      const h = (document.getElementById('aQuickXtHost').value || '').trim().replace(/\/+$/, '');
-      const u = (document.getElementById('aQuickXtUser').value || '').trim();
-      const p = (document.getElementById('aQuickXtPass').value || '').trim();
-      const out = document.getElementById('aQuickXtOut').value;
-      if (!h || !u || !p) return alert("⚠️ أدخل السيرفر واسم المستخدم وكلمة المرور.");
-      document.getElementById('xtHost').value = h;
-      document.getElementById('xtUser').value = u;
-      document.getElementById('xtPass').value = p;
-      document.getElementById('iptvOutput').value = out;
-      const st = document.getElementById('aQuickStatus');
-      st.classList.remove('hidden'); st.innerText = "⏳ جاري الاتصال بالسيرفر ونشر القنوات...";
-      await fetchXtreamApiAll();
-      st.innerText = document.getElementById('m3uMultiStat').innerText || "✅ تم الانتهاء.";
+      const h = (document.getElementById('aQuickXtHost').value || '').trim().replace(/\/+$/, ''), u = (document.getElementById('aQuickXtUser').value || '').trim(), p = (document.getElementById('aQuickXtPass').value || '').trim(), out = document.getElementById('aQuickXtOut').value;
+      if (!h || !u || !p) return alert("⚠️ أدخل بيانات السيرفر كاملة.");
+      document.getElementById('xtHost').value = h; document.getElementById('xtUser').value = u; document.getElementById('xtPass').value = p; document.getElementById('iptvOutput').value = out;
+      const st = document.getElementById('aQuickStatus'); st.classList.remove('hidden'); st.innerText = "⏳ جاري الاتصال...";
+      await fetchXtreamApiAll(); st.innerText = document.getElementById('m3uMultiStat').innerText || "✅ تم.";
     }
 
     function handleImageFile(e, inputId, prevId, statId, maxDim) {
@@ -637,8 +386,7 @@
         const img = new Image();
         img.onload = () => {
           const mw = maxDim || 600, cv = document.createElement('canvas'), sc = Math.min(mw / img.width, mw / img.height, 1);
-          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
-          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
           let comp = cv.toDataURL('image/jpeg', 0.82); if (comp.length > 450000) comp = cv.toDataURL('image/jpeg', 0.65);
           document.getElementById(inputId).value = comp; const prev = document.getElementById(prevId); prev.src = comp; prev.classList.remove('hidden');
           document.getElementById(statId).innerText = "✅ جاهزة!";
@@ -648,7 +396,7 @@
 
     function handleUpdateFile(e) {
       const f = e.target.files[0]; if (!f) return; const st = document.getElementById('updateFileStat');
-      if (f.size > 700000) { st.innerText = "⚠️ الملف أكبر من 700 كيلوبايت، ارفعه على Drive وضع رابطه."; e.target.value = ''; return; }
+      if (f.size > 700000) { st.innerText = "⚠️ الملف أكبر من 700KB."; e.target.value = ''; return; }
       st.innerText = "⏳..."; const r = new FileReader(); r.onload = ev => { updateFileData = ev.target.result; updateFileName = f.name; st.innerText = "✅ جاهز: " + f.name; }; r.readAsDataURL(f);
     }
 
@@ -657,60 +405,31 @@
       const errBox = document.getElementById('authError'), okBox = document.getElementById('authSuccess'), btn = document.getElementById('loginBtn');
       const email = document.getElementById('loginEmail').value.trim(), pass = document.getElementById('loginPass').value;
       errBox.classList.add('hidden'); okBox.classList.add('hidden');
-      if (!auth) { errBox.innerText = "⚠️ تعذر تحميل مكتبة Firebase."; errBox.classList.remove('hidden'); return false; }
+      if (!auth) { errBox.innerText = "⚠️ تعذر تحميل Firebase."; errBox.classList.remove('hidden'); return false; }
       btn.disabled = true; btn.innerText = "⏳ جاري الدخول...";
-      try {
-        await withTimeout(signInWithEmailAndPassword(auth, email, pass), 25000, 'auth/timeout');
-      } catch (err) {
+      try { await withTimeout(signInWithEmailAndPassword(auth, email, pass), 25000, 'auth/timeout'); }
+      catch (err) {
         const code = err.code || err.message || 'unknown';
         let msg = "❌ فشل الدخول (" + code + ")";
-        if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') {
-          msg = "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-        } else if (code === 'auth/user-not-found') {
-          msg = "⚠️ هذا البريد غير مسجل في Firebase.";
-        } else if (code === 'auth/too-many-requests') {
-          msg = "⏳ محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.";
-        } else if (code === 'auth/user-disabled') {
-          msg = "⛔ هذا الحساب معطّل في Firebase.";
-        } else if (code === 'auth/timeout' || code === 'auth/network-request-failed') {
-          msg = "⚠️ انتهت مهلة الاتصال بالخادم، تأكد من جودة الإنترنت وأعد المحاولة.";
-        }
+        if (/wrong-password|invalid-credential|invalid-login-credentials/i.test(code)) msg = "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+        else if (code === 'auth/user-not-found') msg = "⚠️ البريد غير مسجل في Firebase.";
+        else if (code === 'auth/too-many-requests') msg = "⏳ محاولات كثيرة، انتظر دقيقة.";
+        else if (code === 'auth/timeout' || code === 'auth/network-request-failed') msg = "⚠️ انتهت مهلة الاتصال، تأكد من الإنترنت.";
         errBox.innerText = msg; errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false; btn.innerText = "دخول للوحة التحكم";
-      }
+      } finally { btn.disabled = false; btn.innerText = "دخول للوحة التحكم"; }
       return false;
     }
     function logoutAdmin() { if (auth) signOut(auth); }
     function switchAdminTab(t) {
-      ['matches', 'media', 'iptv', 'radio', 'affiliate', 'settings'].forEach(x => {
-        document.getElementById('asec-' + x).classList.add('hidden');
-        document.getElementById('atab-' + x).className = "px-3 py-2.5 border-b-2 border-transparent text-gray-300";
-      });
-      document.getElementById('asec-' + t).classList.remove('hidden');
-      document.getElementById('atab-' + t).className = "px-3 py-2.5 border-b-2 border-yellow-400 text-yellow-300";
+      ['matches', 'media', 'iptv', 'radio', 'affiliate', 'settings'].forEach(x => { document.getElementById('asec-' + x).classList.add('hidden'); document.getElementById('atab-' + x).className = "px-3 py-2.5 border-b-2 border-transparent text-gray-300"; });
+      document.getElementById('asec-' + t).classList.remove('hidden'); document.getElementById('atab-' + t).className = "px-3 py-2.5 border-b-2 border-yellow-400 text-yellow-300";
     }
 
     async function publishMatch(e) {
       e.preventDefault(); const b = document.getElementById('mtPublishBtn'); b.disabled = true; b.innerText = "⏳...";
       try {
-        await addDoc(collection(db, 'matches'), {
-          team1: document.getElementById('mtTeam1').value.trim(),
-          team2: document.getElementById('mtTeam2').value.trim(),
-          team1Logo: document.getElementById('mtLogo1').value.trim(),
-          team2Logo: document.getElementById('mtLogo2').value.trim(),
-          image: document.getElementById('mtImage').value.trim(),
-          matchTime: document.getElementById('mtTime').value.trim(),
-          status: document.getElementById('mtStatus').value,
-          league: document.getElementById('mtLeague').value.trim(),
-          link: document.getElementById('mtLink').value.trim(),
-          audio2: document.getElementById('mtAudio2').value.trim(),
-          subUrl: document.getElementById('mtSubUrl').value.trim(),
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        ['mtLogo1Stat','mtLogo2Stat','mtImgStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = ''; });
-        ['mtLogo1Prev','mtLogo2Prev','mtImgPreview'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+        await addDoc(collection(db, 'matches'), { team1: document.getElementById('mtTeam1').value.trim(), team2: document.getElementById('mtTeam2').value.trim(), team1Logo: document.getElementById('mtLogo1').value.trim(), team2Logo: document.getElementById('mtLogo2').value.trim(), image: document.getElementById('mtImage').value.trim(), matchTime: document.getElementById('mtTime').value.trim(), status: document.getElementById('mtStatus').value, league: document.getElementById('mtLeague').value.trim(), link: document.getElementById('mtLink').value.trim(), audio2: document.getElementById('mtAudio2').value.trim(), subUrl: document.getElementById('mtSubUrl').value.trim(), createdAt: serverTimestamp() });
+        e.target.reset(); ['mtLogo1Stat','mtLogo2Stat','mtImgStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = ''; }); ['mtLogo1Prev','mtLogo2Prev','mtImgPreview'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
         alert("✅ تم نشر المباراة بالصور!");
       } catch (err) { alert("❌ " + err.message); }
       b.disabled = false; b.innerText = "🔴 نشر المباراة";
@@ -726,42 +445,26 @@
       b.disabled = false; b.innerText = "📻 نشر الإذاعة";
     }
     async function importAdminRadioPreset() {
-      const tp = document.getElementById('adminRadioPresetType').value;
-      const st = document.getElementById('rPresetStat'), btn = document.getElementById('rPresetBtn');
-      btn.disabled = true; st.innerText = "⏳ جاري جلب الإذاعات...";
+      const tp = document.getElementById('adminRadioPresetType').value, st = document.getElementById('rPresetStat'), btn = document.getElementById('rPresetBtn');
+      btn.disabled = true; st.innerText = "⏳ جاري الجلب...";
       let api = 'https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&is_https=true&order=clickcount&reverse=true';
-      if (tp === 'arabic') api += '&language=arabic';
-      else if (tp === 'Morocco') api += '&country=Morocco';
-      else api += '&tag=' + encodeURIComponent(tp);
+      if (tp === 'arabic') api += '&language=arabic'; else if (tp === 'Morocco') api += '&country=Morocco'; else api += '&tag=' + encodeURIComponent(tp);
       try {
-        const res = await fetch(api); const arr = await res.json();
-        const valid = (Array.isArray(arr) ? arr : []).filter(x => x.url_resolved && /^https:\/\//i.test(x.url_resolved));
+        const res = await fetch(api), arr = await res.json(), valid = (Array.isArray(arr) ? arr : []).filter(x => x.url_resolved && /^https:\/\//i.test(x.url_resolved));
         let count = 0;
-        for (const x of valid) {
-          await addDoc(collection(db, 'radio'), { name: (x.name || 'راديو').trim(), group: tp === 'Morocco' ? 'المغرب' : (tp === 'quran' ? 'قرآن كريم' : (tp === 'sports' ? 'رياضة' : (tp === 'news' ? 'أخبار' : 'عربي'))), url: x.url_resolved, logo: x.favicon || '', createdAt: serverTimestamp() });
-          count++;
-        }
+        for (const x of valid) { await addDoc(collection(db, 'radio'), { name: (x.name || 'راديو').trim(), group: tp === 'Morocco' ? 'المغرب' : (tp === 'quran' ? 'قرآن كريم' : (tp === 'sports' ? 'رياضة' : (tp === 'news' ? 'أخبار' : 'عربي'))), url: x.url_resolved, logo: x.favicon || '', createdAt: serverTimestamp() }); count++; }
         st.innerText = count ? ("✅ تم نشر " + count + " إذاعة!") : "⚠️ لم يتم العثور على إذاعات.";
       } catch(e) { st.innerText = "❌ تعذر الجلب."; }
       btn.disabled = false;
     }
     function playAdminRadio(url, name) {
-      const a = document.getElementById('adminRadioAudio');
-      if (adminRadioHls) { adminRadioHls.destroy(); adminRadioHls = null; }
+      const a = document.getElementById('adminRadioAudio'); if (adminRadioHls) { adminRadioHls.destroy(); adminRadioHls = null; }
       const u = safeUrl(url);
-      if (/\.m3u8(\?|$)/i.test(u) && window.Hls && Hls.isSupported()) {
-        adminRadioHls = new Hls(); adminRadioHls.loadSource(u); adminRadioHls.attachMedia(a);
-        adminRadioHls.on(Hls.Events.MANIFEST_PARSED, () => a.play().catch(() => {}));
-      } else { a.src = u; a.play().catch(() => {}); }
-      document.getElementById('adminRadioNow').innerText = "🔊 جاري تشغيل: " + name;
-      document.getElementById('adminRadioPlayerBar').classList.remove('hidden');
+      if (/\.m3u8(\?|$)/i.test(u) && window.Hls && Hls.isSupported()) { adminRadioHls = new Hls(); adminRadioHls.loadSource(u); adminRadioHls.attachMedia(a); adminRadioHls.on(Hls.Events.MANIFEST_PARSED, () => a.play().catch(() => {})); }
+      else { a.src = u; a.play().catch(() => {}); }
+      document.getElementById('adminRadioNow').innerText = "🔊 " + name; document.getElementById('adminRadioPlayerBar').classList.remove('hidden');
     }
-    function stopAdminRadio() {
-      const a = document.getElementById('adminRadioAudio');
-      if (adminRadioHls) { adminRadioHls.destroy(); adminRadioHls = null; }
-      a.pause(); a.src = '';
-      document.getElementById('adminRadioPlayerBar').classList.add('hidden');
-    }
+    function stopAdminRadio() { const a = document.getElementById('adminRadioAudio'); if (adminRadioHls) { adminRadioHls.destroy(); adminRadioHls = null; } a.pause(); a.src = ''; document.getElementById('adminRadioPlayerBar').classList.add('hidden'); }
     async function publishAffiliate(e) {
       e.preventDefault(); const b = document.getElementById('afPublishBtn'); b.disabled = true; b.innerText = "⏳...";
       try { await addDoc(collection(db, 'affiliates'), { title: document.getElementById('afTitle').value.trim(), store: document.getElementById('afStore').value.trim(), price: document.getElementById('afPrice').value.trim(), discount: document.getElementById('afDiscount').value.trim(), link: document.getElementById('afLink').value.trim(), image: document.getElementById('afImage').value.trim(), createdAt: serverTimestamp() }); e.target.reset(); document.getElementById('afImgStatus').innerText = ''; document.getElementById('afImgPreview').classList.add('hidden'); alert("✅ تم النشر!"); } catch (err) { alert("❌ " + err.message); }
@@ -780,111 +483,120 @@
       b.disabled = false; b.innerText = "💾 حفظ جميع الإعدادات";
     }
 
-    function buildAdminPresets() {
-      const box = document.getElementById('adminPresetList'); if (!box || box.children.length) return;
-      box.innerHTML = ADMIN_IPTV_PRESETS.map(p => '<label class="flex items-center gap-1.5 bg-[#0f0b1e] border border-purple-900/60 px-2 py-1.5 rounded-lg cursor-pointer"><input type="checkbox" class="preset-chk w-3.5 h-3.5" value="' + escapeHtml(p.url) + '"><span class="truncate">' + p.name + '</span></label>').join('');
-    }
+    function dedupeIptvList(arr) { const seen = new Set(), out = []; for (const x of arr) { if (!x || !x.url) continue; const k = String(x.url).trim(); if (seen.has(k)) continue; seen.add(k); out.push(x); } return out; }
+    function buildAdminPresets() { const box = document.getElementById('adminPresetList'); if (!box || box.children.length) return; box.innerHTML = ADMIN_IPTV_PRESETS.map(p => '<label class="flex items-center gap-1.5 bg-[#0f0b1e] border border-purple-900/60 px-2 py-1.5 rounded-lg cursor-pointer"><input type="checkbox" class="preset-chk w-3.5 h-3.5" value="' + escapeHtml(p.url) + '"><span class="truncate">' + p.name + '</span></label>').join(''); }
     function selectAllIptvPresets() { document.querySelectorAll('.preset-chk').forEach(c => c.checked = true); }
     async function importSelectedPresets() {
-      const chks = [...document.querySelectorAll('.preset-chk:checked')].map(c => c.value);
-      if (!chks.length) return alert("⚠️ اختر سيرفراً واحداً على الأقل.");
-      const st = document.getElementById('presetStat'); st.innerText = "⏳ جاري جلب السيرفرات المحددة...";
-      let merged = [];
-      for (const u of chks) {
-        try { const txt = await smartFetchText(u); const p = parseM3u(txt); if (p.length) merged = merged.concat(p); } catch (e) {}
-      }
+      const chks = [...document.querySelectorAll('.preset-chk:checked')].map(c => c.value); if (!chks.length) return alert("⚠️ اختر سيرفراً واحداً على الأقل.");
+      const st = document.getElementById('presetStat'); st.innerText = "⏳ جاري جلب السيرفرات المحددة..."; let merged = [];
+      for (const u of chks) { try { const p = parseM3u(await smartFetchText(u)); if (p.length) merged = merged.concat(p); } catch (e) {} }
       if (!merged.length) { st.innerText = "❌ تعذر الجلب."; return; }
-      const capped = merged.slice(0, 7500);
-      await syncPlaylistToCloud(capped);
-      st.innerText = "✅ تم نشر " + capped.length + " قناة بنجاح!";
+      const capped = dedupeIptvList([...iptvImported, ...merged]).slice(0, 9000);
+      await syncPlaylistToCloud(capped); st.innerText = "✅ تم نشر " + capped.length + " قناة بنجاح!";
+      if (document.getElementById('autoCheckAfterImport')?.checked) startAdminChannelCheck();
     }
+
+    async function checkAdminStreamUrl(rawUrl) {
+      const parts = String(rawUrl || '').split('||').map(s => s.trim().replace(/^[^=]+=/, '')).filter(Boolean);
+      if (!parts.length) return false;
+      for (const u of parts) {
+        if (!/^https?:\/\//i.test(u)) return true;
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+        try {
+          const r = await fetch(u, { method: 'GET', mode: 'cors', signal: ctrl ? ctrl.signal : undefined });
+          if (tm) clearTimeout(tm);
+          if (r.ok || r.status === 206) return true;
+          if (r.status === 404 || r.status === 410 || r.status >= 500) continue;
+          return true;
+        } catch(e) {
+          if (tm) clearTimeout(tm);
+          if (e && e.name === 'AbortError') continue;
+          if (/^http:\/\//i.test(u) && location.protocol === 'https:') continue;
+          const ctrl2 = typeof AbortController !== 'undefined' ? new AbortController() : null, tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 4000) : null;
+          try { await fetch(u, { method: 'GET', mode: 'no-cors', signal: ctrl2 ? ctrl2.signal : undefined }); if (tm2) clearTimeout(tm2); return true; }
+          catch(e2) { if (tm2) clearTimeout(tm2); }
+        }
+      }
+      return false;
+    }
+
+    async function startAdminChannelCheck() {
+      if (!navigator.onLine) return alert("⚠️ لا يوجد إنترنت للفحص.");
+      if (adminCheckRunning) return;
+      const startBtn = document.getElementById('startCheckBtn'), stopBtn = document.getElementById('stopCheckBtn'), st = document.getElementById('adminCheckStat'), totalAll = iptvSaved.length + iptvImported.length;
+      if (!totalAll) return alert("⚠️ لا توجد قنوات لفحصها.");
+      adminCheckRunning = true; adminCheckStop = false; startBtn.disabled = true; stopBtn.classList.remove('hidden'); st.classList.remove('hidden');
+      let checked = 0, okCnt = 0, deadCnt = 0; const aliveImported = [];
+      for (let i = 0; i < iptvImported.length; i += 6) {
+        if (adminCheckStop || !navigator.onLine) { aliveImported.push(...iptvImported.slice(i)); break; }
+        const batch = iptvImported.slice(i, i + 6), res = await Promise.all(batch.map(ch => checkAdminStreamUrl(ch.url)));
+        batch.forEach((ch, idx) => { checked++; if (res[idx]) { aliveImported.push(ch); okCnt++; } else { deadCnt++; } });
+        st.innerText = "⏳ جاري الفحص: " + checked + " / " + totalAll + " • شغالة: " + okCnt + " • معطلة: " + deadCnt;
+        await new Promise(r => setTimeout(r, 25));
+      }
+      for (let i = 0; i < iptvSaved.length; i += 6) {
+        if (adminCheckStop || !navigator.onLine) break;
+        const batch = iptvSaved.slice(i, i + 6), res = await Promise.all(batch.map(ch => checkAdminStreamUrl(ch.url)));
+        for (let idx = 0; idx < batch.length; idx++) { checked++; if (res[idx]) okCnt++; else { deadCnt++; if (batch[idx].id) { try { await deleteDoc(doc(db, 'iptv', batch[idx].id)); } catch(e) {} } } }
+        st.innerText = "⏳ جاري الفحص: " + checked + " / " + totalAll + " • شغالة: " + okCnt + " • معطلة: " + deadCnt;
+        await new Promise(r => setTimeout(r, 25));
+      }
+      if (deadCnt > 0 && aliveImported.length !== iptvImported.length) await syncPlaylistToCloud(aliveImported);
+      st.innerText = (adminCheckStop ? "⏹️ تم الإيقاف — " : "✅ اكتمل الفحص — ") + "الشغالة: " + okCnt + " | تمت إزالة: " + deadCnt + " قناة معطلة";
+      adminCheckRunning = false; startBtn.disabled = false; stopBtn.classList.add('hidden');
+    }
+    function stopAdminChannelCheck() { adminCheckStop = true; }
 
     function buildM3uSlots() {
       const box = document.getElementById('m3uUrlSlots'); if (!box || box.children.length) return;
-      for (let i = 1; i <= 10; i++) {
-        const div = document.createElement('div'); div.className = "flex gap-1.5 items-center";
-        div.innerHTML = '<span class="text-[10px] font-bold text-emerald-300 w-5">#' + i + '</span><input id="iptvUrl' + i + '" type="text" placeholder="رابط القائمة #' + i + '" class="flex-1 bg-[#0f0b1e] border border-purple-800 rounded-xl px-2.5 py-1.5 text-xs text-white"><button type="button" onclick="fetchSingleM3u(' + i + ')" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">📥</button>';
-        box.appendChild(div);
-      }
+      for (let i = 1; i <= 10; i++) { const div = document.createElement('div'); div.className = "flex gap-1.5 items-center"; div.innerHTML = '<span class="text-[10px] font-bold text-emerald-300 w-5">#' + i + '</span><input id="iptvUrl' + i + '" type="text" placeholder="رابط القائمة #' + i + '" class="flex-1 bg-[#0f0b1e] border border-purple-800 rounded-xl px-2.5 py-1.5 text-xs text-white"><button type="button" onclick="fetchSingleM3u(' + i + ')" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">📥</button>'; box.appendChild(div); }
     }
     function buildXtreamToSlot1() {
       const h = document.getElementById('xtHost').value.trim().replace(/\/+$/, ''), u = document.getElementById('xtUser').value.trim(), p = document.getElementById('xtPass').value.trim();
-      if (!h || !u || !p) return alert("⚠️ أدخل السيرفر واسم المستخدم وكلمة المرور.");
+      if (!h || !u || !p) return alert("⚠️ أدخل بيانات السيرفر كاملة.");
       document.getElementById('iptvUrl1').value = h + '/get.php?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p) + '&type=' + document.getElementById('iptvType').value + '&output=' + document.getElementById('iptvOutput').value;
     }
     async function fetchXtreamApiAll() {
       const h = document.getElementById('xtHost').value.trim().replace(/\/+$/, ''), u = document.getElementById('xtUser').value.trim(), p = document.getElementById('xtPass').value.trim(), out = document.getElementById('iptvOutput').value;
       if (!h || !u || !p) return alert("⚠️ أدخل بيانات السيرفر كاملة.");
-      const st = document.getElementById('m3uMultiStat'); st.innerText = "⏳ جاري الاتصال بالسيرفر...";
-      const ext = out === 'ts' ? 'ts' : 'm3u8';
-      const baseApi = h + '/player_api.php?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p);
+      const st = document.getElementById('m3uMultiStat'); st.innerText = "⏳ جاري الاتصال..."; const ext = out === 'ts' ? 'ts' : 'm3u8', baseApi = h + '/player_api.php?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p);
       try {
-        const list = [];
-        const liveCats = {};
+        const list = [], liveCats = {};
         try { const cr = JSON.parse(await smartFetchText(baseApi + '&action=get_live_categories')); if (Array.isArray(cr)) cr.forEach(c => liveCats[c.category_id] = c.category_name); } catch(e) {}
         const liveArr = JSON.parse(await smartFetchText(baseApi + '&action=get_live_streams'));
-        if (Array.isArray(liveArr)) {
-          liveArr.forEach(ch => {
-            if (!ch.stream_id) return;
-            list.push({ kind: 'قنوات', name: ch.name || ('قناة ' + ch.stream_id), group: liveCats[ch.category_id] || 'بث مباشر', logo: ch.stream_icon || '', url: h + '/live/' + encodeURIComponent(u) + '/' + encodeURIComponent(p) + '/' + ch.stream_id + '.' + ext });
-          });
-        }
-        try {
-          const vodArr = JSON.parse(await smartFetchText(baseApi + '&action=get_vod_streams'));
-          if (Array.isArray(vodArr)) vodArr.slice(0, 1500).forEach(v => {
-            if (!v.stream_id) return;
-            list.push({ kind: 'أفلام', name: v.name || 'فيلم', group: 'أفلام', logo: v.stream_icon || '', url: h + '/movie/' + encodeURIComponent(u) + '/' + encodeURIComponent(p) + '/' + v.stream_id + '.' + (v.container_extension || 'mp4') });
-          });
-        } catch(e) {}
-        if (!list.length) { st.innerText = "⚠️ السيرفر لم يُرجع قنوات، جرب زر الخانة #1."; return; }
-        await syncPlaylistToCloud(list.slice(0, 7500));
-        st.innerText = "✅ تم جلب " + list.length + " قناة/فيلم بنجاح!";
+        if (Array.isArray(liveArr)) liveArr.forEach(ch => { if (ch.stream_id) list.push({ kind: 'قنوات', name: ch.name || ('قناة ' + ch.stream_id), group: liveCats[ch.category_id] || 'بث مباشر', logo: ch.stream_icon || '', url: h + '/live/' + encodeURIComponent(u) + '/' + encodeURIComponent(p) + '/' + ch.stream_id + '.' + ext }); });
+        try { const vodArr = JSON.parse(await smartFetchText(baseApi + '&action=get_vod_streams')); if (Array.isArray(vodArr)) vodArr.slice(0, 1800).forEach(v => { if (v.stream_id) list.push({ kind: 'أفلام', name: v.name || 'فيلم', group: 'أفلام', logo: v.stream_icon || '', url: h + '/movie/' + encodeURIComponent(u) + '/' + encodeURIComponent(p) + '/' + v.stream_id + '.' + (v.container_extension || 'mp4') }); }); } catch(e) {}
+        if (!list.length) { st.innerText = "⚠️ السيرفر فارغ، جرب الخانة #1."; return; }
+        await syncPlaylistToCloud(dedupeIptvList(list).slice(0, 9000)); st.innerText = "✅ تم جلب " + list.length + " قناة/فيلم!";
       } catch(e) {
-        try {
-          const m3uUrl = h + '/get.php?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p) + '&type=m3u_plus&output=' + out;
-          const pList = parseM3u(await smartFetchText(m3uUrl));
-          if (pList.length) { await syncPlaylistToCloud(pList.slice(0, 7500)); st.innerText = "✅ تم جلب " + pList.length + " قناة بنجاح!"; return; }
-        } catch(e2) {}
+        try { const pList = parseM3u(await smartFetchText(h + '/get.php?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p) + '&type=m3u_plus&output=' + out)); if (pList.length) { await syncPlaylistToCloud(dedupeIptvList(pList).slice(0, 9000)); st.innerText = "✅ تم جلب " + pList.length + " قناة!"; return; } } catch(e2) {}
         st.innerText = "❌ تعذر الاتصال بالسيرفر.";
       }
     }
-    function applyXtreamParams(u) {
-      if (!/get\.php/i.test(u)) return u;
-      const tp = document.getElementById('iptvType').value, out = document.getElementById('iptvOutput').value;
-      u = u.replace(/([?&])type=[^&]*/i, '$1type=' + tp).replace(/([?&])output=[^&]*/i, '$1output=' + out);
-      if (!/[?&]type=/i.test(u)) u += (u.includes('?') ? '&' : '?') + 'type=' + tp;
-      if (!/[?&]output=/i.test(u)) u += '&output=' + out;
-      return u;
-    }
+    function applyXtreamParams(u) { if (!/get\.php/i.test(u)) return u; const tp = document.getElementById('iptvType').value, out = document.getElementById('iptvOutput').value; u = u.replace(/([?&])type=[^&]*/i, '$1type=' + tp).replace(/([?&])output=[^&]*/i, '$1output=' + out); if (!/[?&]type=/i.test(u)) u += (u.includes('?') ? '&' : '?') + 'type=' + tp; if (!/[?&]output=/i.test(u)) u += '&output=' + out; return u; }
     async function smartFetchText(rawUrl) {
       const u = applyXtreamParams(rawUrl);
       if (/^https:\/\//i.test(u)) { try { const r = await fetch(u); if (r.ok) return await r.text(); } catch(e) {} }
-      if (document.getElementById('useCorsProxy').checked) {
-        const proxies = ['https://api.allorigins.win/raw?url=' + encodeURIComponent(u), 'https://corsproxy.io/?url=' + encodeURIComponent(u)];
-        for (const px of proxies) { try { const r = await fetch(px); if (r.ok) return await r.text(); } catch(e) {} }
-      }
+      if (document.getElementById('useCorsProxy').checked) { const proxies = ['https://api.allorigins.win/raw?url=' + encodeURIComponent(u), 'https://corsproxy.io/?url=' + encodeURIComponent(u)]; for (const px of proxies) { try { const r = await fetch(px); if (r.ok) return await r.text(); } catch(e) {} } }
       throw new Error('blocked');
     }
     function saveM3uSources() { const urls = []; for (let i = 1; i <= 10; i++) urls.push((document.getElementById('iptvUrl' + i) || {}).value ? document.getElementById('iptvUrl' + i).value.trim() : ''); if (db) setDoc(doc(db, 'settings', 'iptv_sources'), { urls }).catch(() => {}); }
     async function fetchSingleM3u(i) {
       const u = document.getElementById('iptvUrl' + i).value.trim(); if (!u) return alert("⚠️ أدخل الرابط.");
       const st = document.getElementById('m3uMultiStat'); st.innerText = "⏳ جاري جلب #" + i + "..."; saveM3uSources();
-      try { const p = parseM3u(await smartFetchText(u)); if (!p.length) { st.innerText = "⚠️ #" + i + " فارغ."; return; } await syncPlaylistToCloud([...iptvImported, ...p].slice(0, 7500)); st.innerText = "✅ تم جلب " + p.length + " قناة من #" + i; }
+      try { const p = parseM3u(await smartFetchText(u)); if (!p.length) { st.innerText = "⚠️ #" + i + " فارغ."; return; } await syncPlaylistToCloud(dedupeIptvList([...iptvImported, ...p]).slice(0, 9000)); st.innerText = "✅ تم جلب " + p.length + " قناة من #" + i; if (document.getElementById('autoCheckAfterImport')?.checked) startAdminChannelCheck(); }
       catch (e) { st.innerText = "❌ #" + i + " محجوب، حمّله عبر 📂."; }
     }
     async function fetchAllM3uUrls() {
       const st = document.getElementById('m3uMultiStat'); st.innerText = "⏳ جاري جلب الروابط الـ 10..."; saveM3uSources(); let merged = [], ok = 0;
       for (let i = 1; i <= 10; i++) { const u = document.getElementById('iptvUrl' + i).value.trim(); if (!u) continue; try { const p = parseM3u(await smartFetchText(u)); if (p.length) { merged = merged.concat(p); ok++; } } catch (e) {} }
       if (!merged.length) { st.innerText = "❌ تعذر الجلب. استخدم 📂 تحميل ملف."; return; }
-      await syncPlaylistToCloud(merged.slice(0, 7500)); st.innerText = "✅ تم تحميل " + merged.length + " قناة من " + ok + " رابط!";
+      await syncPlaylistToCloud(dedupeIptvList(merged).slice(0, 9000)); st.innerText = "✅ تم تحميل " + merged.length + " قناة من " + ok + " رابط!";
+      if (document.getElementById('autoCheckAfterImport')?.checked) startAdminChannelCheck();
     }
     function buildWorldSlots(start, end) {
       const box = document.getElementById('worldIptvSlots'); if (!box) return;
-      for (let i = start; i <= end; i++) {
-        const div = document.createElement('div'); div.className = "bg-[#0f0b1e] p-2 rounded-xl border border-blue-900/50 space-y-1";
-        div.innerHTML = '<div class="flex gap-1.5 items-center"><span class="text-[10px] font-bold text-yellow-400 w-6">#' + i + '</span><input id="wName' + i + '" type="text" placeholder="اسم القناة" class="flex-1 bg-[#1b1438] rounded-lg px-2 py-1 text-xs text-white"><input id="wGroup' + i + '" type="text" placeholder="الدولة/الفئة" class="w-24 bg-[#1b1438] rounded-lg px-2 py-1 text-xs text-white"></div><div class="grid grid-cols-2 gap-1.5"><input id="wUrl' + i + '" type="text" placeholder="رابط البث" class="bg-[#1b1438] rounded-lg px-2 py-1 text-[11px] text-white"><input id="wLogo' + i + '" type="text" placeholder="رابط الشعار" class="bg-[#1b1438] rounded-lg px-2 py-1 text-[11px] text-white"></div>';
-        box.appendChild(div);
-      }
+      for (let i = start; i <= end; i++) { const div = document.createElement('div'); div.className = "bg-[#0f0b1e] p-2 rounded-xl border border-blue-900/50 space-y-1"; div.innerHTML = '<div class="flex gap-1.5 items-center"><span class="text-[10px] font-bold text-yellow-400 w-6">#' + i + '</span><input id="wName' + i + '" type="text" placeholder="اسم القناة" class="flex-1 bg-[#1b1438] rounded-lg px-2 py-1 text-xs text-white"><input id="wGroup' + i + '" type="text" placeholder="الدولة/الفئة" class="w-24 bg-[#1b1438] rounded-lg px-2 py-1 text-xs text-white"></div><div class="grid grid-cols-2 gap-1.5"><input id="wUrl' + i + '" type="text" placeholder="رابط البث" class="bg-[#1b1438] rounded-lg px-2 py-1 text-[11px] text-white"><input id="wLogo' + i + '" type="text" placeholder="رابط الشعار" class="bg-[#1b1438] rounded-lg px-2 py-1 text-[11px] text-white"></div>'; box.appendChild(div); }
     }
     function addMoreWorldSlots() { const nextStart = worldSlotCount + 1; worldSlotCount += 10; buildWorldSlots(nextStart, worldSlotCount); }
     async function publishWorldIptv() {
@@ -907,26 +619,22 @@
       return list;
     }
     async function syncPlaylistToCloud(list) {
-      iptvImported = list;
-      try { localStorage.setItem('livetv_admin_iptv', JSON.stringify(list.slice(0, 500))); } catch(e) {}
-      scheduleRenderIptvList();
-      if (!db) return;
-      const docs = ['iptv_playlist','iptv_playlist_1','iptv_playlist_2','iptv_playlist_3','iptv_playlist_4'];
-      const compact = list.map(x => { const o = { name: x.name || '', url: x.url || '' }; if (x.kind && x.kind !== 'قنوات') o.kind = x.kind; if (x.group) o.group = x.group; if (x.logo) o.logo = x.logo; return o; });
-      for (let i = 0; i < 5; i++) {
-        try { await setDoc(doc(db, 'settings', docs[i]), { channels: compact.slice(i * 1500, (i + 1) * 1500), updatedAt: serverTimestamp() }); } catch(e) {}
-      }
+      iptvImported = list; try { localStorage.setItem('livetv_admin_iptv', JSON.stringify(list.slice(0, 500))); } catch(e) {}
+      scheduleRenderIptvList(); if (!db) return;
+      const docs = ['iptv_playlist','iptv_playlist_1','iptv_playlist_2','iptv_playlist_3','iptv_playlist_4'], compact = list.map(x => { const o = { name: x.name || '', url: x.url || '' }; if (x.kind && x.kind !== 'قنوات') o.kind = x.kind; if (x.group) o.group = x.group; if (x.logo) o.logo = x.logo; return o; });
+      for (let i = 0; i < 5; i++) { try { await setDoc(doc(db, 'settings', docs[i]), { channels: compact.slice(i * 1800, (i + 1) * 1800), updatedAt: serverTimestamp() }); } catch(e) {} }
     }
-    function handleIptvFile(e) { const f = e.target.files[0]; if (!f) return; const st = document.getElementById('iptvFileStatus'); st.innerText = "⏳..."; const r = new FileReader(); r.onload = async ev => { const p = parseM3u(ev.target.result || ''); if (!p.length) { st.innerText = "❌ غير صالح."; return; } await syncPlaylistToCloud(p.slice(0, 7500)); st.innerText = "✅ تم نشر " + p.length + " قناة!"; }; r.readAsText(f); }
-    async function importM3uText() { const p = parseM3u(document.getElementById('iptvM3uText').value); if (!p.length) return alert("لا يوجد M3U."); await syncPlaylistToCloud(p.slice(0, 7500)); alert("✅ تم نشر " + p.length + " قناة!"); }
+    function handleIptvFile(e) { const f = e.target.files[0]; if (!f) return; const st = document.getElementById('iptvFileStatus'); st.innerText = "⏳..."; const r = new FileReader(); r.onload = async ev => { const p = parseM3u(ev.target.result || ''); if (!p.length) { st.innerText = "❌ غير صالح."; return; } await syncPlaylistToCloud(dedupeIptvList(p).slice(0, 9000)); st.innerText = "✅ تم نشر " + p.length + " قناة!"; if (document.getElementById('autoCheckAfterImport')?.checked) startAdminChannelCheck(); }; r.readAsText(f); }
+    async function importM3uText() { const p = parseM3u(document.getElementById('iptvM3uText').value); if (!p.length) return alert("لا يوجد M3U."); await syncPlaylistToCloud(dedupeIptvList([...iptvImported, ...p]).slice(0, 9000)); alert("✅ تم نشر " + p.length + " قناة!"); if (document.getElementById('autoCheckAfterImport')?.checked) startAdminChannelCheck(); }
     async function clearImportedM3u() { if (confirm("مسح القائمة؟")) { await syncPlaylistToCloud([]); document.getElementById('iptvFileStatus').innerText = ''; } }
     function setAdminIptvGroup(idx) { adminIptvLimit = 120; adminIptvGroup = adminIptvGroupsArr[idx] || 'الكل'; renderIptvList(); }
     function resetAdminIptvLimit() { adminIptvLimit = 120; renderIptvList(); }
     function moreAdminIptv() { adminIptvLimit += 120; renderIptvList(); }
     function scheduleRenderIptvList() { clearTimeout(renderIptvTimer); renderIptvTimer = setTimeout(renderIptvList, 180); }
     function renderIptvList() {
-      const all = [...iptvSaved, ...iptvImported.map((x, pi) => ({ ...x, playlistIndex: pi }))];
-      adminIptvGroupsArr = ['الكل', ...new Set(all.map(x => x.group || 'عامة'))].slice(0, 25);
+      const all = [...iptvSaved, ...iptvImported.map((x, pi) => ({ ...x, playlistIndex: pi }))], badge = document.getElementById('adminTotalIptvBadge');
+      if (badge) badge.innerText = all.length + ' 📺';
+      adminIptvGroupsArr = ['الكل', ...new Set(all.map(x => x.group || 'عامة'))].slice(0, 35);
       document.getElementById('iptvGroupChips').innerHTML = adminIptvGroupsArr.map((g, idx) => '<button type="button" onclick="setAdminIptvGroup(' + idx + ')" class="' + (adminIptvGroup === g ? 'bg-red-600 text-white' : 'bg-white text-gray-700 border') + ' px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">' + escapeHtml(g) + '</button>').join('');
       const q = (document.getElementById('iptvSearch').value || '').toLowerCase();
       renderedIptv = all.filter(x => (adminIptvGroup === 'الكل' || (x.group || 'عامة') === adminIptvGroup) && ((x.name || '').toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q)));
@@ -941,69 +649,31 @@
     async function deleteIptvChannel(idx) { const ch = renderedIptv[idx]; if (!ch || !confirm("حذف (" + ch.name + ")؟")) return; if (ch.id) await deleteDoc(doc(db, 'iptv', ch.id)); else if (ch.playlistIndex !== undefined) { iptvImported.splice(ch.playlistIndex, 1); await syncPlaylistToCloud(iptvImported); } }
 
     function attachAdminVideo(rawUrl) {
-      const url = safeUrl(rawUrl), box = document.getElementById('iptvPlayerContainer');
-      const fitCls = adminFitCover ? 'video-cover' : 'video-contain';
-      if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
-      if (mtsInst) { mtsInst.destroy(); mtsInst = null; }
-      if (dashInst) { try { dashInst.reset(); } catch(e) {} dashInst = null; }
+      const url = safeUrl(rawUrl), box = document.getElementById('iptvPlayerContainer'), fitCls = adminFitCover ? 'video-cover' : 'video-contain';
+      if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } if (dashInst) { try { dashInst.reset(); } catch(e) {} dashInst = null; }
       if (/\.(mp4|webm|mov|mkv|m4v|3gp)(\?|$)/i.test(url) || /^(blob:|data:)/i.test(url)) box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" src="' + escapeHtml(url) + '" controls autoplay playsinline></video>';
-      else if (/\.mpd(\?|$)/i.test(url) && window.dashjs) {
-        box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline></video>';
-        dashInst = dashjs.MediaPlayer().create(); dashInst.initialize(document.getElementById('iptvVid'), url, true);
-      } else if ((/\.(ts|flv)(\?|$)/i.test(url) || /output=(ts|mpegts)/i.test(url)) && window.mpegts && mpegts.isSupported()) {
-        box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline></video>';
-        mtsInst = mpegts.createPlayer({ type: /\.flv(\?|$)/i.test(url) ? 'flv' : 'mpegts', isLive: true, url: url });
-        mtsInst.attachMediaElement(document.getElementById('iptvVid')); mtsInst.load(); mtsInst.play();
-      } else if (window.Hls && Hls.isSupported()) {
-        box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline></video>';
-        const v = document.getElementById('iptvVid'); hlsInst = new Hls(); hlsInst.loadSource(url); hlsInst.attachMedia(v);
-        hlsInst.on(Hls.Events.ERROR, (ev, data) => { if (data.fatal) v.src = url; });
-      } else box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" src="' + escapeHtml(url) + '" controls autoplay playsinline></video>';
+      else if (/\.mpd(\?|$)/i.test(url) && window.dashjs) { box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline></video>'; dashInst = dashjs.MediaPlayer().create(); dashInst.initialize(document.getElementById('iptvVid'), url, true); }
+      else if ((/\.(ts|flv)(\?|$)/i.test(url) || /output=(ts|mpegts)/i.test(url)) && window.mpegts && mpegts.isSupported()) { box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline></video>'; mtsInst = mpegts.createPlayer({ type: /\.flv(\?|$)/i.test(url) ? 'flv' : 'mpegts', isLive: true, url: url }); mtsInst.attachMediaElement(document.getElementById('iptvVid')); mtsInst.load(); mtsInst.play(); }
+      else if (window.Hls && Hls.isSupported()) { box.innerHTML = '<video id="iptvVid" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline></video>'; const v = document.getElementById('iptvVid'); hlsInst = new Hls(); hlsInst.loadSource(url); hlsInst.attachMedia(v); hlsInst.on(Hls.Events.ERROR, (ev, data) => { if (data.fatal) v.src = url; }); }
+      else box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" src="' + escapeHtml(url) + '" controls autoplay playsinline></video>';
     }
     function playIptv(idx) {
-      const ch = renderedIptv[idx]; if (!ch) return;
-      document.getElementById('adminPlayerTitle').innerText = ch.name || 'LIVE TV';
-      adminCurServers = String(ch.url || '').split('||').map(s => s.trim()).filter(Boolean).map((item, i) => {
-        const eq = item.indexOf('=');
-        return (eq > 0 && !/^https?:/i.test(item.slice(0, eq))) ? { label: item.slice(0, eq).trim(), url: item.slice(eq + 1).trim() } : { label: 'سيرفر ' + (i + 1), url: item };
-      });
+      const ch = renderedIptv[idx]; if (!ch) return; document.getElementById('adminPlayerTitle').innerText = ch.name || 'LIVE TV';
+      adminCurServers = String(ch.url || '').split('||').map(s => s.trim()).filter(Boolean).map((item, i) => { const eq = item.indexOf('='); return (eq > 0 && !/^https?:/i.test(item.slice(0, eq))) ? { label: item.slice(0, eq).trim(), url: item.slice(eq + 1).trim() } : { label: 'سيرفر ' + (i + 1), url: item }; });
       const sel = document.getElementById('adminServerSelect');
-      if (adminCurServers.length > 1) {
-        sel.innerHTML = adminCurServers.map((s, i) => '<option value="' + i + '">' + escapeHtml(s.label) + '</option>').join('');
-        sel.classList.remove('hidden');
-      } else sel.classList.add('hidden');
-      attachAdminVideo(adminCurServers.length ? adminCurServers[0].url : ch.url);
-      document.getElementById('iptvPlayerModal').classList.remove('hidden');
+      if (adminCurServers.length > 1) { sel.innerHTML = adminCurServers.map((s, i) => '<option value="' + i + '">' + escapeHtml(s.label) + '</option>').join(''); sel.classList.remove('hidden'); } else sel.classList.add('hidden');
+      attachAdminVideo(adminCurServers.length ? adminCurServers[0].url : ch.url); document.getElementById('iptvPlayerModal').classList.remove('hidden');
     }
     function changeAdminServer(i) { const s = adminCurServers[parseInt(i, 10)]; if (s) attachAdminVideo(s.url); }
-    function toggleAdminFit() {
-      adminFitCover = !adminFitCover;
-      const v = document.querySelector('#iptvPlayerContainer video');
-      if (v) { v.classList.toggle('video-cover', adminFitCover); v.classList.toggle('video-contain', !adminFitCover); }
-      document.getElementById('adminFitBtn').innerText = adminFitCover ? '⤡' : '⤢';
-    }
-    function toggleAdminFull() {
-      const m = document.getElementById('iptvPlayerModal');
-      if (!document.fullscreenElement) { if (m.requestFullscreen) m.requestFullscreen(); else if (m.webkitRequestFullscreen) m.webkitRequestFullscreen(); }
-      else document.exitFullscreen().catch(() => {});
-    }
-    function closeIptvPlayer() {
-      if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
-      if (mtsInst) { mtsInst.destroy(); mtsInst = null; }
-      if (dashInst) { try { dashInst.reset(); } catch(e) {} dashInst = null; }
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      document.getElementById('iptvPlayerContainer').innerHTML = '';
-      document.getElementById('iptvPlayerModal').classList.add('hidden');
-    }
+    function toggleAdminFit() { adminFitCover = !adminFitCover; const v = document.querySelector('#iptvPlayerContainer video'); if (v) { v.classList.toggle('video-cover', adminFitCover); v.classList.toggle('video-contain', !adminFitCover); } document.getElementById('adminFitBtn').innerText = adminFitCover ? '⤡' : '⤢'; }
+    function toggleAdminFull() { const m = document.getElementById('iptvPlayerModal'); if (!document.fullscreenElement) { if (m.requestFullscreen) m.requestFullscreen(); else if (m.webkitRequestFullscreen) m.webkitRequestFullscreen(); } else document.exitFullscreen().catch(() => {}); }
+    function closeIptvPlayer() { if (hlsInst) { hlsInst.destroy(); hlsInst = null; } if (mtsInst) { mtsInst.destroy(); mtsInst = null; } if (dashInst) { try { dashInst.reset(); } catch(e) {} dashInst = null; } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('iptvPlayerContainer').innerHTML = ''; document.getElementById('iptvPlayerModal').classList.add('hidden'); }
 
     function startAdminListeners() {
       buildAdminPresets(); buildM3uSlots(); buildWorldSlots(1, 15); renderIptvList();
-      getDoc(doc(db, 'settings', 'iptv_sources')).then(snap => {
-        if (snap.exists() && Array.isArray(snap.data().urls)) snap.data().urls.forEach((u, i) => { const el = document.getElementById('iptvUrl' + (i + 1)); if (el) el.value = u || ''; });
-      }).catch(() => {});
+      getDoc(doc(db, 'settings', 'iptv_sources')).then(snap => { if (snap.exists() && Array.isArray(snap.data().urls)) snap.data().urls.forEach((u, i) => { const el = document.getElementById('iptvUrl' + (i + 1)); if (el) el.value = u || ''; }); }).catch(() => {});
       getDoc(doc(db, 'settings', 'app')).then(snap => {
-        if (!snap.exists()) return;
-        const s = snap.data();
+        if (!snap.exists()) return; const s = snap.data();
         document.getElementById('setWaEnabled').checked = !!s.waEnabled; document.getElementById('setWaText').value = s.waText || ''; document.getElementById('setWaUrl').value = s.waUrl || '';
         document.getElementById('setLiveEnabled').checked = !!s.liveEnabled; document.getElementById('setLiveTitle').value = s.liveTitle || ''; document.getElementById('setLiveUrl').value = s.liveUrl || ''; document.getElementById('setLiveImg').value = s.liveImage || '';
         document.getElementById('setUpdateEnabled').checked = !!s.updateEnabled; document.getElementById('setForceUpdate').checked = !!s.forceUpdate; document.getElementById('setLatestVer').value = s.latestVersion || '';
@@ -1012,58 +682,16 @@
         document.getElementById('setAdsEnabled').checked = !!s.adsEnabled; document.getElementById('setAdmobAppId').value = s.admobAppId || ''; document.getElementById('setAdmobAppOpenId').value = s.admobAppOpenId || ''; document.getElementById('setAdmobBannerId').value = s.admobBannerId || ''; document.getElementById('setAdmobInterId').value = s.admobInterstitialId || ''; document.getElementById('setAdmobRewardedId').value = s.admobRewardedId || ''; document.getElementById('setAdmobRewardedInterId').value = s.admobRewardedInterstitialId || ''; document.getElementById('setAdmobNativeId').value = s.admobNativeId || '';
         document.getElementById('setAdBannerText').value = s.adBannerText || ''; document.getElementById('setAdBannerImg').value = s.adBannerImg || ''; document.getElementById('setAdBannerLink').value = s.adBannerLink || '';
       }).catch(() => {});
-
-      ['iptv_playlist','iptv_playlist_1','iptv_playlist_2','iptv_playlist_3','iptv_playlist_4'].forEach((dn, idx) => {
-        onSnapshot(doc(db, 'settings', dn), snap => {
-          iptvShards[idx] = (snap.exists() && Array.isArray(snap.data().channels)) ? snap.data().channels : [];
-          iptvImported = [].concat(iptvShards[0],iptvShards[1],iptvShards[2],iptvShards[3],iptvShards[4]);
-          scheduleRenderIptvList();
-        }, () => {});
-      });
-      onSnapshot(query(collection(db, 'iptv'), orderBy('createdAt', 'desc')), snap => {
-        iptvSaved = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        scheduleRenderIptvList();
-      }, () => {});
-      onSnapshot(query(collection(db, 'radio'), orderBy('createdAt', 'desc')), snap => {
-        document.getElementById('radioManageList').innerHTML = snap.docs.map(d => {
-          const r = d.data();
-          return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div onclick="playAdminRadio(\'' + escapeHtml(r.url) + '\',\'' + escapeHtml(r.name) + '\')" class="cursor-pointer flex-1 min-w-0"><span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-bold">📻 ' + escapeHtml(r.group || 'راديو') + '</span><p class="font-bold text-xs mt-1 truncate">▶️ ' + escapeHtml(r.name) + '</p></div><button onclick="deleteDocItem(\'radio\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">🗑️ حذف</button></div>';
-        }).join('');
-      }, () => {});
-      onSnapshot(query(collection(db, 'matches'), orderBy('createdAt', 'desc')), snap => {
-        document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => {
-          const m = d.data();
-          const thumbs = (m.team1Logo ? '<img src="' + escapeHtml(safeUrl(m.team1Logo)) + '" class="w-6 h-6 object-contain rounded-full border bg-white">' : '') +
-                         (m.team2Logo ? '<img src="' + escapeHtml(safeUrl(m.team2Logo)) + '" class="w-6 h-6 object-contain rounded-full border bg-white">' : '');
-          return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">' + (m.image ? '<img src="' + escapeHtml(safeUrl(m.image)) + '" class="w-12 h-10 object-cover rounded-lg border shrink-0">' : '') + '<div class="min-w-0"><span class="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded font-bold">🕒 ' + escapeHtml(m.matchTime) + ' • ' + escapeHtml(m.status) + '</span><div class="flex items-center gap-1.5 mt-1">' + thumbs + '<p class="font-bold text-xs truncate">' + escapeHtml(m.team1) + ' 🆚 ' + escapeHtml(m.team2) + '</p></div></div></div><button onclick="deleteDocItem(\'matches\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">🗑️</button></div>';
-        }).join('');
-      }, () => {});
-      onSnapshot(query(collection(db, 'media'), orderBy('createdAt', 'desc')), snap => {
-        document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => {
-          const m = d.data();
-          return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-bold">' + escapeHtml(m.mediaType) + '</span><p class="font-bold text-xs mt-1">' + escapeHtml(m.title) + '</p></div><button onclick="deleteDocItem(\'media\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>';
-        }).join('');
-      }, () => {});
-      onSnapshot(query(collection(db, 'affiliates'), orderBy('createdAt', 'desc')), snap => {
-        document.getElementById('affManageList').innerHTML = snap.docs.map(d => {
-          const a = d.data();
-          return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">' + escapeHtml(a.store || 'أفلييت') + '</span><p class="font-bold text-xs mt-1">' + escapeHtml(a.title) + ' (' + escapeHtml(a.price) + ')</p></div><button onclick="deleteDocItem(\'affiliates\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>';
-        }).join('');
-      }, () => {});
+      ['iptv_playlist','iptv_playlist_1','iptv_playlist_2','iptv_playlist_3','iptv_playlist_4'].forEach((dn, idx) => { onSnapshot(doc(db, 'settings', dn), snap => { iptvShards[idx] = (snap.exists() && Array.isArray(snap.data().channels)) ? snap.data().channels : []; iptvImported = [].concat(iptvShards[0],iptvShards[1],iptvShards[2],iptvShards[3],iptvShards[4]); scheduleRenderIptvList(); }, () => {}); });
+      onSnapshot(query(collection(db, 'iptv'), orderBy('createdAt', 'desc')), snap => { iptvSaved = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRenderIptvList(); }, () => {});
+      onSnapshot(query(collection(db, 'radio'), orderBy('createdAt', 'desc')), snap => { document.getElementById('radioManageList').innerHTML = snap.docs.map(d => { const r = d.data(); return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div onclick="playAdminRadio(\'' + escapeHtml(r.url) + '\',\'' + escapeHtml(r.name) + '\')" class="cursor-pointer flex-1 min-w-0"><span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-bold">📻 ' + escapeHtml(r.group || 'راديو') + '</span><p class="font-bold text-xs mt-1 truncate">▶️ ' + escapeHtml(r.name) + '</p></div><button onclick="deleteDocItem(\'radio\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">🗑️ حذف</button></div>'; }).join(''); }, () => {});
+      onSnapshot(query(collection(db, 'matches'), orderBy('createdAt', 'desc')), snap => { document.getElementById('matchesManageList').innerHTML = snap.docs.map(d => { const m = d.data(), thumbs = (m.team1Logo ? '<img src="' + escapeHtml(safeUrl(m.team1Logo)) + '" class="w-6 h-6 object-contain rounded-full border bg-white">' : '') + (m.team2Logo ? '<img src="' + escapeHtml(safeUrl(m.team2Logo)) + '" class="w-6 h-6 object-contain rounded-full border bg-white">' : ''); return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">' + (m.image ? '<img src="' + escapeHtml(safeUrl(m.image)) + '" class="w-12 h-10 object-cover rounded-lg border shrink-0">' : '') + '<div class="min-w-0"><span class="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded font-bold">🕒 ' + escapeHtml(m.matchTime) + ' • ' + escapeHtml(m.status) + '</span><div class="flex items-center gap-1.5 mt-1">' + thumbs + '<p class="font-bold text-xs truncate">' + escapeHtml(m.team1) + ' 🆚 ' + escapeHtml(m.team2) + '</p></div></div></div><button onclick="deleteDocItem(\'matches\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">🗑️</button></div>'; }).join(''); }, () => {});
+      onSnapshot(query(collection(db, 'media'), orderBy('createdAt', 'desc')), snap => { document.getElementById('mediaManageList').innerHTML = snap.docs.map(d => { const m = d.data(); return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-bold">' + escapeHtml(m.mediaType) + '</span><p class="font-bold text-xs mt-1">' + escapeHtml(m.title) + '</p></div><button onclick="deleteDocItem(\'media\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>'; }).join(''); }, () => {});
+      onSnapshot(query(collection(db, 'affiliates'), orderBy('createdAt', 'desc')), snap => { document.getElementById('affManageList').innerHTML = snap.docs.map(d => { const a = d.data(); return '<div class="bg-white p-3 rounded-xl border flex items-center justify-between gap-2"><div><span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">' + escapeHtml(a.store || 'أفلييت') + '</span><p class="font-bold text-xs mt-1">' + escapeHtml(a.title) + ' (' + escapeHtml(a.price) + ')</p></div><button onclick="deleteDocItem(\'affiliates\',\'' + d.id + '\')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></div>'; }).join(''); }, () => {});
     }
     async function deleteDocItem(col, id) { if (confirm("هل أنت متأكد من الحذف؟")) await deleteDoc(doc(db, col, id)); }
 
-    Object.assign(window, {
-      loginAdmin, toggleLoginPass, diagnoseConnection, resetAdminPassword, changeLoggedAdminPass,
-      playAdminLocalFile, adminPlayOrImportUrl, adminQuickXtream, handleImageFile, handleUpdateFile,
-      logoutAdmin, switchAdminTab, publishMatch, publishMedia, publishRadio, importAdminRadioPreset,
-      playAdminRadio, stopAdminRadio, publishAffiliate, saveAppSettings, selectAllIptvPresets,
-      importSelectedPresets, buildXtreamToSlot1, fetchXtreamApiAll, fetchSingleM3u, fetchAllM3uUrls,
-      addMoreWorldSlots, publishWorldIptv, addSingleIptv, handleIptvFile, importM3uText, clearImportedM3u,
-      setAdminIptvGroup, resetAdminIptvLimit, moreAdminIptv, renderIptvList, openEditIptv, closeEditIptv,
-      saveIptvEdit, deleteIptvChannel, playIptv, changeAdminServer, toggleAdminFit, toggleAdminFull,
-      closeIptvPlayer, deleteDocItem
-    });
+    Object.assign(window, { loginAdmin, toggleLoginPass, diagnoseConnection, resetAdminPassword, changeLoggedAdminPass, playAdminLocalFile, adminPlayOrImportUrl, adminQuickXtream, handleImageFile, handleUpdateFile, logoutAdmin, switchAdminTab, publishMatch, publishMedia, publishRadio, importAdminRadioPreset, playAdminRadio, stopAdminRadio, publishAffiliate, saveAppSettings, selectAllIptvPresets, importSelectedPresets, startAdminChannelCheck, stopAdminChannelCheck, buildXtreamToSlot1, fetchXtreamApiAll, fetchSingleM3u, fetchAllM3uUrls, addMoreWorldSlots, publishWorldIptv, addSingleIptv, handleIptvFile, importM3uText, clearImportedM3u, setAdminIptvGroup, resetAdminIptvLimit, moreAdminIptv, renderIptvList, openEditIptv, closeEditIptv, saveIptvEdit, deleteIptvChannel, playIptv, changeAdminServer, toggleAdminFit, toggleAdminFull, closeIptvPlayer, deleteDocItem });
   </script>
 </body>
 </html>
