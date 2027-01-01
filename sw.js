@@ -1,5 +1,5 @@
-// LIVE TV v9 - Skip Admin & Faster Reliable Offline for User App
-const VERSION = 'live-tv-v9';
+// LIVE TV v10 - Clean Offline App Shell & Bypass All Streams/Admin
+const VERSION = 'live-tv-v10';
 const STATIC_CACHE = VERSION + '-static';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const IMAGE_CACHE = VERSION + '-images';
@@ -8,10 +8,10 @@ const LOCAL_FILES = [
   './',
   './index.html',
   './manifest.json',
-  './lang.js?v=39',
-  './u1.js?v=39',
-  './u2.js?v=39',
-  './u3.js?v=39',
+  './lang.js?v=46',
+  './u1.js?v=46',
+  './u2.js?v=46',
+  './u3.js?v=46',
   './lang.js',
   './u1.js',
   './u2.js',
@@ -27,7 +27,8 @@ const CDN_FILES = [
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js',
   'https://cdn.jsdelivr.net/npm/hls.js@1',
-  'https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js'
+  'https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js',
+  'https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/legacy/umd/dash.all.min.js'
 ];
 
 function fetchWithTimeout(request, ms) {
@@ -73,28 +74,28 @@ self.addEventListener('activate', function(event) {
   })());
 });
 
-function isBypassed(url) {
-  const host = url.hostname, path = url.pathname.toLowerCase();
-  if (/\/admin\.html$/i.test(path)) return true;
-  if (host === 'firestore.googleapis.com' || host.indexOf('googleapis.com') !== -1) return true;
-  if (host.indexOf('firebase') !== -1 && host.indexOf('gstatic') === -1) return true;
-  if (host.indexOf('translate.google') !== -1) return true;
-  if (host.indexOf('youtube.com') !== -1 || host.indexOf('youtu.be') !== -1) return true;
-  if (host.indexOf('vimeo.com') !== -1 || host.indexOf('dailymotion.com') !== -1) return true;
-  if (host.indexOf('tiktok.com') !== -1 || host.indexOf('facebook.com') !== -1) return true;
-  if (host.indexOf('drive.google.com') !== -1) return true;
-  if (host.indexOf('allorigins.win') !== -1 || host.indexOf('corsproxy.io') !== -1) return true;
-  if (host.indexOf('radio-browser.info') !== -1) return true;
-  return /\.(m3u8|ts|mp4|mkv|webm|mov|mpd|flv|mp3|aac|ogg|m4a|pls)(\?|$)/.test(path);
+function isKnownCdn(host) {
+  return host === 'cdn.tailwindcss.com' ||
+         host === 'fonts.googleapis.com' ||
+         host === 'fonts.gstatic.com' ||
+         host === 'www.gstatic.com' ||
+         host === 'cdn.jsdelivr.net';
 }
 
 self.addEventListener('fetch', function(event) {
   const request = event.request;
   if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (isBypassed(url)) return;
+  if (request.headers.get('range')) return;
+  if (request.destination === 'video' || request.destination === 'audio') return;
 
-  if (request.mode === 'navigate') {
+  const url = new URL(request.url);
+  const path = url.pathname.toLowerCase();
+
+  // استثناء صفحة الأدمن والروابط الخاصة بالبث والفحص والقوائم
+  if (/\/admin\.html$/i.test(path)) return;
+  if (/\.(m3u|m3u8|ts|mp4|mkv|webm|mov|mpd|flv|mp3|aac|ogg|m4a|pls)(\?|$)/.test(path)) return;
+
+  if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith((async function() {
       try {
         const response = await fetchWithTimeout(request, 12000);
@@ -130,7 +131,7 @@ self.addEventListener('fetch', function(event) {
     return;
   }
 
-  if (url.origin === self.location.origin && /\.(js|html|json|css)$/.test(url.pathname)) {
+  if (url.origin === self.location.origin && /\.(js|html|json|css)$/.test(path)) {
     event.respondWith((async function() {
       try {
         const response = await fetchWithTimeout(request, 10000);
@@ -148,20 +149,22 @@ self.addEventListener('fetch', function(event) {
     return;
   }
 
-  event.respondWith((async function() {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return cached;
-    try {
-      const response = await fetchWithTimeout(request, 10000);
-      if (response && (response.ok || response.type === 'opaque')) {
-        const cache = await caches.open(RUNTIME_CACHE);
-        cache.put(request, response.clone());
+  if (isKnownCdn(url.hostname)) {
+    event.respondWith((async function() {
+      const cached = await caches.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      try {
+        const response = await fetchWithTimeout(request, 10000);
+        if (response && (response.ok || response.type === 'opaque')) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(request, response.clone());
+        }
+        return response;
+      } catch(e) {
+        const fallback = await caches.match(request, { ignoreSearch: true });
+        if (fallback) return fallback;
+        throw e;
       }
-      return response;
-    } catch(e) {
-      const fallback = await caches.match(request, { ignoreSearch: true });
-      if (fallback) return fallback;
-      throw e;
-    }
-  })());
+    })());
+  }
 });
