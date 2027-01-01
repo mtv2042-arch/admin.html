@@ -1,7 +1,21 @@
 let iptvShards = { 0: loadCache('iptvI', []), 1: [], 2: [], 3: [], 4: [] }, iptvMaxShow = 300, rebuildIptvTimer = null;
+let deadUrls = loadCache('dead_urls', []);
+if (!Array.isArray(deadUrls)) deadUrls = [];
+const checkedOkUrls = new Set();
+let autoCheckRunning = false, autoCheckTimer = null;
+
 const IPTV_PRESETS = [
   { id: 'ara', name: '🇸🇦 العربية', url: 'https://iptv-org.github.io/iptv/languages/ara.m3u' },
   { id: 'ma', name: '🇲🇦 المغرب', url: 'https://iptv-org.github.io/iptv/countries/ma.m3u' },
+  { id: 'eg', name: '🇪🇬 مصر', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
+  { id: 'sa', name: '🇸🇦 السعودية', url: 'https://iptv-org.github.io/iptv/countries/sa.m3u' },
+  { id: 'dz', name: '🇩🇿 الجزائر', url: 'https://iptv-org.github.io/iptv/countries/dz.m3u' },
+  { id: 'tn', name: '🇹🇳 تونس', url: 'https://iptv-org.github.io/iptv/countries/tn.m3u' },
+  { id: 'ae', name: '🇦🇪 الإمارات', url: 'https://iptv-org.github.io/iptv/countries/ae.m3u' },
+  { id: 'fr', name: '🇫🇷 فرنسا', url: 'https://iptv-org.github.io/iptv/countries/fr.m3u' },
+  { id: 'es', name: '🇪🇸 إسبانيا', url: 'https://iptv-org.github.io/iptv/countries/es.m3u' },
+  { id: 'us', name: '🇺🇸 أمريكا', url: 'https://iptv-org.github.io/iptv/countries/us.m3u' },
+  { id: 'uk', name: '🇬🇧 بريطانيا', url: 'https://iptv-org.github.io/iptv/countries/uk.m3u' },
   { id: 'sports', name: '⚽ رياضة', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u' },
   { id: 'movies', name: '🎬 أفلام', url: 'https://iptv-org.github.io/iptv/categories/movies.m3u' },
   { id: 'series', name: '📺 مسلسلات', url: 'https://iptv-org.github.io/iptv/categories/series.m3u' },
@@ -11,8 +25,35 @@ const IPTV_PRESETS = [
   { id: 'doc', name: '📚 وثائقية', url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u' },
   { id: 'music', name: '🎵 موسيقى', url: 'https://iptv-org.github.io/iptv/categories/music.m3u' },
   { id: 'freetv', name: '🌍 Free-TV', url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8' },
-  { id: 'all', name: '🌐 كل العالم', url: 'https://iptv-org.github.io/iptv/index.m3u' }
+  { id: 'all', name: '🌐 كل العالم (+10,000)', url: 'https://iptv-org.github.io/iptv/index.m3u' }
 ];
+
+function saveDeadUrls() {
+  saveCache('dead_urls', deadUrls.slice(-2500));
+  const rb = document.getElementById('restoreDeadBtn');
+  if (rb) rb.classList.toggle('hidden', deadUrls.length === 0);
+}
+
+function markUserChannelDead(url) {
+  if (!url) return;
+  if (!deadUrls.includes(url)) {
+    deadUrls.push(url);
+    saveDeadUrls();
+  }
+  renderUserIptv();
+  if (window.renderPlayerStrip && !document.getElementById('playerModal').classList.contains('hidden')) {
+    renderPlayerStrip();
+  }
+}
+
+function clearUserDeadUrls() {
+  deadUrls = [];
+  checkedOkUrls.clear();
+  saveDeadUrls();
+  const st = document.getElementById('userIptvStatus');
+  if (st) { st.classList.remove('hidden'); st.innerText = '✅ تمت استعادة جميع القنوات المخفية.'; }
+  renderUserIptv();
+}
 
 function rebuildImportedIptv() {
   clearTimeout(rebuildIptvTimer);
@@ -23,7 +64,13 @@ function rebuildImportedIptv() {
     renderMedia();
   }, 200);
 }
-function setUserIptvGroup(idx) { iptvMaxShow = 300; userIptvGroup = userIptvGroupsArr[idx] || tr('all'); renderUserIptv(); }
+
+function setUserIptvGroup(idx) {
+  iptvMaxShow = 300;
+  userIptvGroup = userIptvGroupsArr[idx] || tr('all');
+  renderUserIptv();
+  scheduleAutoCheck();
+}
 
 function parseUserM3uText(text) {
   const lines = (text || '').split(/\r?\n/), list = []; let cur = null, grpCur = 'M3U';
@@ -62,26 +109,104 @@ async function loadUserIptvPreset(id) {
     if (!list.length) { if (st) st.innerText = "⚠️ السيرفر فارغ حالياً."; return; }
     iptvPresetList = list; saveCache('iptvP', list); iptvMaxShow = 300; userIptvGroup = tr('all');
     renderUserIptv(); renderMedia();
-    if (st) st.innerText = "✅ تم تحميل " + list.length + " قناة من " + p.name + " (محفوظة للعمل أوفلاين)";
+    if (st) st.innerText = "✅ تم تحميل " + list.length + " قناة من " + p.name + " (جاري فحص القنوات تلقائياً...)";
+    scheduleAutoCheck();
   } catch (e) { if (st) st.innerText = "❌ تعذر الاتصال بالسيرفر، تأكد من الإنترنت."; }
 }
 
-function showMoreIptv() { iptvMaxShow += 300; renderUserIptv(); }
+function showMoreIptv() { iptvMaxShow += 300; renderUserIptv(); scheduleAutoCheck(); }
+
+async function checkOneChannelUrl(rawUrl) {
+  const parts = String(rawUrl || '').split('||').map(s => s.trim().replace(/^[^=]+=/, '')).filter(Boolean);
+  if (!parts.length) return false;
+  for (const u of parts) {
+    if (!/^https?:\/\//i.test(u)) return true;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tm = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    try {
+      const r = await fetch(u, { method: 'GET', mode: 'cors', signal: ctrl ? ctrl.signal : undefined });
+      if (tm) clearTimeout(tm);
+      if (r.ok || r.status === 206) return true;
+      if (r.status === 404 || r.status === 410 || r.status >= 500) continue;
+      return true;
+    } catch (e) {
+      if (tm) clearTimeout(tm);
+      if (e && e.name === 'AbortError') continue;
+      if (/^http:\/\//i.test(u) && location.protocol === 'https:') continue;
+      const ctrl2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 4000) : null;
+      try {
+        await fetch(u, { method: 'GET', mode: 'no-cors', signal: ctrl2 ? ctrl2.signal : undefined });
+        if (tm2) clearTimeout(tm2);
+        return true;
+      } catch (e2) {
+        if (tm2) clearTimeout(tm2);
+      }
+    }
+  }
+  return false;
+}
+
+async function runAutoIptvCheck() {
+  const tab = document.getElementById('tab-iptv');
+  if (autoCheckRunning || !navigator.onLine || !tab || tab.classList.contains('hidden')) return;
+  const targets = renderedUserIptv.slice(0, iptvMaxShow).filter(ch => ch.url && !checkedOkUrls.has(ch.url) && !deadUrls.includes(ch.url)).slice(0, 24);
+  if (!targets.length) return;
+  autoCheckRunning = true;
+  let removed = 0;
+  try {
+    for (let i = 0; i < targets.length; i += 4) {
+      if (!navigator.onLine || tab.classList.contains('hidden')) break;
+      const batch = targets.slice(i, i + 4);
+      const res = await Promise.all(batch.map(ch => checkOneChannelUrl(ch.url)));
+      batch.forEach((ch, idx) => {
+        if (res[idx]) checkedOkUrls.add(ch.url);
+        else if (!deadUrls.includes(ch.url)) { deadUrls.push(ch.url); removed++; }
+      });
+    }
+    if (removed > 0) {
+      saveDeadUrls();
+      renderUserIptv();
+      const st = document.getElementById('userIptvStatus');
+      if (st) { st.classList.remove('hidden'); st.innerText = '🧹 تم فحص القنوات وإخفاء ' + removed + ' قناة غير شغالة تلقائياً.'; }
+    }
+  } catch (e) {}
+  autoCheckRunning = false;
+}
+
+function scheduleAutoCheck() {
+  clearTimeout(autoCheckTimer);
+  autoCheckTimer = setTimeout(runAutoIptvCheck, 1500);
+}
 
 function renderUserIptv() {
   buildUserPresetBar();
-  const all = [...iptvSaved, ...iptvImported, ...iptvPresetList, ...iptvLocal].filter(x => !x.kind || x.kind === 'قنوات');
-  const c = document.getElementById('iptvUserContainer'), mw = document.getElementById('iptvMoreWrap');
+  const rb = document.getElementById('restoreDeadBtn');
+  if (rb) rb.classList.toggle('hidden', deadUrls.length === 0);
+
+  const rawAll = [...iptvSaved, ...iptvImported, ...iptvPresetList, ...iptvLocal].filter(x => !x.kind || x.kind === 'قنوات');
+  const seen = new Set();
+  const all = [];
+  for (const ch of rawAll) {
+    if (!ch || !ch.url || deadUrls.includes(ch.url)) continue;
+    const key = (ch.url || '').trim();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    all.push(ch);
+  }
+
+  const c = document.getElementById('iptvUserContainer'), mw = document.getElementById('iptvMoreWrap'), badge = document.getElementById('iptvCountBadge');
   if (!c) return;
   if (!all.length) {
     document.getElementById('userIptvGroups').innerHTML = '';
     if (mw) mw.classList.add('hidden');
+    if (badge) badge.innerText = '0 📺';
     c.className = 'text-center py-8 text-blue-300 text-xs col-span-full';
-    c.innerHTML = 'اختر سيرفراً من الأعلى (مثل 🇸🇦 العربية أو ⚽ رياضة).';
+    c.innerHTML = 'اختر سيرفراً من الأعلى (مثل 🇸🇦 العربية أو 🌍 Free-TV أو 🌐 كل العالم).';
     return;
   }
   const cleanGrp = g => (!g || g.toUpperCase() === 'IPTV') ? tr('ch') : g;
-  userIptvGroupsArr = [tr('all'), ...new Set(all.map(x => cleanGrp(x.group)))].slice(0, 40);
+  userIptvGroupsArr = [tr('all'), ...new Set(all.map(x => cleanGrp(x.group)))].slice(0, 60);
   if (!userIptvGroupsArr.includes(userIptvGroup)) userIptvGroup = tr('all');
   document.getElementById('userIptvGroups').innerHTML = userIptvGroupsArr.map((g, idx) => {
     const cls = userIptvGroup === g ? 'bg-yellow-400 text-black' : 'bg-[#121833] text-blue-200 border border-blue-800/60';
@@ -92,6 +217,7 @@ function renderUserIptv() {
     const g = cleanGrp(x.group), num = String(idx + 1).padStart(3, '0');
     return (userIptvGroup === tr('all') || g === userIptvGroup) && ((x.name || '').toLowerCase().includes(q) || g.toLowerCase().includes(q) || num.includes(q));
   });
+  if (badge) badge.innerText = renderedUserIptv.length + ' 📺';
   c.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5';
   c.innerHTML = renderedUserIptv.slice(0, iptvMaxShow).map((ch, i) => {
     const img = ch.logo ? '<img loading="lazy" src="' + escapeHtml(ch.logo) + '" onerror="this.style.display=\'none\'" class="max-h-14 max-w-full object-contain">' : '<span class="text-2xl">📺</span>';
@@ -272,6 +398,12 @@ if (db) {
   });
   db.collection('settings').doc('app').onSnapshot(doc => { if (doc.exists) { appSettings = doc.data(); saveCache('settings', appSettings); applyAppSettings(); } }, () => {});
 }
+
+const navIptvBtn = document.getElementById('nav-iptv');
+if (navIptvBtn) navIptvBtn.addEventListener('click', () => setTimeout(scheduleAutoCheck, 400));
+
+window.markUserChannelDead = markUserChannelDead;
+window.clearUserDeadUrls = clearUserDeadUrls;
 
 hydrateOfflineDB();
 applyLang();
