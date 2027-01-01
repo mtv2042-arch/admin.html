@@ -15,7 +15,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/legacy/umd/dash.all.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/legacy/umd/dash.all.min.js"></script>
   <style>
     body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #090d1a; color: #f8fafc; padding-bottom: 135px; margin: 0; }
     .hidden { display: none !important; }
@@ -84,7 +84,11 @@
 
     <section id="tab-iptv" class="hidden space-y-3">
       <div class="card-d p-2.5 space-y-2">
-        <input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="w-full bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
+        <div class="flex items-center gap-2">
+          <input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
+          <span id="iptvCountBadge" class="bg-blue-900/70 text-yellow-300 text-[10px] font-bold px-2.5 py-2 rounded-xl shrink-0">0 📺</span>
+          <button id="restoreDeadBtn" onclick="clearUserDeadUrls()" class="hidden bg-amber-600 text-black text-[10px] font-bold px-2 py-2 rounded-xl shrink-0" title="استعادة المخفية">🧹</button>
+        </div>
         <div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
         <p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p>
       </div>
@@ -205,6 +209,6 @@
       <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-base">🏷️</span><span data-t="a" class="text-[10px] font-semibold truncate max-w-full px-0.5">أفلييت</span></button>
     </div>
   </nav>
-  <script src="lang.js?v=39"></script><script src="u1.js?v=39"></script><script src="u2.js?v=39"></script><script src="u3.js?v=39"></script>
+  <script src="lang.js?v=46"></script><script src="u1.js?v=46"></script><script src="u2.js?v=46"></script><script src="u3.js?v=46"></script>
 </body>
 </html>
