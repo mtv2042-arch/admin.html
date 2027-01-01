@@ -1,4 +1,4 @@
-let rxOpen = false, extAudio = null, curMainTime = 0, curRawUrl = '', curIsStream = false, curSubUrl = '', subOn = true, videoFillCover = false, playerBarsHidden = false, curServerList = [], curServerIdx = 0;
+let rxOpen = false, extAudio = null, curMainTime = 0, curRawUrl = '', curIsStream = false, curSubUrl = '', subOn = true, videoFillCover = false, playerBarsHidden = false, curServerList = [], curServerIdx = 0, autoSkipStreak = 0, deadHandledForCur = false;
 
 function stopStream() {
   if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
@@ -14,6 +14,39 @@ function parseServerUrls(raw) {
     if (eq > 0 && !/^https?:/i.test(item.slice(0, eq))) return { label: item.slice(0, eq).trim(), url: item.slice(eq + 1).trim() };
     return { label: 'سيرفر ' + (i + 1), url: item };
   });
+}
+
+function handleDeadStream(failedUrl) {
+  if (deadHandledForCur || !navigator.onLine || !curIsStream || /^(blob:|data:)/i.test(failedUrl || '')) return;
+  if (curServerList.length > 1 && curServerIdx + 1 < curServerList.length) {
+    changePlayerServer(curServerIdx + 1);
+    return;
+  }
+  deadHandledForCur = true;
+  const ch = (activeIptvIdx >= 0 && renderedUserIptv[activeIptvIdx]) ? renderedUserIptv[activeIptvIdx] : null;
+  if (!ch) return;
+  if (typeof window.markUserChannelDead === 'function') {
+    window.markUserChannelDead(ch.url);
+  } else {
+    try {
+      const key = 'livetv_dead_urls', arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!arr.includes(ch.url)) { arr.push(ch.url); localStorage.setItem(key, JSON.stringify(arr.slice(-2000))); }
+      const rb = document.getElementById('restoreDeadBtn');
+      if (rb) rb.classList.remove('hidden');
+    } catch(e) {}
+  }
+  const nameEl = document.getElementById('playerChName');
+  if (nameEl) nameEl.innerText = '❌ معطلة: ' + (ch.name || '') + ' (تمت إزالتها)';
+  if (autoSkipStreak < 4 && renderedUserIptv.length > 0) {
+    autoSkipStreak++;
+    setTimeout(() => {
+      const modal = document.getElementById('playerModal');
+      if (modal && !modal.classList.contains('hidden') && renderedUserIptv.length > 0) {
+        const nextIdx = activeIptvIdx < renderedUserIptv.length ? activeIptvIdx : 0;
+        switchPlayerCh(nextIdx, true);
+      }
+    }, 900);
+  }
 }
 
 function ensureExtraBtns() {
@@ -77,7 +110,7 @@ function togglePlayerBars() {
 }
 
 function attachVideo(box, rawUrl, isStream, subUrl, seekSec) {
-  let url = safeUrl(rawUrl); curRawUrl = url; curIsStream = !!isStream; curSubUrl = subUrl || ''; stopStream();
+  let url = safeUrl(rawUrl); curRawUrl = url; curIsStream = !!isStream; curSubUrl = subUrl || ''; deadHandledForCur = false; stopStream();
   if (/dropbox\.com/i.test(url)) url = url.replace(/([?&])dl=0/i, '$1raw=1');
   const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/);
   const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/), dm = url.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
@@ -93,18 +126,28 @@ function attachVideo(box, rawUrl, isStream, subUrl, seekSec) {
   else if (/\.mpd(\?|$)/i.test(url) && window.dashjs) {
     box.innerHTML = '<video id="vDash" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline crossorigin="anonymous"></video>';
     const v = box.firstChild;
+    v.onplaying = () => { autoSkipStreak = 0; };
+    v.onerror = () => handleDeadStream(url);
     dashInst = dashjs.MediaPlayer().create();
     dashInst.initialize(v, url, true);
+    if (dashjs.MediaPlayer.events && dashjs.MediaPlayer.events.ERROR) {
+      dashInst.on(dashjs.MediaPlayer.events.ERROR, () => handleDeadStream(url));
+    }
     attachSubtitles(v, curSubUrl);
   } else if ((/\.(ts|flv)(\?|$)/i.test(url) || /output=(ts|mpegts)/i.test(url)) && window.mpegts && mpegts.isSupported()) {
     box.innerHTML = '<video id="vMd" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline crossorigin="anonymous"></video>';
     const v = box.firstChild;
+    v.onplaying = () => { autoSkipStreak = 0; };
+    v.onerror = () => handleDeadStream(url);
     mtsInst = mpegts.createPlayer({ type: /\.flv(\?|$)/i.test(url) ? 'flv' : 'mpegts', isLive: true, url: url });
+    if (mpegts.Events && mpegts.Events.ERROR) mtsInst.on(mpegts.Events.ERROR, () => handleDeadStream(url));
     mtsInst.attachMediaElement(v); mtsInst.load(); mtsInst.play();
     attachSubtitles(v, curSubUrl);
   } else if ((/\.m3u8(\?|$)/i.test(url) || (isStream && !/^(blob:|data:)/i.test(url) && !/\.(mp4|webm|ogg|mov|m4v|mkv|3gp|mp3|wav)(\?|$)/i.test(url))) && window.Hls && Hls.isSupported()) {
     box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline crossorigin="anonymous"></video>';
     const v = box.firstChild;
+    let hlsRecovered = false;
+    v.onplaying = () => { autoSkipStreak = 0; };
     hlsInst = new Hls({ enableWorker: true });
     hlsInst.loadSource(url); hlsInst.attachMedia(v);
     hlsInst.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -115,18 +158,29 @@ function attachVideo(box, rawUrl, isStream, subUrl, seekSec) {
       }
     });
     hlsInst.on(Hls.Events.ERROR, (ev, data) => {
-      if (data.fatal) {
-        if (curServerList.length > 1 && curServerIdx + 1 < curServerList.length) {
-          changePlayerServer(curServerIdx + 1);
-        } else {
-          v.src = url; v.play().catch(() => {});
-        }
+      if (!data || !data.fatal) return;
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !hlsRecovered) {
+        hlsRecovered = true;
+        try { hlsInst.recoverMediaError(); return; } catch(e) {}
+      }
+      if (curServerList.length > 1 && curServerIdx + 1 < curServerList.length) {
+        changePlayerServer(curServerIdx + 1);
+        return;
+      }
+      if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) {
+        v.onerror = () => handleDeadStream(url);
+        v.src = url; v.play().catch(() => {});
+      } else {
+        handleDeadStream(url);
       }
     });
     attachSubtitles(v, curSubUrl);
   } else if (/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(url) || /^(blob:|data:)/i.test(url) || /dropbox\.com.*raw=1/i.test(url) || isStream) {
     box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" src="' + escapeHtml(url) + '" controls autoplay playsinline crossorigin="anonymous"></video>';
-    const v = box.firstChild; if (seekSec > 0) v.onloadedmetadata = () => { v.currentTime = seekSec; };
+    const v = box.firstChild;
+    v.onplaying = () => { autoSkipStreak = 0; };
+    v.onerror = () => handleDeadStream(url);
+    if (seekSec > 0) v.onloadedmetadata = () => { v.currentTime = seekSec; };
     attachSubtitles(v, curSubUrl);
   } else box.innerHTML = '<iframe class="w-full h-full bg-black" src="' + escapeHtml(url) + '" frameborder="0" allowfullscreen></iframe>';
 }
@@ -183,6 +237,7 @@ function togglePlayerRx() { rxOpen = !rxOpen; syncRxLayout(rxOpen); }
 
 function openPlayer(rawUrl, title, isStream, iptvIdx, audioRaw, subUrl) {
   if (window.pauseRadio) pauseRadio();
+  autoSkipStreak = 0;
   ensureExtraBtns(); triggerPlayerAd();
   const isCh = (iptvIdx !== undefined && iptvIdx >= 0);
   document.getElementById('prevChBtn').classList.toggle('hidden', !isCh);
@@ -230,7 +285,8 @@ function renderPlayerStrip() {
   }).join('');
 }
 
-function switchPlayerCh(idx) {
+function switchPlayerCh(idx, isAutoSkip) {
+  if (!isAutoSkip) autoSkipStreak = 0;
   const ch = renderedUserIptv[idx]; if (!ch) return; activeIptvIdx = idx; chSwitchAdCount++; if (chSwitchAdCount % 5 === 0) triggerPlayerAd();
   document.getElementById('playerChName').innerText = 'CH ' + String(idx + 1).padStart(3, '0') + ' • ' + ch.name;
   curServerList = parseServerUrls(ch.url); curServerIdx = 0;
