@@ -1,10 +1,12 @@
-let rxOpen = false, extAudio = null, curMainTime = 0, curRawUrl = '', curIsStream = false, curSubUrl = '', subOn = true, videoFillCover = false, playerBarsHidden = false, curServerList = [], curServerIdx = 0, autoSkipStreak = 0, deadHandledForCur = false;
+let rxOpen = false, extAudio = null, extAudioHls = null, curMainTime = 0, curRawUrl = '', curIsStream = false, curSubUrl = '', subOn = true, videoFillCover = false, playerBarsHidden = false, curServerList = [], curServerIdx = 0, autoSkipStreak = 0, deadHandledForCur = false, curMediaTitle = 'LIVE TV', curMatchId = '', curAudiosList = [];
 
 function stopStream() {
   if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
   if (mtsInst) { mtsInst.destroy(); mtsInst = null; }
   if (dashInst) { try { dashInst.reset(); } catch(e) {} dashInst = null; }
+  if (extAudioHls) { extAudioHls.destroy(); extAudioHls = null; }
   if (extAudio) { extAudio.pause(); extAudio.src = ''; extAudio = null; }
+  const mb = document.getElementById('muteBtn'); if (mb) mb.innerText = '🔊';
 }
 
 function parseServerUrls(raw) {
@@ -18,23 +20,11 @@ function parseServerUrls(raw) {
 
 function handleDeadStream(failedUrl) {
   if (deadHandledForCur || !navigator.onLine || !curIsStream || /^(blob:|data:)/i.test(failedUrl || '')) return;
-  if (curServerList.length > 1 && curServerIdx + 1 < curServerList.length) {
-    changePlayerServer(curServerIdx + 1);
-    return;
-  }
+  if (curServerList.length > 1 && curServerIdx + 1 < curServerList.length) { changePlayerServer(curServerIdx + 1); return; }
   deadHandledForCur = true;
   const ch = (activeIptvIdx >= 0 && renderedUserIptv[activeIptvIdx]) ? renderedUserIptv[activeIptvIdx] : null;
   if (!ch) return;
-  if (typeof window.markUserChannelDead === 'function') {
-    window.markUserChannelDead(ch.url);
-  } else {
-    try {
-      const key = 'livetv_dead_urls', arr = JSON.parse(localStorage.getItem(key) || '[]');
-      if (!arr.includes(ch.url)) { arr.push(ch.url); localStorage.setItem(key, JSON.stringify(arr.slice(-2000))); }
-      const rb = document.getElementById('restoreDeadBtn');
-      if (rb) rb.classList.remove('hidden');
-    } catch(e) {}
-  }
+  if (typeof window.markUserChannelDead === 'function') window.markUserChannelDead(ch.url);
   const nameEl = document.getElementById('playerChName');
   if (nameEl) nameEl.innerText = '❌ معطلة: ' + (ch.name || '') + ' (تمت إزالتها)';
   if (autoSkipStreak < 4 && renderedUserIptv.length > 0) {
@@ -42,8 +32,7 @@ function handleDeadStream(failedUrl) {
     setTimeout(() => {
       const modal = document.getElementById('playerModal');
       if (modal && !modal.classList.contains('hidden') && renderedUserIptv.length > 0) {
-        const nextIdx = activeIptvIdx < renderedUserIptv.length ? activeIptvIdx : 0;
-        switchPlayerCh(nextIdx, true);
+        switchPlayerCh(activeIptvIdx < renderedUserIptv.length ? activeIptvIdx : 0, true);
       }
     }, 900);
   }
@@ -89,22 +78,24 @@ function toggleSubtitles() {
   if (sb) sb.style.opacity = subOn ? '1' : '0.45';
 }
 
+function togglePlayerMute() {
+  const v = document.querySelector('#playerContainer video, #playerContainer audio');
+  const btn = document.getElementById('muteBtn');
+  if (extAudio) { extAudio.muted = !extAudio.muted; if (btn) btn.innerText = extAudio.muted ? '🔇' : '🔊'; return; }
+  if (v) { v.muted = !v.muted; if (btn) btn.innerText = v.muted ? '🔇' : '🔊'; }
+}
+
 function applyVideoFitClass() {
   const v = document.querySelector('#playerContainer video');
-  if (v) {
-    v.classList.toggle('video-cover', videoFillCover);
-    v.classList.toggle('video-contain', !videoFillCover);
-  }
-  const fb = document.getElementById('fitBtn');
-  if (fb) fb.innerText = videoFillCover ? '⤡' : '⤢';
+  if (v) { v.classList.toggle('video-cover', videoFillCover); v.classList.toggle('video-contain', !videoFillCover); }
+  const fb = document.getElementById('fitBtn'); if (fb) fb.innerText = videoFillCover ? '⤡' : '⤢';
 }
 
 function toggleVideoFit() { videoFillCover = !videoFillCover; applyVideoFitClass(); }
 
 function togglePlayerBars() {
   playerBarsHidden = !playerBarsHidden;
-  const btm = document.getElementById('playerBottomBar');
-  const showBtn = document.getElementById('showBarsBtn');
+  const btm = document.getElementById('playerBottomBar'), showBtn = document.getElementById('showBarsBtn');
   if (btm) btm.classList.toggle('hidden', playerBarsHidden);
   if (showBtn) showBtn.classList.toggle('hidden', !playerBarsHidden);
 }
@@ -123,33 +114,38 @@ function attachVideo(box, rawUrl, isStream, subUrl, seekSec) {
   else if (tt) box.innerHTML = '<iframe class="w-full h-full bg-black" src="https://www.tiktok.com/embed/v2/' + tt[1] + '" frameborder="0" allowfullscreen></iframe>';
   else if (/facebook\.com|fb\.watch|fb\.com/i.test(url)) box.innerHTML = '<iframe class="w-full h-full bg-black" src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&autoplay=1" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>';
   else if (gd) box.innerHTML = '<iframe class="w-full h-full bg-black" src="https://drive.google.com/file/d/' + gd[1] + '/preview" frameborder="0" allowfullscreen></iframe>';
-  else if (/\.mpd(\?|$)/i.test(url) && window.dashjs) {
+  else if (/\.(mp3|aac|m4a|wav|ogg|flac|opus)(\?|$)/i.test(url)) {
+    box.innerHTML = '<div class="w-full h-full bg-black flex flex-col items-center justify-center p-6 space-y-5 text-center"><div class="w-24 h-24 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-5xl">🎵</div><p class="text-sm font-bold text-yellow-300 max-w-sm truncate">' + escapeHtml(curMediaTitle) + '</p><audio class="w-full max-w-md" src="' + escapeHtml(url) + '" controls autoplay playsinline></audio></div>';
+    const a = box.querySelector('audio');
+    if (a) { a.onplaying = () => { autoSkipStreak = 0; }; a.onerror = () => handleDeadStream(url); }
+  } else if (/\.mpd(\?|$)/i.test(url) && window.dashjs) {
     box.innerHTML = '<video id="vDash" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline crossorigin="anonymous"></video>';
-    const v = box.firstChild;
-    v.onplaying = () => { autoSkipStreak = 0; };
-    v.onerror = () => handleDeadStream(url);
-    dashInst = dashjs.MediaPlayer().create();
-    dashInst.initialize(v, url, true);
-    if (dashjs.MediaPlayer.events && dashjs.MediaPlayer.events.ERROR) {
-      dashInst.on(dashjs.MediaPlayer.events.ERROR, () => handleDeadStream(url));
+    const v = box.firstChild; v.onplaying = () => { autoSkipStreak = 0; }; v.onerror = () => handleDeadStream(url);
+    dashInst = dashjs.MediaPlayer().create(); dashInst.initialize(v, url, true);
+    if (dashjs.MediaPlayer.events && dashjs.MediaPlayer.events.ERROR) dashInst.on(dashjs.MediaPlayer.events.ERROR, () => handleDeadStream(url));
+    if (dashjs.MediaPlayer.events && dashjs.MediaPlayer.events.STREAM_INITIALIZED) {
+      dashInst.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => {
+        try {
+          const tracks = dashInst.getTracksFor('audio') || [];
+          const aSel = document.getElementById('audioSelect');
+          if (aSel && tracks.length > 1) {
+            aSel.innerHTML = tracks.map((t, i) => '<option value="dash:' + i + '">🔊 ' + escapeHtml(t.lang || ('صوت ' + (i + 1))) + '</option>').join('');
+            aSel.classList.remove('hidden');
+          }
+        } catch(e) {}
+      });
     }
     attachSubtitles(v, curSubUrl);
   } else if ((/\.(ts|flv)(\?|$)/i.test(url) || /output=(ts|mpegts)/i.test(url)) && window.mpegts && mpegts.isSupported()) {
     box.innerHTML = '<video id="vMd" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline crossorigin="anonymous"></video>';
-    const v = box.firstChild;
-    v.onplaying = () => { autoSkipStreak = 0; };
-    v.onerror = () => handleDeadStream(url);
+    const v = box.firstChild; v.onplaying = () => { autoSkipStreak = 0; }; v.onerror = () => handleDeadStream(url);
     mtsInst = mpegts.createPlayer({ type: /\.flv(\?|$)/i.test(url) ? 'flv' : 'mpegts', isLive: true, url: url });
     if (mpegts.Events && mpegts.Events.ERROR) mtsInst.on(mpegts.Events.ERROR, () => handleDeadStream(url));
-    mtsInst.attachMediaElement(v); mtsInst.load(); mtsInst.play();
-    attachSubtitles(v, curSubUrl);
-  } else if ((/\.m3u8(\?|$)/i.test(url) || (isStream && !/^(blob:|data:)/i.test(url) && !/\.(mp4|webm|ogg|mov|m4v|mkv|3gp|mp3|wav)(\?|$)/i.test(url))) && window.Hls && Hls.isSupported()) {
+    mtsInst.attachMediaElement(v); mtsInst.load(); mtsInst.play(); attachSubtitles(v, curSubUrl);
+  } else if ((/\.m3u8(\?|$)/i.test(url) || (isStream && !/^(blob:|data:)/i.test(url) && !/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(url))) && window.Hls && Hls.isSupported()) {
     box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline crossorigin="anonymous"></video>';
-    const v = box.firstChild;
-    let hlsRecovered = false;
-    v.onplaying = () => { autoSkipStreak = 0; };
-    hlsInst = new Hls({ enableWorker: true });
-    hlsInst.loadSource(url); hlsInst.attachMedia(v);
+    const v = box.firstChild; let hlsRecovered = false; v.onplaying = () => { autoSkipStreak = 0; };
+    hlsInst = new Hls({ enableWorker: true }); hlsInst.loadSource(url); hlsInst.attachMedia(v);
     hlsInst.on(Hls.Events.MANIFEST_PARSED, () => {
       v.play().catch(() => {});
       if (hlsInst.audioTracks && hlsInst.audioTracks.length > 1) {
@@ -159,27 +155,15 @@ function attachVideo(box, rawUrl, isStream, subUrl, seekSec) {
     });
     hlsInst.on(Hls.Events.ERROR, (ev, data) => {
       if (!data || !data.fatal) return;
-      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !hlsRecovered) {
-        hlsRecovered = true;
-        try { hlsInst.recoverMediaError(); return; } catch(e) {}
-      }
-      if (curServerList.length > 1 && curServerIdx + 1 < curServerList.length) {
-        changePlayerServer(curServerIdx + 1);
-        return;
-      }
-      if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) {
-        v.onerror = () => handleDeadStream(url);
-        v.src = url; v.play().catch(() => {});
-      } else {
-        handleDeadStream(url);
-      }
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !hlsRecovered) { hlsRecovered = true; try { hlsInst.recoverMediaError(); return; } catch(e) {} }
+      if (curServerList.length > 1 && curServerIdx + 1 < curServerList.length) { changePlayerServer(curServerIdx + 1); return; }
+      if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) { v.onerror = () => handleDeadStream(url); v.src = url; v.play().catch(() => {}); }
+      else handleDeadStream(url);
     });
     attachSubtitles(v, curSubUrl);
-  } else if (/\.(mp4|webm|ogg|mov|m4v|mkv|3gp)(\?|$)/i.test(url) || /^(blob:|data:)/i.test(url) || /dropbox\.com.*raw=1/i.test(url) || isStream) {
+  } else if (/\.(mp4|webm|mov|m4v|mkv|3gp)(\?|$)/i.test(url) || /^(blob:|data:)/i.test(url) || /dropbox\.com.*raw=1/i.test(url) || isStream) {
     box.innerHTML = '<video class="w-full h-full bg-black ' + fitCls + '" src="' + escapeHtml(url) + '" controls autoplay playsinline crossorigin="anonymous"></video>';
-    const v = box.firstChild;
-    v.onplaying = () => { autoSkipStreak = 0; };
-    v.onerror = () => handleDeadStream(url);
+    const v = box.firstChild; v.onplaying = () => { autoSkipStreak = 0; }; v.onerror = () => handleDeadStream(url);
     if (seekSec > 0) v.onloadedmetadata = () => { v.currentTime = seekSec; };
     attachSubtitles(v, curSubUrl);
   } else box.innerHTML = '<iframe class="w-full h-full bg-black" src="' + escapeHtml(url) + '" frameborder="0" allowfullscreen></iframe>';
@@ -196,88 +180,161 @@ function parseAudioList(raw) {
 function changeAudioTrack(val) {
   const v = document.querySelector('#playerContainer video');
   if (val.startsWith('hls:') && hlsInst) { hlsInst.audioTrack = parseInt(val.slice(4), 10); return; }
-  if (extAudio) { extAudio.pause(); extAudio = null; }
+  if (val.startsWith('dash:') && dashInst) { try { const tracks = dashInst.getTracksFor('audio') || []; const tk = tracks[parseInt(val.slice(5), 10)]; if (tk) dashInst.setCurrentTrack(tk); } catch(e) {} return; }
+  if (extAudioHls) { extAudioHls.destroy(); extAudioHls = null; }
+  if (extAudio) { extAudio.pause(); extAudio.src = ''; extAudio = null; }
   if (val === '__main__') { if (v) v.muted = false; attachVideo(document.getElementById('playerContainer'), curRawUrl, curIsStream, curSubUrl, v ? v.currentTime : 0); return; }
-  if (/\.(mp3|m4a|aac|ogg|wav)(\?|$)/i.test(val) && v) {
-    v.muted = true; extAudio = new Audio(safeUrl(val)); extAudio.currentTime = v.currentTime || 0; extAudio.play().catch(() => {});
-    v.onpause = () => extAudio && extAudio.pause(); v.onplay = () => extAudio && extAudio.play(); v.onseeked = () => { if (extAudio) extAudio.currentTime = v.currentTime; };
+  const cleanA = safeUrl(val);
+  if (v && (/\.(mp3|m4a|aac|ogg|wav|flac|opus)(\?|$)/i.test(cleanA) || /^(blob:|data:)/i.test(cleanA) || /\.m3u8(\?|$)/i.test(cleanA))) {
+    v.muted = true;
+    extAudio = new Audio();
+    if (/\.m3u8(\?|$)/i.test(cleanA) && window.Hls && Hls.isSupported()) {
+      extAudioHls = new Hls(); extAudioHls.loadSource(cleanA); extAudioHls.attachMedia(extAudio);
+      extAudioHls.on(Hls.Events.MANIFEST_PARSED, () => extAudio.play().catch(() => {}));
+    } else {
+      extAudio.src = cleanA;
+      try { if (!curIsStream && v.currentTime) extAudio.currentTime = v.currentTime; } catch(e) {}
+      extAudio.play().catch(() => {});
+    }
+    v.onpause = () => extAudio && extAudio.pause();
+    v.onplay = () => extAudio && extAudio.play().catch(() => {});
+    v.onseeked = () => { try { if (extAudio && !curIsStream) extAudio.currentTime = v.currentTime; } catch(e) {} };
+    const mb = document.getElementById('muteBtn'); if (mb) mb.innerText = '🔊';
   } else { attachVideo(document.getElementById('playerContainer'), val, curIsStream, curSubUrl, v ? v.currentTime : 0); }
 }
 
+function openPlayerAudioModal() {
+  const box = document.getElementById('audioModalTracks');
+  if (box) {
+    let html = '';
+    if (hlsInst && hlsInst.audioTracks && hlsInst.audioTracks.length) {
+      html += hlsInst.audioTracks.map((t, i) => '<button onclick="changeAudioTrack(\'hls:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.name || t.lang || ('صوت ' + (i + 1))) + '</button>').join('');
+    }
+    if (curAudiosList.length) {
+      html += curAudiosList.map(a => '<button onclick="changeAudioTrack(\'' + escapeHtml(a.url) + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-purple-700 px-3 py-2 rounded-xl text-xs font-bold">🎵 ' + escapeHtml(a.label) + '</button>').join('');
+    }
+    box.innerHTML = html || '<p class="text-[11px] text-blue-300 text-center">أضف رابط صوت أو ملفاً من هاتفك بالأسفل.</p>';
+  }
+  document.getElementById('audioModal').classList.remove('hidden');
+}
+
+function applyCustomAudioUrl() {
+  const u = (document.getElementById('customAudioUrl').value || '').trim(); if (!u) return;
+  changeAudioTrack(u);
+  document.getElementById('audioModal').classList.add('hidden');
+}
+function applyCustomAudioFile(e) {
+  const f = e.target.files[0]; if (!f) return;
+  changeAudioTrack(URL.createObjectURL(f));
+  document.getElementById('audioModal').classList.add('hidden');
+  e.target.value = '';
+}
+function restoreMainAudio() {
+  if (extAudioHls) { extAudioHls.destroy(); extAudioHls = null; }
+  if (extAudio) { extAudio.pause(); extAudio.src = ''; extAudio = null; }
+  const v = document.querySelector('#playerContainer video'); if (v) v.muted = false;
+  const mb = document.getElementById('muteBtn'); if (mb) mb.innerText = '🔊';
+  document.getElementById('audioModal').classList.add('hidden');
+}
+
+// ==================== مشاركة المباريات والبث مع التلفاز ====================
+function openTvShareModal(rawUrl, title, matchId) {
+  const firstUrl = safeUrl(parseServerUrls(rawUrl)[0] ? parseServerUrls(rawUrl)[0].url : rawUrl);
+  const base = location.origin + location.pathname;
+  const pageUrl = matchId ? (base + '?match=' + encodeURIComponent(matchId)) : ((appSettings && rawUrl === appSettings.liveUrl) ? (base + '?live=1') : firstUrl);
+  document.getElementById('tvShareTitle').innerText = title || 'LIVE TV';
+  document.getElementById('tvPageInput').value = pageUrl;
+  document.getElementById('tvStreamInput').value = firstUrl;
+  const st = document.getElementById('tvShareStat'); if (st) st.classList.add('hidden');
+  document.getElementById('tvShareModal').classList.remove('hidden');
+}
+
+async function triggerBrowserCast() {
+  const st = document.getElementById('tvShareStat');
+  const v = document.querySelector('#playerContainer video');
+  const pageUrl = document.getElementById('tvPageInput').value;
+  if (v && v.remote && typeof v.remote.prompt === 'function') {
+    try { await v.remote.prompt(); return; } catch(e) {}
+  }
+  if (window.PresentationRequest && pageUrl) {
+    try { const req = new PresentationRequest([pageUrl]); await req.start(); return; } catch(e) {}
+  }
+  if (st) { st.classList.remove('hidden'); st.innerText = '💡 استخدم «📲 إرسال لتطبيقات التلفاز» أو انسخ رابط التلفاز وافتحه في متصفح الشاشة.'; }
+}
+
+async function shareTvNative() {
+  const title = document.getElementById('tvShareTitle').innerText || 'LIVE TV';
+  const pageUrl = document.getElementById('tvPageInput').value;
+  const streamUrl = document.getElementById('tvStreamInput').value;
+  if (navigator.share) {
+    try { await navigator.share({ title, text: '📺 ' + title + '\nرابط البث: ' + streamUrl, url: pageUrl }); return; } catch(e) {}
+  }
+  copyTvText('tvPageInput');
+}
+
+function copyTvText(id) {
+  const el = document.getElementById(id), st = document.getElementById('tvShareStat'); if (!el) return;
+  el.select(); el.setSelectionRange(0, 99999);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).catch(() => {});
+  else try { document.execCommand('copy'); } catch(e) {}
+  if (st) { st.classList.remove('hidden'); st.innerText = '✅ تم نسخ الرابط! الصقه في متصفح التلفاز أو تطبيق البث.'; }
+}
+
+function castCurrentToTv() { openTvShareModal(curRawUrl, curMediaTitle, curMatchId); }
+function castLiveToTv() { if (appSettings && appSettings.liveUrl) openTvShareModal(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', ''); }
+function castMatchToTv(id) { const m = matchesList.find(x => x.id === id); if (m) openTvShareModal(m.link || '', m.team1 + ' - ' + m.team2, m.id); }
+
 function changePlayerServer(idx) {
-  idx = parseInt(idx, 10);
-  if (!curServerList[idx]) return;
-  curServerIdx = idx;
-  const sSel = document.getElementById('serverSelect');
-  if (sSel) sSel.value = String(idx);
+  idx = parseInt(idx, 10); if (!curServerList[idx]) return;
+  curServerIdx = idx; const sSel = document.getElementById('serverSelect'); if (sSel) sSel.value = String(idx);
   attachVideo(document.getElementById('playerContainer'), curServerList[idx].url, curIsStream, curSubUrl, 0);
 }
 
 function triggerPlayerAd() { if (appSettings && appSettings.adsEnabled && window.AndroidAds && window.LIVETV_ADMOB) { try { if (window.AndroidAds.showInterstitial && window.LIVETV_ADMOB.interstitialId) window.AndroidAds.showInterstitial(window.LIVETV_ADMOB.interstitialId); } catch(e) {} } }
-function openLivePlayer() { if (appSettings && appSettings.liveUrl) openPlayer(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', false, -1); }
-function openMediaIdx(idx) { const m = renderedMedia[idx]; if (m) openPlayer(m.link, m.title, !!m.fromIptv, -1, m.audioTracks, m.subUrl); }
-function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) openPlayer(m.link, m.team1 + ' - ' + m.team2, false, -1, m.audio2 ? ('صوت 2=' + m.audio2) : '', m.subUrl); }
-function openIptvUser(idx) { const ch = renderedUserIptv[idx]; if (ch) openPlayer(ch.url, ch.name, true, idx); }
+function openLivePlayer() { if (appSettings && appSettings.liveUrl) { curMatchId = ''; openPlayer(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', false, -1); } }
+function openMediaIdx(idx) { const m = renderedMedia[idx]; if (m) { curMatchId = ''; openPlayer(m.link, m.title, !!m.fromIptv, -1, m.audioTracks, m.subUrl); } }
+function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) { curMatchId = m.id; openPlayer(m.link, m.team1 + ' - ' + m.team2, false, -1, m.audio2 ? ('صوت 2=' + m.audio2) : '', m.subUrl); } }
+function openIptvUser(idx) { const ch = renderedUserIptv[idx]; if (ch) { curMatchId = ''; openPlayer(ch.url, ch.name, true, idx, ch.audioTracks || ''); } }
 
-function playLocalOfflineFile(e) {
-  const f = e.target.files[0]; if (!f) return;
-  const blobUrl = URL.createObjectURL(f);
-  if (/\.(mp3|aac|ogg|m4a|wav|flac)(\?|$)/i.test(f.name) || /^audio\//i.test(f.type)) {
-    if (window.playDirectRadioUrl) playDirectRadioUrl(blobUrl, f.name, 'ملف محلي أوفلاين');
-  } else {
-    openPlayer(blobUrl, f.name, false, -1);
-  }
-  e.target.value = '';
-}
-
-function syncRxLayout(show) {
-  document.getElementById('playerRxPanel').classList.toggle('hidden', !show);
-}
+function syncRxLayout(show) { document.getElementById('playerRxPanel').classList.toggle('hidden', !show); }
 function togglePlayerRx() { rxOpen = !rxOpen; syncRxLayout(rxOpen); }
 
 function openPlayer(rawUrl, title, isStream, iptvIdx, audioRaw, subUrl) {
   if (window.pauseRadio) pauseRadio();
-  autoSkipStreak = 0;
+  autoSkipStreak = 0; curMediaTitle = title || 'LIVE TV';
   ensureExtraBtns(); triggerPlayerAd();
   const isCh = (iptvIdx !== undefined && iptvIdx >= 0);
   document.getElementById('prevChBtn').classList.toggle('hidden', !isCh);
   document.getElementById('nextChBtn').classList.toggle('hidden', !isCh);
   document.getElementById('toggleRxBtn').classList.toggle('hidden', !isCh);
-  rxOpen = false; syncRxLayout(false);
-  playerBarsHidden = false;
+  rxOpen = false; syncRxLayout(false); playerBarsHidden = false;
   document.getElementById('playerBottomBar').classList.remove('hidden');
   document.getElementById('showBarsBtn').classList.add('hidden');
 
   if (isCh) { activeIptvIdx = iptvIdx; document.getElementById('playerChName').innerText = 'CH ' + String(iptvIdx + 1).padStart(3, '0') + ' • ' + title; renderPlayerStrip(); }
   else document.getElementById('playerChName').innerText = title || 'LIVE TV';
 
-  curServerList = parseServerUrls(rawUrl);
-  curServerIdx = 0;
+  curServerList = parseServerUrls(rawUrl); curServerIdx = 0;
   const sSel = document.getElementById('serverSelect');
   if (sSel) {
-    if (curServerList.length > 1) {
-      sSel.innerHTML = curServerList.map((s, i) => '<option value="' + i + '">📡 ' + escapeHtml(s.label) + '</option>').join('');
-      sSel.classList.remove('hidden');
-    } else { sSel.innerHTML = ''; sSel.classList.add('hidden'); }
+    if (curServerList.length > 1) { sSel.innerHTML = curServerList.map((s, i) => '<option value="' + i + '">📡 ' + escapeHtml(s.label) + '</option>').join(''); sSel.classList.remove('hidden'); }
+    else { sSel.innerHTML = ''; sSel.classList.add('hidden'); }
   }
 
-  const aSel = document.getElementById('audioSelect'), audios = parseAudioList(audioRaw);
+  curAudiosList = parseAudioList(audioRaw);
+  const aSel = document.getElementById('audioSelect');
   if (aSel) {
-    if (audios.length) {
-      aSel.innerHTML = '<option value="__main__">🔊 الرئيسي</option>' + audios.map(a => '<option value="' + escapeHtml(a.url) + '">🔊 ' + escapeHtml(a.label) + '</option>').join('');
-      aSel.classList.remove('hidden');
-    } else { aSel.innerHTML = ''; aSel.classList.add('hidden'); }
+    if (curAudiosList.length) { aSel.innerHTML = '<option value="__main__">🔊 الرئيسي</option>' + curAudiosList.map(a => '<option value="' + escapeHtml(a.url) + '">🔊 ' + escapeHtml(a.label) + '</option>').join(''); aSel.classList.remove('hidden'); }
+    else { aSel.innerHTML = ''; aSel.classList.add('hidden'); }
   }
 
-  const firstPlayUrl = curServerList.length ? curServerList[0].url : rawUrl;
-  attachVideo(document.getElementById('playerContainer'), firstPlayUrl, isStream, subUrl, 0);
+  attachVideo(document.getElementById('playerContainer'), curServerList.length ? curServerList[0].url : rawUrl, isStream, subUrl, 0);
   document.getElementById('playerModal').classList.remove('hidden');
 }
 
 function renderPlayerStrip() {
   const q = (document.getElementById('pChSearch').value || '').toLowerCase();
-  const list = renderedUserIptv.slice(0, 400);
-  document.getElementById('playerChStrip').innerHTML = list.map((ch, i) => {
+  document.getElementById('playerChStrip').innerHTML = renderedUserIptv.slice(0, 400).map((ch, i) => {
     const num = String(i + 1).padStart(3, '0'); if (q && !(ch.name || '').toLowerCase().includes(q) && !num.includes(q)) return '';
     const act = i === activeIptvIdx, rowCls = act ? 'bg-neutral-800 border-r-4 border-yellow-400 text-yellow-300' : 'bg-neutral-950 text-white border-r-4 border-transparent';
     const img = ch.logo ? '<img src="' + escapeHtml(ch.logo) + '" onerror="this.style.display=\'none\'" class="max-h-5 max-w-full object-contain">' : '<span class="text-[10px]">📺</span>';
@@ -287,7 +344,7 @@ function renderPlayerStrip() {
 
 function switchPlayerCh(idx, isAutoSkip) {
   if (!isAutoSkip) autoSkipStreak = 0;
-  const ch = renderedUserIptv[idx]; if (!ch) return; activeIptvIdx = idx; chSwitchAdCount++; if (chSwitchAdCount % 5 === 0) triggerPlayerAd();
+  const ch = renderedUserIptv[idx]; if (!ch) return; activeIptvIdx = idx; curMediaTitle = ch.name || 'LIVE TV'; curMatchId = ''; chSwitchAdCount++; if (chSwitchAdCount % 5 === 0) triggerPlayerAd();
   document.getElementById('playerChName').innerText = 'CH ' + String(idx + 1).padStart(3, '0') + ' • ' + ch.name;
   curServerList = parseServerUrls(ch.url); curServerIdx = 0;
   const sSel = document.getElementById('serverSelect');
@@ -303,10 +360,8 @@ function nextPlayerCh() { if (renderedUserIptv.length) switchPlayerCh((activeIpt
 function toggleExpandPlayer() { togglePlayerBars(); }
 function togglePlayerFull() {
   const box = document.getElementById('playerModalBox');
-  if (!document.fullscreenElement) {
-    if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-  } else document.exitFullscreen().catch(() => {});
+  if (!document.fullscreenElement) { if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }
+  else document.exitFullscreen().catch(() => {});
 }
 function closePlayer() {
   stopStream();
@@ -315,5 +370,5 @@ function closePlayer() {
   document.getElementById('playerModal').classList.add('hidden');
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closePlayer(); document.getElementById('updateModal').classList.add('hidden'); document.getElementById('langModal').classList.add('hidden'); }
+  if (e.key === 'Escape') { closePlayer(); document.getElementById('audioModal').classList.add('hidden'); document.getElementById('tvShareModal').classList.add('hidden'); document.getElementById('updateModal').classList.add('hidden'); document.getElementById('langModal').classList.add('hidden'); }
 });
