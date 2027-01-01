@@ -1,37 +1,36 @@
-window.onerror = function(m, u, l) {
+window.onerror = function() {
   var b = document.getElementById('offlineBanner');
   if (b && !navigator.onLine) b.classList.remove('hidden');
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
 const firebaseConfig = { apiKey: "AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI", authDomain: "ourika-shopping.firebaseapp.com", projectId: "ourika-shopping", storageBucket: "ourika-shopping.firebasestorage.app", messagingSenderId: "97880001234", appId: "1:97880001234:android:2076d4d4a6f49a9bb03b0b" };
-const APP_VERSION = "2.1";
+const APP_VERSION = "2.3";
 
 const IDB_NAME = 'livetv_offline_db', IDB_STORE = 'kv';
 function openIDB() {
   return new Promise((res, rej) => {
     if (!window.indexedDB) return rej();
+    let done = false;
+    const tm = setTimeout(() => { if (!done) { done = true; rej(); } }, 2500);
     const req = indexedDB.open(IDB_NAME, 1);
     req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(IDB_STORE)) e.target.result.createObjectStore(IDB_STORE); };
-    req.onsuccess = e => res(e.target.result);
-    req.onerror = () => rej();
+    req.onsuccess = e => { if (!done) { done = true; clearTimeout(tm); res(e.target.result); } };
+    req.onerror = () => { if (!done) { done = true; clearTimeout(tm); rej(); } };
+    req.onblocked = () => { if (!done) { done = true; clearTimeout(tm); rej(); } };
   });
 }
-function idbPut(k, v) {
-  openIDB().then(d => { const tx = d.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(v, k); }).catch(() => {});
-}
-function idbGet(k) {
-  return openIDB().then(d => new Promise(res => {
-    const req = d.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(k);
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => res(null);
-  })).catch(() => null);
-}
+function idbPut(k, v) { openIDB().then(d => { const tx = d.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(v, k); }).catch(() => {}); }
+function idbGet(k) { return openIDB().then(d => new Promise(res => { const req = d.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(k); req.onsuccess = () => res(req.result); req.onerror = () => res(null); })).catch(() => null); }
 
 function saveCache(k, v) {
   idbPut(k, v);
   try { localStorage.setItem('livetv_' + k, JSON.stringify(Array.isArray(v) ? v.slice(0, 600) : v)); } catch(e) {}
 }
 function loadCache(k, def) { try { const v = localStorage.getItem('livetv_' + k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+
+const urlParams = new URLSearchParams(window.location.search);
+let pendingMatchId = urlParams.get('match') || '',
+    pendingLiveAuto = urlParams.get('live') === '1';
 
 let db = null,
     mediaList = loadCache('media', []),
@@ -63,7 +62,7 @@ try {
   if (typeof firebase !== 'undefined') {
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    try { db.settings({ experimentalAutoDetectLongPolling: true }); } catch(se) {}
   }
 } catch(e) {}
 
@@ -109,6 +108,7 @@ function switchTab(tab) {
   if (st) st.classList.remove('hidden');
   if (nt) nt.className = "text-yellow-300 flex flex-col items-center";
   if (tab === 'radio' && !radioPublic.length && navigator.onLine && window.loadPublicRadios) loadPublicRadios(false);
+  if (tab === 'iptv' && navigator.onLine && window.scheduleAutoCheck) scheduleAutoCheck();
 }
 
 function setMediaType(tp) {
@@ -130,11 +130,10 @@ function applyAppSettings() {
   const liveOk = !!(appSettings.liveEnabled && appSettings.liveUrl);
   document.getElementById('liveNoticeBtn').classList.toggle('hidden', !liveOk); document.getElementById('liveBox').classList.toggle('hidden', !liveOk);
   if (liveOk) {
-    const firstLiveUrl = String(appSettings.liveUrl).split('||')[0].trim().replace(/^[^=]+=/, '');
     document.getElementById('liveTitle').innerText = appSettings.liveTitle || "البث المباشر";
-    document.getElementById('liveWatchBtn').href = safeUrl(firstLiveUrl);
     const lImg = document.getElementById('liveImg');
-    if (appSettings.liveImage) { lImg.src = appSettings.liveImage; lImg.classList.remove('hidden'); lImg.style.display = 'block'; } else lImg.classList.add('hidden');
+    if (appSettings.liveImage) { lImg.src = safeUrl(appSettings.liveImage); lImg.classList.remove('hidden'); lImg.style.display = 'block'; } else lImg.classList.add('hidden');
+    if (pendingLiveAuto && window.openLivePlayer) { pendingLiveAuto = false; setTimeout(() => openLivePlayer(), 300); }
   }
   window.LIVETV_ADMOB = { appId: appSettings.admobAppId || "", appOpenId: appSettings.admobAppOpenId || "", bannerId: appSettings.admobBannerId || "", interstitialId: appSettings.admobInterstitialId || "", rewardedId: appSettings.admobRewardedId || "", rewardedInterstitialId: appSettings.admobRewardedInterstitialId || "", nativeId: appSettings.admobNativeId || "" };
   if (window.AndroidAds && appSettings.adsEnabled) { try { if (window.AndroidAds.initAll) window.AndroidAds.initAll(JSON.stringify(window.LIVETV_ADMOB)); else if (appSettings.admobBannerId && window.AndroidAds.loadBanner) window.AndroidAds.loadBanner(appSettings.admobBannerId); } catch(e) {} }
