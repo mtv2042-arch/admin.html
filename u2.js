@@ -1,4 +1,4 @@
-let rxOpen = false, extAudio = null, extAudioHls = null, curMainTime = 0, curRawUrl = '', curIsStream = false, curSubUrl = '', subOn = true, videoFillCover = false, playerBarsHidden = false, curServerList = [], curServerIdx = 0, autoSkipStreak = 0, deadHandledForCur = false, curMediaTitle = 'LIVE TV', curMatchId = '', curAudiosList = [];
+let rxOpen = false, extAudio = null, extAudioHls = null, curMainTime = 0, curRawUrl = '', curIsStream = false, curSubUrl = '', subOn = true, videoFillCover = false, playerBarsHidden = false, curServerList = [], curServerIdx = 0, autoSkipStreak = 0, deadHandledForCur = false, curMediaTitle = 'LIVE TV', curMatchId = '', curAudiosList = [], _curTvPageUrl = '', _curTvStreamUrl = '';
 
 function stopStream() {
   if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
@@ -83,6 +83,16 @@ function togglePlayerMute() {
   const btn = document.getElementById('muteBtn');
   if (extAudio) { extAudio.muted = !extAudio.muted; if (btn) btn.innerText = extAudio.muted ? '🔇' : '🔊'; return; }
   if (v) { v.muted = !v.muted; if (btn) btn.innerText = v.muted ? '🔇' : '🔊'; }
+}
+
+function setPlayerVolume(val) {
+  const vol = Math.max(0, Math.min(1, parseFloat(val)));
+  const v = document.querySelector('#playerContainer video, #playerContainer audio');
+  const txt = document.getElementById('playerVolTxt'), btn = document.getElementById('muteBtn');
+  if (txt) txt.innerText = Math.round(vol * 100) + '%';
+  if (extAudio) { extAudio.volume = vol; extAudio.muted = vol === 0; }
+  else if (v) { v.volume = vol; v.muted = vol === 0; }
+  if (btn) btn.innerText = vol === 0 ? '🔇' : '🔊';
 }
 
 function applyVideoFitClass() {
@@ -173,7 +183,7 @@ function parseAudioList(raw) {
   if (!raw) return [];
   return raw.split(/[,\n]/).map(s => s.trim()).filter(Boolean).map((item, i) => {
     const eq = item.indexOf('=');
-    return eq > 0 ? { label: item.slice(0, eq).trim(), url: item.slice(eq + 1).trim() } : { label: 'لغة ' + (i + 2), url: item };
+    return eq > 0 ? { label: item.slice(0, eq).trim(), url: item.slice(eq + 1).trim() } : { label: 'تعليق ' + (i + 2), url: item };
   });
 }
 
@@ -203,48 +213,46 @@ function changeAudioTrack(val) {
   } else { attachVideo(document.getElementById('playerContainer'), val, curIsStream, curSubUrl, v ? v.currentTime : 0); }
 }
 
-function openPlayerAudioModal() {
-  const box = document.getElementById('audioModalTracks');
-  if (box) {
-    let html = '';
-    if (hlsInst && hlsInst.audioTracks && hlsInst.audioTracks.length) {
-      html += hlsInst.audioTracks.map((t, i) => '<button onclick="changeAudioTrack(\'hls:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.name || t.lang || ('صوت ' + (i + 1))) + '</button>').join('');
-    }
-    if (curAudiosList.length) {
-      html += curAudiosList.map(a => '<button onclick="changeAudioTrack(\'' + escapeHtml(a.url) + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-purple-700 px-3 py-2 rounded-xl text-xs font-bold">🎵 ' + escapeHtml(a.label) + '</button>').join('');
-    }
-    box.innerHTML = html || '<p class="text-[11px] text-blue-300 text-center">أضف رابط صوت أو ملفاً من هاتفك بالأسفل.</p>';
-  }
-  document.getElementById('audioModal').classList.remove('hidden');
-}
-
-function applyCustomAudioUrl() {
-  const u = (document.getElementById('customAudioUrl').value || '').trim(); if (!u) return;
-  changeAudioTrack(u);
-  document.getElementById('audioModal').classList.add('hidden');
-}
-function applyCustomAudioFile(e) {
-  const f = e.target.files[0]; if (!f) return;
-  changeAudioTrack(URL.createObjectURL(f));
-  document.getElementById('audioModal').classList.add('hidden');
-  e.target.value = '';
-}
 function restoreMainAudio() {
   if (extAudioHls) { extAudioHls.destroy(); extAudioHls = null; }
   if (extAudio) { extAudio.pause(); extAudio.src = ''; extAudio = null; }
   const v = document.querySelector('#playerContainer video'); if (v) v.muted = false;
   const mb = document.getElementById('muteBtn'); if (mb) mb.innerText = '🔊';
-  document.getElementById('audioModal').classList.add('hidden');
 }
 
-// ==================== مشاركة المباريات والبث مع التلفاز ====================
+function openPlayerAudioModal() {
+  const box = document.getElementById('audioModalTracks');
+  const sl = document.getElementById('playerVolSlider'), vt = document.getElementById('playerVolTxt');
+  const activeMedia = extAudio || document.querySelector('#playerContainer video, #playerContainer audio');
+  if (activeMedia && sl && vt) {
+    const curV = activeMedia.muted ? 0 : activeMedia.volume;
+    sl.value = String(curV); vt.innerText = Math.round(curV * 100) + '%';
+  }
+  if (box) {
+    let html = '<button onclick="restoreMainAudio();document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-emerald-700 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300">🔊 الصوت الرئيسي</button>';
+    if (hlsInst && hlsInst.audioTracks && hlsInst.audioTracks.length) {
+      html += hlsInst.audioTracks.map((t, i) => '<button onclick="changeAudioTrack(\'hls:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2.5 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.name || t.lang || ('صوت ' + (i + 1))) + '</button>').join('');
+    }
+    if (dashInst && dashInst.getTracksFor) {
+      try {
+        const dTracks = dashInst.getTracksFor('audio') || [];
+        if (dTracks.length > 1) html += dTracks.map((t, i) => '<button onclick="changeAudioTrack(\'dash:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2.5 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.lang || ('صوت ' + (i + 1))) + '</button>').join('');
+      } catch(e) {}
+    }
+    if (curAudiosList.length) {
+      html += curAudiosList.map(a => '<button onclick="changeAudioTrack(\'' + escapeHtml(a.url) + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-purple-700 px-3 py-2.5 rounded-xl text-xs font-bold">🎵 ' + escapeHtml(a.label) + '</button>').join('');
+    }
+    box.innerHTML = html;
+  }
+  document.getElementById('audioModal').classList.remove('hidden');
+}
+
+// ==================== مشاركة شاشة المباريات مع التلفاز (بدون كشف الروابط) ====================
 function openTvShareModal(rawUrl, title, matchId) {
-  const firstUrl = safeUrl(parseServerUrls(rawUrl)[0] ? parseServerUrls(rawUrl)[0].url : rawUrl);
+  _curTvStreamUrl = safeUrl(parseServerUrls(rawUrl)[0] ? parseServerUrls(rawUrl)[0].url : rawUrl);
   const base = location.origin + location.pathname;
-  const pageUrl = matchId ? (base + '?match=' + encodeURIComponent(matchId)) : ((appSettings && rawUrl === appSettings.liveUrl) ? (base + '?live=1') : firstUrl);
+  _curTvPageUrl = matchId ? (base + '?match=' + encodeURIComponent(matchId)) : ((appSettings && rawUrl === appSettings.liveUrl) ? (base + '?live=1') : base);
   document.getElementById('tvShareTitle').innerText = title || 'LIVE TV';
-  document.getElementById('tvPageInput').value = pageUrl;
-  document.getElementById('tvStreamInput').value = firstUrl;
   const st = document.getElementById('tvShareStat'); if (st) st.classList.add('hidden');
   document.getElementById('tvShareModal').classList.remove('hidden');
 }
@@ -252,37 +260,38 @@ function openTvShareModal(rawUrl, title, matchId) {
 async function triggerBrowserCast() {
   const st = document.getElementById('tvShareStat');
   const v = document.querySelector('#playerContainer video');
-  const pageUrl = document.getElementById('tvPageInput').value;
   if (v && v.remote && typeof v.remote.prompt === 'function') {
     try { await v.remote.prompt(); return; } catch(e) {}
   }
-  if (window.PresentationRequest && pageUrl) {
-    try { const req = new PresentationRequest([pageUrl]); await req.start(); return; } catch(e) {}
+  if (window.PresentationRequest && _curTvPageUrl) {
+    try { const req = new PresentationRequest([_curTvPageUrl]); await req.start(); return; } catch(e) {}
   }
-  if (st) { st.classList.remove('hidden'); st.innerText = '💡 استخدم «📲 إرسال لتطبيقات التلفاز» أو انسخ رابط التلفاز وافتحه في متصفح الشاشة.'; }
+  if (st) {
+    st.classList.remove('hidden');
+    st.innerText = '💡 تأكد أن الهاتف والتلفاز على نفس شبكة Wi-Fi، أو فعّل «بث الشاشة / Smart View» من أعلى هاتفك، أو اضغط «مشاركة مع تطبيق التلفاز».';
+  }
 }
 
 async function shareTvNative() {
   const title = document.getElementById('tvShareTitle').innerText || 'LIVE TV';
-  const pageUrl = document.getElementById('tvPageInput').value;
-  const streamUrl = document.getElementById('tvStreamInput').value;
+  const st = document.getElementById('tvShareStat');
   if (navigator.share) {
-    try { await navigator.share({ title, text: '📺 ' + title + '\nرابط البث: ' + streamUrl, url: pageUrl }); return; } catch(e) {}
+    try { await navigator.share({ title: title, text: '📺 ' + title + ' — LIVE TV', url: _curTvPageUrl }); return; } catch(e) {}
   }
-  copyTvText('tvPageInput');
-}
-
-function copyTvText(id) {
-  const el = document.getElementById(id), st = document.getElementById('tvShareStat'); if (!el) return;
-  el.select(); el.setSelectionRange(0, 99999);
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).catch(() => {});
-  else try { document.execCommand('copy'); } catch(e) {}
-  if (st) { st.classList.remove('hidden'); st.innerText = '✅ تم نسخ الرابط! الصقه في متصفح التلفاز أو تطبيق البث.'; }
+  if (st) { st.classList.remove('hidden'); st.innerText = '💡 استخدم ميزة «بث الشاشة / Cast» من إعدادات هاتفك لمشاركة الشاشة مع التلفاز.'; }
 }
 
 function castCurrentToTv() { openTvShareModal(curRawUrl, curMediaTitle, curMatchId); }
-function castLiveToTv() { if (appSettings && appSettings.liveUrl) openTvShareModal(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', ''); }
-function castMatchToTv(id) { const m = matchesList.find(x => x.id === id); if (m) openTvShareModal(m.link || '', m.team1 + ' - ' + m.team2, m.id); }
+function castLiveToTv() {
+  if (!appSettings || !appSettings.liveUrl) return;
+  if (document.getElementById('playerModal').classList.contains('hidden')) openLivePlayer();
+  openTvShareModal(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', '');
+}
+function castMatchToTv(id) {
+  const m = matchesList.find(x => x.id === id); if (!m) return;
+  if (m.link && document.getElementById('playerModal').classList.contains('hidden')) openMatchPlayer(id);
+  openTvShareModal(m.link || '', m.team1 + ' - ' + m.team2, m.id);
+}
 
 function changePlayerServer(idx) {
   idx = parseInt(idx, 10); if (!curServerList[idx]) return;
@@ -293,7 +302,7 @@ function changePlayerServer(idx) {
 function triggerPlayerAd() { if (appSettings && appSettings.adsEnabled && window.AndroidAds && window.LIVETV_ADMOB) { try { if (window.AndroidAds.showInterstitial && window.LIVETV_ADMOB.interstitialId) window.AndroidAds.showInterstitial(window.LIVETV_ADMOB.interstitialId); } catch(e) {} } }
 function openLivePlayer() { if (appSettings && appSettings.liveUrl) { curMatchId = ''; openPlayer(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', false, -1); } }
 function openMediaIdx(idx) { const m = renderedMedia[idx]; if (m) { curMatchId = ''; openPlayer(m.link, m.title, !!m.fromIptv, -1, m.audioTracks, m.subUrl); } }
-function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) { curMatchId = m.id; openPlayer(m.link, m.team1 + ' - ' + m.team2, false, -1, m.audio2 ? ('صوت 2=' + m.audio2) : '', m.subUrl); } }
+function openMatchPlayer(id) { const m = matchesList.find(x => x.id === id); if (m && m.link) { curMatchId = m.id; openPlayer(m.link, m.team1 + ' - ' + m.team2, false, -1, m.audio2 ? ('تعليق 2=' + m.audio2) : '', m.subUrl); } }
 function openIptvUser(idx) { const ch = renderedUserIptv[idx]; if (ch) { curMatchId = ''; openPlayer(ch.url, ch.name, true, idx, ch.audioTracks || ''); } }
 
 function syncRxLayout(show) { document.getElementById('playerRxPanel').classList.toggle('hidden', !show); }
