@@ -17,23 +17,20 @@
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/legacy/umd/dash.all.min.js"></script>
   <style>
-    body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #090d1a; color: #f8fafc; padding-bottom: 135px; margin: 0; }
-    .hidden { display: none !important; }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .card-d { background: #121833; border: 1px solid rgba(30, 58, 138, 0.55); border-radius: 16px; }
-    .inp-d { width: 100%; background: #121833; border: 1px solid rgba(30, 64, 175, 0.6); color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 13px; outline: none; }
-    .btn-m { width: 100%; background: #7c3aed; color: #fff; font-weight: 700; padding: 11px; border-radius: 12px; cursor: pointer; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
-    #playerModal { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000 !important; z-index: 60; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-    #playerModalBox { width: 100%; height: 100%; background: #000 !important; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-    #playerContainer { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; background: #000 !important; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    #playerContainer video, #playerContainer iframe { width: 100%; height: 100%; background: #000; border: 0; }
-    .video-cover { object-fit: cover !important; }
-    .video-contain { object-fit: contain !important; }
-    @keyframes eqBar { 0%,100%{height:25%} 50%{height:100%} }
-    .eq-anim span { display:inline-block; width:3px; background:#facc15; border-radius:2px; animation:eqBar 0.8s infinite ease-in-out; }
-    .eq-anim span:nth-child(2){ animation-delay:0.2s; }
-    .eq-anim span:nth-child(3){ animation-delay:0.4s; }
+    body{font-family:'Cairo',Tahoma,Arial,sans-serif;background:#090d1a;color:#f8fafc;padding-bottom:135px;margin:0}
+    .hidden{display:none!important}.hide-scrollbar::-webkit-scrollbar{display:none}
+    .card-d{background:#121833;border:1px solid rgba(30,58,138,.55);border-radius:16px}
+    .inp-d{width:100%;background:#121833;border:1px solid rgba(30,64,175,.6);color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;outline:none}
+    .btn-m{width:100%;background:#7c3aed;color:#fff;font-weight:700;padding:11px;border-radius:12px;cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+    #playerModal{position:fixed;inset:0;width:100vw;height:100dvh;background:#000!important;z-index:60;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+    #playerModalBox{width:100%;height:100%;background:#000!important;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    #playerContainer{flex:1 1 auto;width:100%;height:100%;min-height:0;background:#000!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    #playerContainer video,#playerContainer iframe{width:100%;height:100%;background:#000;border:0}
+    .video-cover{object-fit:cover!important}.video-contain{object-fit:contain!important}
+    @keyframes eqBar{0%,100%{height:25%}50%{height:100%}}
+    .eq-anim span{display:inline-block;width:3px;background:#facc15;border-radius:2px;animation:eqBar .8s infinite ease-in-out}
+    .eq-anim span:nth-child(2){animation-delay:.2s}.eq-anim span:nth-child(3){animation-delay:.4s}
   </style>
 </head>
 <body>
@@ -56,6 +53,10 @@
         <img id="liveImg" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden w-full h-44 object-cover" alt="">
         <div class="p-4 space-y-3"><h3 id="liveTitle" class="font-bold text-base">Live</h3><div class="grid grid-cols-4 gap-2"><button onclick="openLivePlayer()" class="col-span-3 bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs">▶️ <span data-t="int">مشغل داخلي</span></button><button onclick="castLiveToTv()" class="col-span-1 bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs" title="مشاركة مع التلفاز">📺</button></div></div>
       </div>
+      <div id="home247Section" class="hidden space-y-2">
+        <h2 class="font-bold text-sm text-yellow-400 flex items-center gap-1.5"><span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span> قنوات البث المباشر 24/24</h2>
+        <div id="home247Container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+      </div>
       <h2 data-t="m" class="font-bold text-sm text-yellow-400">⚽ مباريات</h2>
       <div id="matchesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"><div class="card-d text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
     </section>
@@ -72,7 +73,11 @@
     </section>
 
     <section id="tab-iptv" class="hidden space-y-3">
-      <div class="card-d p-2.5 space-y-2"><input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="w-full bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none"><div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div><p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p></div>
+      <div class="card-d p-2.5 space-y-2"><input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv(); window.renderUser247 && window.renderUser247();" placeholder="بحث..." class="w-full bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none"><div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div><p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p></div>
+      <div id="custom247Section" class="hidden space-y-2">
+        <div class="flex items-center justify-between px-1"><h3 class="text-xs font-bold text-yellow-300 flex items-center gap-1.5"><span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span> قنواتي الخاصة • بث مباشر 24/24</h3><span id="custom247Count" class="text-[10px] bg-red-600/80 text-white px-2 py-0.5 rounded-full font-bold"></span></div>
+        <div id="custom247Container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+      </div>
       <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
       <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"><div class="text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
       <div id="iptvMoreWrap" class="hidden text-center pt-1"><button onclick="showMoreIptv()" class="bg-blue-800/70 text-white text-xs font-bold px-5 py-2 rounded-full">⬇️ عرض المزيد من القنوات</button></div>
@@ -90,18 +95,36 @@
     <section id="tab-affiliate" class="hidden space-y-4"><div class="bg-gradient-to-l from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow"><h2 data-t="a" class="font-bold text-base">🏷️ أفلييت</h2></div><div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-blue-300 text-sm col-span-full">...</div></div></section>
   </main>
 
+  <!-- المشغل الداخلي مع أيقونة التلفاز 📺 على اليمين وفوق المشغل -->
   <div id="playerModal" class="hidden">
     <div id="playerModalBox">
-      <button onclick="closePlayer()" class="fixed top-3 left-3 z-30 bg-neutral-900/90 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow-lg">✕</button>
-      <button id="showBarsBtn" onclick="togglePlayerBars()" class="hidden fixed top-3 right-3 z-30 bg-neutral-900/80 border border-neutral-700 text-yellow-300 text-xs font-bold px-2.5 h-9 rounded-full shadow-lg">🎛️</button>
+      <button onclick="closePlayer()" class="fixed top-2.5 left-3 z-30 bg-neutral-900/90 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow-lg">✕</button>
+      <div class="fixed top-2.5 right-3 z-30 flex items-center gap-1.5">
+        <button id="topTvBtn" onclick="castCurrentToTv()" class="bg-blue-600/95 border border-yellow-400 text-white text-sm font-bold px-2.5 h-9 rounded-full shadow-lg flex items-center gap-1" title="مشاركة مع التلفاز"><span>📺</span><span class="text-[10px] text-yellow-300 font-extrabold">TV</span></button>
+        <button id="showBarsBtn" onclick="togglePlayerBars()" class="hidden bg-neutral-900/85 border border-neutral-700 text-yellow-300 text-xs font-bold px-2.5 h-9 rounded-full shadow-lg">🎛️</button>
+      </div>
       <div class="flex flex-col md:flex-row flex-1 min-h-0 w-full h-full bg-black">
         <div id="playerVideoCol" class="flex-1 flex flex-col min-h-0 bg-black relative">
+          <div id="playerTopHeader" class="bg-neutral-950/95 border-b border-neutral-900 px-16 py-2 flex items-center justify-between gap-2 shrink-0 min-h-[46px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-base shrink-0">📺</span>
+              <span id="playerTopTitle" class="text-xs font-bold text-yellow-300 truncate">LIVE TV</span>
+            </div>
+            <span id="playerTopSrvBadge" class="hidden text-[10px] bg-emerald-950 border border-emerald-600 text-emerald-300 font-bold px-2 py-0.5 rounded-full shrink-0"></span>
+          </div>
+          <div id="player247Overlay" class="hidden pointer-events-none absolute top-14 left-4 right-4 z-20 flex justify-center">
+            <div class="bg-black/80 border border-purple-500/60 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-2 max-w-full truncate">
+              <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse shrink-0"></span>
+              <span id="player247Text" class="truncate">24/24</span>
+            </div>
+          </div>
           <div id="playerContainer" class="flex-1 w-full h-full min-h-0 bg-black"></div>
           <div id="playerAdSlot" class="hidden bg-black border-t border-neutral-900 px-3 py-1 shrink-0"><a id="playerAdLink" href="#" target="_blank" class="flex items-center justify-center gap-2"><img id="playerAdImg" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden h-8 rounded object-cover" alt=""><span id="playerAdText" class="text-[11px] font-bold text-amber-300 truncate"></span></a></div>
           <div id="playerBottomBar" class="bg-black border-t border-neutral-900 px-2.5 py-2 flex items-center justify-between gap-1.5 shrink-0">
             <span id="playerChName" class="text-xs font-bold text-yellow-300 truncate flex-1">LIVE TV</span>
             <div class="flex items-center gap-1 shrink-0 overflow-x-auto hide-scrollbar">
-              <select id="serverSelect" onchange="changePlayerServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-1.5 py-1 rounded-lg max-w-[95px]"></select>
+              <select id="serverSelect" onchange="changePlayerServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-1.5 py-1 rounded-lg max-w-[115px]"></select>
+              <button id="autoRestartBtn" onclick="toggleAutoRestart247()" class="bg-emerald-950 border border-emerald-600 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg" title="إعادة تشغيل السيرفرات تلقائياً">🔁</button>
               <button id="muteBtn" onclick="togglePlayerMute()" class="bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2 py-1 rounded-lg" title="Audio Mute">🔊</button>
               <button id="audioCustomBtn" onclick="openPlayerAudioModal()" class="bg-neutral-900 border border-neutral-800 text-purple-300 text-[11px] font-bold px-2 py-1 rounded-lg" title="Audio">🎵</button>
               <button id="castBtn" onclick="castCurrentToTv()" class="bg-neutral-900 border border-neutral-700 text-blue-400 text-[11px] font-bold px-2 py-1 rounded-lg" title="مشاركة مع التلفاز">📺</button>
@@ -139,6 +162,202 @@
       <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-base">🏷️</span><span data-t="a" class="text-[10px] font-semibold truncate max-w-full px-0.5">أفلييت</span></button>
     </div>
   </nav>
+
   <script src="lang.js?v=50"></script><script src="u1.js?v=50"></script><script src="u2.js?v=50"></script><script src="u3.js?v=50"></script>
+  <script>
+  (function(){
+    const fbCfg={apiKey:"AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI",authDomain:"ourika-shopping.firebaseapp.com",projectId:"ourika-shopping",storageBucket:"ourika-shopping.firebasestorage.app",messagingSenderId:"97880001234",appId:"1:97880001234:android:2076d4d4a6f49a9bb03b0b"};
+    let custom247=[],shards={0:[],1:[],2:[],3:[],4:[]},active247=null,autoRestartOn=true,fitCover=false;
+    let hls247=null,mts247=null,dash247=null,seq247=0,wdTimer=null,retryTimer=null,pillTimer=null;
+    let extHls=null,extMts=null,extCap={url:'',type:''},extRetries=0,extLastT=-1,extLastP=0,extWd=null,extRt=null,extSrvSwitching=false,extFailStreak=0;
+    try{custom247=JSON.parse(localStorage.getItem('livetv_custom247_cache')||'[]');}catch(e){}
+
+    const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const safeU=u=>{u=(u||'').trim();if(!u||/^javascript:/i.test(u))return'#';if(/^(blob:|data:)/i.test(u))return u;return /^(https?|rtmp|rtsp|mms):\/\//i.test(u)?u:'https://'+u;};
+    const parseSrv=raw=>String(raw||'').split('||').map(s=>s.trim()).filter(Boolean).map((it,i)=>{const eq=it.indexOf('=');return(eq>0&&!/^https?:/i.test(it.slice(0,eq)))?{label:it.slice(0,eq).trim(),url:it.slice(eq+1).trim()}:{label:'سيرفر '+(i+1),url:it};});
+    function parseM3uCli(txt){const out=[];let cur=null;for(let raw of String(txt||'').split(/\r?\n/)){const l=raw.trim();if(!l)continue;if(l.startsWith('#EXTINF:')){const dm=l.match(/#EXTINF:\s*(-?\d+)/i);cur={title:l.split(',').slice(1).join(',').trim()||'بث',duration:dm?Math.max(0,parseInt(dm[1],10)||0):0};}else if(/^(https?|rtmp|rtsp|mms):\/\//i.test(l)){out.push({title:cur?cur.title:('رابط '+(out.length+1)),url:l,duration:cur?cur.duration:0});cur=null;}else if(l.includes('|')){const p=l.split('|'),u=p.slice(1).join('|').trim();if(/^(https?|rtmp|rtsp|mms):\/\//i.test(u))out.push({title:p[0].trim()||'بث',url:u,duration:0});}}return out;}
+    async function fetchTxt(u){if(/^https:\/\//i.test(u)){try{const r=await fetch(u);if(r.ok)return await r.text();}catch(e){}}for(const px of['https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u)]){try{const r=await fetch(px);if(r.ok)return await r.text();}catch(e){}}throw 0;}
+    function showPill(t,sticky){const o=document.getElementById('player247Overlay'),x=document.getElementById('player247Text');if(!o||!x)return;x.innerText=t;o.classList.remove('hidden');clearTimeout(pillTimer);if(!sticky)pillTimer=setTimeout(()=>o.classList.add('hidden'),5000);}
+    function updRstBtn(){const b=document.getElementById('autoRestartBtn');if(b)b.className=autoRestartOn?'bg-emerald-950 border border-emerald-600 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg':'bg-neutral-900 border border-neutral-700 text-gray-400 text-[11px] font-bold px-2 py-1 rounded-lg';}
+    window.toggleAutoRestart247=function(){autoRestartOn=!autoRestartOn;updRstBtn();showPill(autoRestartOn?'🔁 إعادة تشغيل السيرفرات مفعّلة':'⏸️ تم إيقاف إعادة التشغيل التلقائي',false);};
+
+    function syncTopBarInfo(){
+      const topT=document.getElementById('playerTopTitle'),chT=document.getElementById('playerChName');
+      if(topT&&chT)topT.innerText=chT.innerText||'LIVE TV';
+      const b=document.getElementById('playerTopSrvBadge'),sel=document.getElementById('serverSelect');
+      if(b&&sel){
+        if(!sel.classList.contains('hidden')&&sel.options.length>1){b.innerText='سيرفر '+(sel.selectedIndex+1)+' / '+sel.options.length;b.classList.remove('hidden');}
+        else b.classList.add('hidden');
+      }
+    }
+
+    const cardHtml=ch=>'<div onclick="openCustom247Channel(\''+esc(ch.id)+'\')" class="cursor-pointer card-d border-red-500/50 hover:border-yellow-400 p-2.5 flex flex-col justify-between gap-2 transition"><div class="flex items-center justify-between gap-1"><span class="bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span> 24/24</span>'+((ch.items||[]).length?'<span class="text-[9px] text-blue-300 font-bold">'+ch.items.length+' بث</span>':'')+'</div><div class="h-16 flex items-center justify-center overflow-hidden bg-[#090d1a] rounded-xl p-1">'+(ch.logo?'<img loading="lazy" src="'+esc(safeU(ch.logo))+'" onerror="this.style.display=\'none\'" class="max-h-14 max-w-full object-contain">':'<span class="text-3xl">📺</span>')+'</div><div class="text-center"><p class="text-xs font-bold text-white truncate">'+esc(ch.name)+'</p><p class="text-[10px] text-purple-300 truncate">'+esc(ch.group||'بث مباشر')+'</p></div></div>';
+    function renderHome247(){const s=document.getElementById('home247Section'),b=document.getElementById('home247Container');if(!s||!b)return;const l=custom247.filter(c=>c.active!==false&&c.featured!==false);s.classList.toggle('hidden',!l.length);if(l.length)b.innerHTML=l.map(cardHtml).join('');}
+    window.renderUser247=function(){const s=document.getElementById('custom247Section'),b=document.getElementById('custom247Container'),c=document.getElementById('custom247Count');if(!s||!b)return;const q=(document.getElementById('iptvUserSearch')?.value||'').toLowerCase(),l=custom247.filter(ch=>ch.active!==false&&((ch.name||'').toLowerCase().includes(q)||(ch.group||'').toLowerCase().includes(q)));s.classList.toggle('hidden',!l.length);if(c)c.innerText=l.length+' قناة';if(l.length)b.innerHTML=l.map(cardHtml).join('');};
+
+    function clear247(){++seq247;clearTimeout(retryTimer);clearInterval(wdTimer);retryTimer=null;wdTimer=null;if(hls247){hls247.destroy();hls247=null;}if(mts247){mts247.destroy();mts247=null;}if(dash247){try{dash247.reset();}catch(e){}dash247=null;}}
+    function clearExt(){clearTimeout(extRt);clearInterval(extWd);extRt=null;extWd=null;if(extHls){try{extHls.destroy();}catch(e){}extHls=null;}if(extMts){try{extMts.destroy();}catch(e){}extMts=null;}}
+
+    function render247Strip(){
+      const st=document.getElementById('playerChStrip');if(!st||!active247)return;
+      const q=(document.getElementById('pChSearch')?.value||'').toLowerCase();
+      st.innerHTML=active247.items.map((it,i)=>({it,i})).filter(x=>(x.it.title||'').toLowerCase().includes(q)).map(({it,i})=>'<button onclick="window.__jump247('+i+')" class="w-full text-right px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 '+(i===active247.idx?'bg-purple-700 text-yellow-300':'bg-neutral-900 text-gray-300 hover:bg-neutral-800')+'"><span class="truncate">'+(i===active247.idx?'▶️ ':'')+'#'+(i+1)+' '+esc(it.title||'بث')+'</span></button>').join('');
+    }
+    window.__jump247=i=>{if(active247){active247.retry=0;active247.srvIdx=0;play247Idx(i,0);}};
+
+    function attach247(rawUrl,seekSec){
+      const mySeq=++seq247;clearTimeout(retryTimer);clearInterval(wdTimer);
+      if(hls247){hls247.destroy();hls247=null;}if(mts247){mts247.destroy();mts247=null;}if(dash247){try{dash247.reset();}catch(e){}dash247=null;}
+      const url=safeU(rawUrl),box=document.getElementById('playerContainer'),fitCls=fitCover?'video-cover':'video-contain',isAud=/\.(mp3|aac|m4a|wav|ogg|flac)(\?|$)/i.test(url);
+      box.innerHTML=isAud?'<div class="w-full h-full bg-black flex flex-col items-center justify-center p-6 space-y-4"><div class="text-5xl">🎵</div><audio id="vid247" class="w-full max-w-md" src="'+esc(url)+'" controls autoplay playsinline></audio></div>':'<video id="vid247" class="w-full h-full bg-black '+fitCls+'" controls autoplay playsinline></video>';
+      const v=document.getElementById('vid247');let lastT=-1,lastP=Date.now();
+      const sPlay=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const mb=document.getElementById('muteBtn');if(mb)mb.innerText='🔇';v.play().catch(()=>{});});};
+      const switchNext247Srv=()=>{
+        if(!active247||!active247.servers||active247.servers.length<=1)return false;
+        active247.srvTry=(active247.srvTry||0)+1;
+        if(active247.srvTry>active247.servers.length&&active247.items.length>1){active247.srvTry=0;return false;}
+        active247.srvIdx=((active247.srvIdx||0)+1)%active247.servers.length;
+        const sel=document.getElementById('serverSelect');if(sel)sel.value=String(active247.srvIdx);
+        syncTopBarInfo();
+        showPill('🔄 تشغيل '+active247.servers[active247.srvIdx].label+' تلقائياً...',true);
+        attach247(active247.servers[active247.srvIdx].url,0);return true;
+      };
+      const onEnd=()=>{if(mySeq!==seq247||!active247)return;if(active247.items.length>1){active247.retry=0;active247.srvTry=0;advance247();}else if(autoRestartOn){showPill('🔄 إعادة تشغيل البث تلقائياً...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)attach247(url,0);},1500);}};
+      const onFail=()=>{
+        if(mySeq!==seq247||!active247||!autoRestartOn)return;const maxR=active247.ch.retryCount??2;
+        if(active247.servers&&active247.servers.length>1){
+          if(active247.retry<1){active247.retry++;showPill('🔄 إعادة تشغيل '+active247.servers[active247.srvIdx||0].label+'...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)attach247(url,0);},1800);return;}
+          active247.retry=0;if(switchNext247Srv())return;
+        }
+        if(active247.retry<maxR){active247.retry++;showPill('🔄 إعادة التشغيل التلقائي ('+active247.retry+'/'+maxR+')...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)attach247(url,0);},2000);}
+        else if(active247.items.length>1){active247.retry=0;showPill('⏭️ الانتقال للرابط التالي 24/24...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)advance247();},1200);}
+        else{active247.retry++;showPill('🔄 إعادة الاتصال بالبث المباشر...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)attach247(url,0);},Math.min(8000,3000+active247.retry*500));}
+      };
+      v.addEventListener('ended',onEnd);v.addEventListener('error',onFail);v.addEventListener('playing',()=>{if(mySeq===seq247){lastP=Date.now();if(active247){active247.retry=0;active247.srvTry=0;}}});
+      if(seekSec>0)v.addEventListener('loadedmetadata',()=>{try{if(isFinite(v.duration)&&seekSec<v.duration-2)v.currentTime=seekSec;}catch(e){}},{once:true});
+      if(isAud)sPlay();
+      else if(/\.(mp4|webm|mov|mkv|m4v|3gp)(\?|$)/i.test(url)||/^(blob:|data:)/i.test(url)){v.src=url;sPlay();}
+      else if(/\.mpd(\?|$)/i.test(url)&&window.dashjs){dash247=dashjs.MediaPlayer().create();dash247.initialize(v,url,true);dash247.on('error',onFail);}
+      else if((/\.(ts|flv)(\?|$)/i.test(url)||/output=(ts|mpegts)/i.test(url))&&window.mpegts&&mpegts.isSupported()){mts247=mpegts.createPlayer({type:/\.flv(\?|$)/i.test(url)?'flv':'mpegts',isLive:true,url});mts247.attachMediaElement(v);mts247.load();sPlay();mts247.on(mpegts.Events.ERROR,onFail);}
+      else if(window.Hls&&Hls.isSupported()){hls247=new Hls();hls247.loadSource(url);hls247.attachMedia(v);hls247.on(Hls.Events.MANIFEST_PARSED,sPlay);hls247.on(Hls.Events.ERROR,(ev,d)=>{if(mySeq===seq247&&d.fatal){if(d.type===Hls.ErrorTypes.MEDIA_ERROR)hls247.recoverMediaError();else onFail();}});}
+      else{v.src=url;sPlay();}
+      const stallMs=(active247.ch.stallSec||14)*1000;
+      wdTimer=setInterval(()=>{if(mySeq!==seq247||!active247||!autoRestartOn)return;if(v.paused&&v.readyState>=3){lastP=Date.now();return;}if(Math.abs(v.currentTime-lastT)>0.25){lastT=v.currentTime;lastP=Date.now();}else if(Date.now()-lastP>stallMs)onFail();},2000);
+    }
+    function play247Idx(idx,seekSec){
+      if(!active247||!active247.items.length)return;
+      const items=active247.items;active247.idx=((idx%items.length)+items.length)%items.length;const it=items[active247.idx];
+      if(/\.m3u(\?|$)/i.test(it.url)&&!/\.m3u8(\?|$)/i.test(it.url)){fetchTxt(it.url).then(t=>{const p=parseM3uCli(t);if(p.length&&active247){active247.items.splice(active247.idx,1,...p);render247Strip();play247Idx(active247.idx,0);}}).catch(advance247);return;}
+      const srvs=parseSrv(it.url);active247.servers=srvs;active247.srvIdx=0;active247.srvTry=0;const sel=document.getElementById('serverSelect');
+      if(sel){if(srvs.length>1){sel.innerHTML=srvs.map((s,i)=>'<option value="'+i+'">'+esc(s.label)+'</option>').join('');sel.classList.remove('hidden');}else sel.classList.add('hidden');}
+      syncTopBarInfo();
+      showPill('🔴 24/24 • '+(it.title||'بث')+' ('+(active247.idx+1)+'/'+items.length+')',false);
+      render247Strip();attach247(srvs.length?srvs[0].url:it.url,seekSec||0);
+    }
+    function advance247(){if(active247&&active247.items.length)play247Idx(active247.ch.mode==='shuffle'&&active247.items.length>1?Math.floor(Math.random()*active247.items.length):(active247.idx+1),0);}
+
+    window.openCustom247Channel=async function(id){
+      const ch=custom247.find(x=>x.id===id);if(!ch)return;
+      if(typeof window.__origClosePlayer==='function')window.__origClosePlayer();
+      clear247();clearExt();autoRestartOn=ch.autoRestart!==false;updRstBtn();
+      document.getElementById('playerChName').innerText=ch.name||'LIVE TV 24/24';syncTopBarInfo();
+      document.getElementById('playerModal').classList.remove('hidden');
+      let items=Array.isArray(ch.items)?[...ch.items]:[];
+      if(ch.sourceM3uUrl&&(!items.length||ch.autoRefreshM3u)){showPill('⏳ جاري تحديث قائمة البث 24/24...',true);try{const f=parseM3uCli(await fetchTxt(ch.sourceM3uUrl));if(f.length)items=f;}catch(e){}}
+      if(!items.length){showPill('⚠️ لا توجد روابط متاحة',true);return;}
+      let startIdx=0,seekOffset=0;
+      if(ch.mode==='shuffle'&&items.length>1)startIdx=Math.floor(Math.random()*items.length);
+      else if(ch.mode==='synced'){const tot=items.reduce((a,b)=>a+(b.duration>0?b.duration:0),0);if(tot>0){let rem=(Math.floor(Date.now()/1000)-(ch.startEpoch||0))%tot;if(rem<0)rem+=tot;for(let i=0;i<items.length;i++){const d=items[i].duration>0?items[i].duration:0;if(d>0&&rem<d){startIdx=i;seekOffset=rem;break;}rem-=d;}}}
+      active247={ch,items,idx:startIdx,retry:0,servers:[],srvIdx:0,srvTry:0};const m=items.length>1;
+      document.getElementById('prevChBtn')?.classList.toggle('hidden',!m);
+      document.getElementById('nextChBtn')?.classList.toggle('hidden',!m);
+      document.getElementById('toggleRxBtn')?.classList.toggle('hidden',!m);
+      play247Idx(startIdx,seekOffset);
+    };
+
+    // ==================== إعادة تشغيل السيرفرات تلقائياً (حتى 20 سيرفر) ====================
+    function switchNextExtServer(){
+      const sel=document.getElementById('serverSelect');
+      if(!sel||sel.classList.contains('hidden')||sel.options.length<=1)return false;
+      const nextIdx=(sel.selectedIndex+1)%sel.options.length;
+      sel.selectedIndex=nextIdx;
+      extFailStreak++;
+      const delay=extFailStreak>=sel.options.length?3500:800;
+      if(extFailStreak>=sel.options.length)extFailStreak=0;
+      showPill('🔄 تعذر السيرفر — تشغيل '+sel.options[nextIdx].text+' تلقائياً...',true);
+      syncTopBarInfo();
+      extSrvSwitching=true;
+      setTimeout(()=>{
+        try{if(typeof window.__origSrv==='function')window.__origSrv(sel.options[nextIdx].value);else window.changePlayerServer(sel.options[nextIdx].value);}
+        finally{setTimeout(()=>{extSrvSwitching=false;},600);}
+      },delay);
+      return true;
+    }
+
+    function restartExtStream(){
+      const modal=document.getElementById('playerModal');if(!modal||modal.classList.contains('hidden')||active247||!autoRestartOn)return;
+      const sel=document.getElementById('serverSelect');
+      if(sel&&!sel.classList.contains('hidden')&&sel.options.length>1&&extRetries>=1){extRetries=0;if(switchNextExtServer())return;}
+      if(!extCap.url)return;
+      const box=document.getElementById('playerContainer');if(!box)return;
+      extRetries++;showPill('🔄 إعادة تشغيل السيرفر تلقائياً ('+extRetries+')...',true);clearExt();
+      const url=safeU(extCap.url),fitCls=fitCover?'video-cover':'video-contain';
+      box.innerHTML='<video id="extAutoVid" class="w-full h-full bg-black '+fitCls+'" controls autoplay playsinline></video>';
+      const v=document.getElementById('extAutoVid'),tryP=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const mb=document.getElementById('muteBtn');if(mb)mb.innerText='🔇';v.play().catch(()=>{});});};
+      if((extCap.type==='mpegts'||/\.(ts|flv)(\?|$)/i.test(url))&&window.mpegts&&mpegts.isSupported()){extMts=mpegts.createPlayer({type:/\.flv(\?|$)/i.test(url)?'flv':'mpegts',isLive:true,url});extMts.attachMediaElement(v);extMts.load();tryP();}
+      else if((extCap.type==='hls'||/\.m3u8(\?|$)/i.test(url))&&window.Hls&&Hls.isSupported()){extHls=new Hls();extHls.loadSource(url);extHls.attachMedia(v);extHls.on(Hls.Events.MANIFEST_PARSED,tryP);}
+      else{v.src=url;tryP();}
+    }
+
+    function hookEngines(){
+      if(window.Hls&&!Hls.prototype.__wd){Hls.prototype.__wd=1;const o=Hls.prototype.loadSource;Hls.prototype.loadSource=function(u){extHls=this;if(u&&!active247){extCap={url:u,type:'hls'};if(!extSrvSwitching)extRetries=0;extLastP=Date.now();extLastT=-1;syncTopBarInfo();}return o.apply(this,arguments);};}
+      if(window.mpegts&&!mpegts.__wd){mpegts.__wd=1;const o=mpegts.createPlayer;mpegts.createPlayer=function(m){const pl=o.apply(this,arguments);extMts=pl;if(m&&m.url&&!active247){extCap={url:m.url,type:'mpegts'};if(!extSrvSwitching)extRetries=0;extLastP=Date.now();extLastT=-1;syncTopBarInfo();}return pl;};}
+      const pBox=document.getElementById('playerContainer');
+      if(pBox&&!pBox.__wdObs){
+        pBox.__wdObs=1;
+        const bindV=v=>{
+          if(!v||v.__wdB||v.id==='vid247')return;v.__wdB=1;extLastT=-1;extLastP=Date.now();
+          if(v.src&&!/^(blob:|data:)/i.test(v.src)&&!active247)extCap={url:v.src,type:'video'};
+          syncTopBarInfo();
+          v.addEventListener('playing',()=>{extLastP=Date.now();extRetries=0;extFailStreak=0;});
+          v.addEventListener('error',()=>{if(!active247&&autoRestartOn){clearTimeout(extRt);extRt=setTimeout(restartExtStream,2000);}});
+          v.addEventListener('ended',()=>{if(!active247&&autoRestartOn&&(!isFinite(v.duration)||v.duration<60)){clearTimeout(extRt);extRt=setTimeout(restartExtStream,1800);}});
+        };
+        new MutationObserver(()=>{const v=pBox.querySelector('video');if(v)bindV(v);syncTopBarInfo();}).observe(pBox,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+      }
+      const chName=document.getElementById('playerChName'),srvSel=document.getElementById('serverSelect');
+      if(chName&&!chName.__obs){chName.__obs=1;new MutationObserver(syncTopBarInfo).observe(chName,{childList:true,characterData:true,subtree:true});}
+      if(srvSel&&!srvSel.__obs){srvSel.__obs=1;new MutationObserver(syncTopBarInfo).observe(srvSel,{childList:true,attributes:true});}
+      if(!extWd){extWd=setInterval(()=>{const m=document.getElementById('playerModal');if(!m||m.classList.contains('hidden')||active247||!autoRestartOn||!extCap.url)return;const v=document.querySelector('#playerContainer video');if(!v)return;if(v.paused&&v.readyState>=3){extLastP=Date.now();return;}if(Math.abs(v.currentTime-extLastT)>0.25){extLastT=v.currentTime;extLastP=Date.now();}else if(Date.now()-extLastP>14000){extLastP=Date.now();restartExtStream();}},2500);}
+    }
+
+    function wrapPlayerActions(){
+      if(!window.__origClosePlayer){window.__origClosePlayer=typeof window.closePlayer==='function'?window.closePlayer:function(){document.getElementById('playerContainer').innerHTML='';document.getElementById('playerModal').classList.add('hidden');};window.closePlayer=function(){clear247();clearExt();active247=null;extCap={url:'',type:''};extFailStreak=0;document.getElementById('player247Overlay')?.classList.add('hidden');document.getElementById('playerRxPanel')?.classList.add('hidden');document.getElementById('playerTopSrvBadge')?.classList.add('hidden');window.__origClosePlayer();};}
+      if(!window.__origPrev){window.__origPrev=window.prevPlayerCh||function(){};window.prevPlayerCh=function(){if(active247){active247.retry=0;play247Idx(active247.idx-1,0);}else window.__origPrev();};}
+      if(!window.__origNext){window.__origNext=window.nextPlayerCh||function(){};window.nextPlayerCh=function(){if(active247){active247.retry=0;advance247();}else window.__origNext();};}
+      if(!window.__origRx){window.__origRx=window.togglePlayerRx||function(){};window.togglePlayerRx=function(){if(active247)document.getElementById('playerRxPanel').classList.toggle('hidden');else window.__origRx();};}
+      if(!window.__origSrv){window.__origSrv=window.changePlayerServer||function(){};window.changePlayerServer=function(i){if(active247&&active247.servers){const idx=parseInt(i,10);const s=active247.servers[idx];if(s){active247.srvIdx=idx;active247.retry=0;syncTopBarInfo();attach247(s.url,0);}}else{extRetries=0;window.__origSrv(i);setTimeout(syncTopBarInfo,150);}};}
+      if(!window.__origFit){window.__origFit=window.toggleVideoFit||function(){};window.toggleVideoFit=function(){if(active247){fitCover=!fitCover;const v=document.querySelector('#playerContainer video');if(v){v.classList.toggle('video-cover',fitCover);v.classList.toggle('video-contain',!fitCover);}document.getElementById('fitBtn').innerText=fitCover?'⤡':'⤢';}else window.__origFit();};}
+      if(!window.__origCast){window.__origCast=window.castCurrentToTv||function(){};window.castCurrentToTv=function(){if(active247){const t=document.getElementById('tvShareTitle');if(t)t.innerText=active247.ch.name||'LIVE TV';document.getElementById('tvShareModal').classList.remove('hidden');}else window.__origCast();};}
+    }
+
+    function init247Sync(){
+      renderHome247();window.renderUser247();hookEngines();wrapPlayerActions();
+      if(!window.firebase)return;if(!firebase.apps.length)firebase.initializeApp(fbCfg);
+      const db=firebase.firestore();
+      ['custom_tv_channels','custom_tv_channels_1','custom_tv_channels_2','custom_tv_channels_3','custom_tv_channels_4'].forEach((dn,idx)=>{
+        db.collection('settings').doc(dn).onSnapshot(snap=>{
+          shards[idx]=(snap.exists&&Array.isArray(snap.data().channels))?snap.data().channels:[];
+          custom247=[].concat(shards[0],shards[1],shards[2],shards[3],shards[4]);
+          try{localStorage.setItem('livetv_custom247_cache',JSON.stringify(custom247));}catch(e){}
+          renderHome247();window.renderUser247();
+        },()=>{});
+      });
+    }
+    window.addEventListener('online',()=>{const m=document.getElementById('playerModal');if(m&&!m.classList.contains('hidden')&&autoRestartOn){if(active247)play247Idx(active247.idx,0);else if(extCap.url)restartExtStream();}});
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init247Sync);else init247Sync();
+    window.addEventListener('load',()=>{hookEngines();wrapPlayerActions();});
+  })();
+  </script>
 </body>
 </html>
