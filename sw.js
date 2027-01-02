@@ -1,5 +1,5 @@
-// LIVE TV v12 - Offline Shell & Clean Bypass
-const VERSION = 'live-tv-v12';
+// LIVE TV v13 - Native External Images + Offline App Shell
+const VERSION = 'live-tv-v13';
 const STATIC_CACHE = VERSION + '-static';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const IMAGE_CACHE = VERSION + '-images';
@@ -8,10 +8,10 @@ const LOCAL_FILES = [
   './',
   './index.html',
   './manifest.json',
-  './lang.js?v=48',
-  './u1.js?v=48',
-  './u2.js?v=48',
-  './u3.js?v=48',
+  './lang.js?v=49',
+  './u1.js?v=49',
+  './u2.js?v=49',
+  './u3.js?v=49',
   './lang.js',
   './u1.js',
   './u2.js',
@@ -71,19 +71,21 @@ self.addEventListener('fetch', function(event) {
   if (/\/admin\.html$/i.test(path)) return;
   if (/\.(m3u|m3u8|ts|mp4|mkv|webm|mov|mpd|flv|mp3|aac|ogg|m4a|pls)(\?|$)/.test(path)) return;
 
-  if (request.mode === 'navigate' && url.origin === self.location.origin) {
+  // ترك الصور الخارجية تُحمل مباشرة عبر المتصفح بأقصى سرعة وبدون قيود SW
+  if (request.destination === 'image') {
+    if (url.origin !== self.location.origin) return;
     event.respondWith((async function() {
-      try { const response = await fetchWithTimeout(request, 12000); if (response && response.ok) { const cache = await caches.open(STATIC_CACHE); cache.put('./index.html', response.clone()); } return response; }
-      catch(e) { return (await caches.match(request, { ignoreSearch: true })) || (await caches.match('./index.html', { ignoreSearch: true })) || caches.match('./', { ignoreSearch: true }); }
+      const cached = await caches.match(request, { ignoreSearch: true }); if (cached) return cached;
+      try { const response = await fetchWithTimeout(request, 8000); if (response && response.ok) { const cache = await caches.open(IMAGE_CACHE); cache.put(request, response.clone()); } return response; }
+      catch(e) { return new Response('', { status: 404 }); }
     })());
     return;
   }
 
-  if (request.destination === 'image') {
+  if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith((async function() {
-      const cached = await caches.match(request, { ignoreSearch: true }); if (cached) return cached;
-      try { const response = await fetchWithTimeout(request, 8000); if (response && (response.ok || response.type === 'opaque')) { const cache = await caches.open(IMAGE_CACHE); cache.put(request, response.clone()); } return response; }
-      catch(e) { return new Response('', { status: 404 }); }
+      try { const response = await fetchWithTimeout(request, 12000); if (response && response.ok) { const cache = await caches.open(STATIC_CACHE); cache.put('./index.html', response.clone()); } return response; }
+      catch(e) { return (await caches.match(request, { ignoreSearch: true })) || (await caches.match('./index.html', { ignoreSearch: true })) || caches.match('./', { ignoreSearch: true }); }
     })());
     return;
   }
