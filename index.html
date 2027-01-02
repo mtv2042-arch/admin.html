@@ -72,11 +72,7 @@
     </section>
 
     <section id="tab-iptv" class="hidden space-y-3">
-      <div class="card-d p-2.5 space-y-2">
-        <input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="w-full bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
-        <div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
-        <p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p>
-      </div>
+      <div class="card-d p-2.5 space-y-2"><input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv()" placeholder="بحث..." class="w-full bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none"><div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div><p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p></div>
       <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
       <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"><div class="text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
       <div id="iptvMoreWrap" class="hidden text-center pt-1"><button onclick="showMoreIptv()" class="bg-blue-800/70 text-white text-xs font-bold px-5 py-2 rounded-full">⬇️ عرض المزيد من القنوات</button></div>
@@ -85,19 +81,13 @@
     <section id="tab-radio" class="hidden space-y-3">
       <div class="card-d p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-sm text-yellow-300">📻 <span data-t="rad">راديو</span></h2><button onclick="loadPublicRadios(true)" class="bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">🌍 تحديث المحطات</button></div>
-        <div class="flex gap-2">
-          <input id="radioSearch" data-t="srch" type="text" oninput="renderRadio()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none">
-          <select id="radioCountryFilter" onchange="loadPublicRadios(true)" class="bg-[#090d1a] border border-blue-800 text-yellow-300 rounded-xl px-2 py-2 text-xs outline-none max-w-[130px]"><option value="arabic">🌍 عربي وإسلامي</option><option value="Morocco">🇲🇦 المغرب</option><option value="Saudi Arabia">🇸🇦 السعودية</option><option value="Egypt">🇪🇬 مصر</option><option value="Algeria">🇩🇿 الجزائر</option><option value="quran">🕌 قرآن كريم</option><option value="sports">⚽ رياضة</option><option value="news">📰 أخبار</option><option value="world">🌐 محطات عالمية</option></select>
-        </div>
+        <div class="flex gap-2"><input id="radioSearch" data-t="srch" type="text" oninput="renderRadio()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none"><select id="radioCountryFilter" onchange="loadPublicRadios(true)" class="bg-[#090d1a] border border-blue-800 text-yellow-300 rounded-xl px-2 py-2 text-xs outline-none max-w-[130px]"><option value="arabic">🌍 عربي وإسلامي</option><option value="Morocco">🇲🇦 المغرب</option><option value="Saudi Arabia">🇸🇦 السعودية</option><option value="Egypt">🇪🇬 مصر</option><option value="Algeria">🇩🇿 الجزائر</option><option value="quran">🕌 قرآن كريم</option><option value="sports">⚽ رياضة</option><option value="news">📰 أخبار</option><option value="world">🌐 محطات عالمية</option></select></div>
       </div>
       <div id="radioGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
       <div id="radioContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"><div class="text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
     </section>
 
-    <section id="tab-affiliate" class="hidden space-y-4">
-      <div class="bg-gradient-to-l from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow"><h2 data-t="a" class="font-bold text-base">🏷️ أفلييت</h2></div>
-      <div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-blue-300 text-sm col-span-full">...</div></div>
-    </section>
+    <section id="tab-affiliate" class="hidden space-y-4"><div class="bg-gradient-to-l from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow"><h2 data-t="a" class="font-bold text-base">🏷️ أفلييت</h2></div><div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-blue-300 text-sm col-span-full">...</div></div></section>
   </main>
 
   <div id="playerModal" class="hidden">
@@ -132,33 +122,12 @@
     </div>
   </div>
 
-  <div id="audioModal" class="hidden fixed inset-0 bg-black/85 z-[70] flex items-center justify-center p-4">
-    <div class="bg-[#121833] border border-purple-700 rounded-2xl text-white w-full max-w-sm p-4 space-y-3 shadow-2xl">
-      <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-yellow-300">🎵 إعدادات الصوت (Audio)</h3><button onclick="document.getElementById('audioModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div>
-      <div class="bg-[#090d1a] border border-blue-900 rounded-xl p-3 space-y-2"><div class="flex justify-between items-center text-xs font-bold"><span>🎚️ مستوى الصوت</span><span id="playerVolTxt" class="text-yellow-300">100%</span></div><input id="playerVolSlider" type="range" min="0" max="1" step="0.05" value="1" oninput="setPlayerVolume(this.value)" class="w-full accent-purple-500"></div>
-      <div id="audioModalTracks" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
-    </div>
-  </div>
-
-  <div id="tvShareModal" class="hidden fixed inset-0 bg-black/85 z-[70] flex items-center justify-center p-4">
-    <div class="bg-[#121833] border border-blue-600 rounded-2xl text-white w-full max-w-sm p-4 space-y-3 shadow-2xl">
-      <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-yellow-300">📺 مشاركة الشاشة مع التلفاز</h3><button onclick="document.getElementById('tvShareModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div>
-      <p id="tvShareTitle" class="text-xs font-bold text-blue-200 truncate text-center"></p>
-      <button onclick="triggerBrowserCast()" class="w-full bg-blue-600 text-white text-xs font-bold py-3 rounded-xl">📡 بث مباشر إلى التلفاز (Cast / Smart TV)</button>
-      <button onclick="shareTvNative()" class="w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl">📲 مشاركة مع تطبيق التلفاز</button>
-      <p id="tvShareStat" class="hidden text-[11px] text-yellow-300 font-bold text-center leading-relaxed"></p>
-    </div>
-  </div>
-
+  <div id="audioModal" class="hidden fixed inset-0 bg-black/85 z-[70] flex items-center justify-center p-4"><div class="bg-[#121833] border border-purple-700 rounded-2xl text-white w-full max-w-sm p-4 space-y-3 shadow-2xl"><div class="flex justify-between items-center"><h3 class="font-bold text-sm text-yellow-300">🎵 إعدادات الصوت (Audio)</h3><button onclick="document.getElementById('audioModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div><div class="bg-[#090d1a] border border-blue-900 rounded-xl p-3 space-y-2"><div class="flex justify-between items-center text-xs font-bold"><span>🎚️ مستوى الصوت</span><span id="playerVolTxt" class="text-yellow-300">100%</span></div><input id="playerVolSlider" type="range" min="0" max="1" step="0.05" value="1" oninput="setPlayerVolume(this.value)" class="w-full accent-purple-500"></div><div id="audioModalTracks" class="space-y-1.5 max-h-48 overflow-y-auto"></div></div></div>
+  <div id="tvShareModal" class="hidden fixed inset-0 bg-black/85 z-[70] flex items-center justify-center p-4"><div class="bg-[#121833] border border-blue-600 rounded-2xl text-white w-full max-w-sm p-4 space-y-3 shadow-2xl"><div class="flex justify-between items-center"><h3 class="font-bold text-sm text-yellow-300">📺 مشاركة الشاشة مع التلفاز</h3><button onclick="document.getElementById('tvShareModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div><p id="tvShareTitle" class="text-xs font-bold text-blue-200 truncate text-center"></p><button onclick="triggerBrowserCast()" class="w-full bg-blue-600 text-white text-xs font-bold py-3 rounded-xl">📡 بث مباشر إلى التلفاز (Cast / Smart TV)</button><button onclick="shareTvNative()" class="w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl">📲 مشاركة مع تطبيق التلفاز</button><p id="tvShareStat" class="hidden text-[11px] text-yellow-300 font-bold text-center leading-relaxed"></p></div></div>
   <div id="langModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"><div class="card-d text-white w-full max-w-md p-4 space-y-3 max-h-[85vh] flex flex-col"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">🌐 Languages / اللغات</h3><button onclick="document.getElementById('langModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div><div id="langGrid" class="grid grid-cols-3 gap-2 overflow-y-auto flex-1"></div><button onclick="loadGoogleTranslate()" class="w-full bg-blue-600 text-white text-xs font-bold py-2 rounded-xl">🌍 +130 Languages (Google Translate)</button><div id="google_translate_element" class="text-center"></div></div></div>
   <div id="updateModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4"><div class="card-d text-white w-full max-w-sm p-5 text-center space-y-3 shadow-xl"><div class="text-4xl">🚀</div><h3 class="font-bold text-lg">Update</h3><p id="updateVerText" class="text-xs font-bold text-yellow-300 bg-blue-900 inline-block px-3 py-1 rounded-full"></p><p id="updateMsgText" class="text-xs text-blue-200"></p><button onclick="applyFileUpdate()" class="btn-m">📂 OK</button><button id="updateLaterBtn" onclick="document.getElementById('updateModal').classList.add('hidden')" class="w-full text-xs text-gray-400 font-bold py-2">✕</button></div></div>
 
-  <div id="radioBar" class="hidden fixed bottom-[56px] inset-x-0 bg-[#0b1022] border-t border-purple-700/70 z-40 shadow-xl">
-    <div class="max-w-md md:max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0 flex-1"><div id="radioEq" class="eq-anim hidden h-4 flex items-end gap-0.5 shrink-0"><span></span><span></span><span></span></div><img id="radioBarLogo" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden w-8 h-8 rounded-lg object-cover bg-white shrink-0" alt=""><div class="min-w-0"><p id="radioBarTitle" class="text-xs font-bold text-yellow-300 truncate">Radio</p><p id="radioBarSub" class="text-[10px] text-blue-300 truncate">...</p></div></div>
-      <div class="flex items-center gap-1.5 shrink-0"><button onclick="prevRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏮️</button><button id="radioPlayPauseBtn" onclick="toggleRadioPlay()" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">⏸️</button><button onclick="nextRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏭️</button><button onclick="stopRadio()" class="bg-red-600/90 text-white text-xs px-2 py-1.5 rounded-lg">✕</button></div>
-    </div>
-  </div>
+  <div id="radioBar" class="hidden fixed bottom-[56px] inset-x-0 bg-[#0b1022] border-t border-purple-700/70 z-40 shadow-xl"><div class="max-w-md md:max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0 flex-1"><div id="radioEq" class="eq-anim hidden h-4 flex items-end gap-0.5 shrink-0"><span></span><span></span><span></span></div><img id="radioBarLogo" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden w-8 h-8 rounded-lg object-cover bg-white shrink-0" alt=""><div class="min-w-0"><p id="radioBarTitle" class="text-xs font-bold text-yellow-300 truncate">Radio</p><p id="radioBarSub" class="text-[10px] text-blue-300 truncate">...</p></div></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="prevRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏮️</button><button id="radioPlayPauseBtn" onclick="toggleRadioPlay()" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">⏸️</button><button onclick="nextRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏭️</button><button onclick="stopRadio()" class="bg-red-600/90 text-white text-xs px-2 py-1.5 rounded-lg">✕</button></div></div></div>
   <audio id="radioAudioEl" playsinline></audio>
 
   <nav class="fixed bottom-0 inset-x-0 bg-[#121833] border-t border-blue-900/70 z-40 shadow-lg">
@@ -170,6 +139,6 @@
       <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-base">🏷️</span><span data-t="a" class="text-[10px] font-semibold truncate max-w-full px-0.5">أفلييت</span></button>
     </div>
   </nav>
-  <script src="lang.js?v=49"></script><script src="u1.js?v=49"></script><script src="u2.js?v=49"></script><script src="u3.js?v=49"></script>
+  <script src="lang.js?v=50"></script><script src="u1.js?v=50"></script><script src="u2.js?v=50"></script><script src="u3.js?v=50"></script>
 </body>
 </html>
