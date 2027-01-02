@@ -1,5 +1,5 @@
-// LIVE TV v11 - Offline Shell & Clean Bypass
-const VERSION = 'live-tv-v11';
+// LIVE TV v12 - Offline Shell & Clean Bypass
+const VERSION = 'live-tv-v12';
 const STATIC_CACHE = VERSION + '-static';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const IMAGE_CACHE = VERSION + '-images';
@@ -8,10 +8,10 @@ const LOCAL_FILES = [
   './',
   './index.html',
   './manifest.json',
-  './lang.js?v=47',
-  './u1.js?v=47',
-  './u2.js?v=47',
-  './u3.js?v=47',
+  './lang.js?v=48',
+  './u1.js?v=48',
+  './u2.js?v=48',
+  './u3.js?v=48',
   './lang.js',
   './u1.js',
   './u2.js',
