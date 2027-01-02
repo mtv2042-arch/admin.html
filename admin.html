@@ -37,7 +37,7 @@
       <div class="space-y-1.5 pt-1">
         <button type="button" id="forgotPassBtn" onclick="window.resetAdminPassword && window.resetAdminPassword()" class="w-full text-center text-xs font-bold text-purple-700 hover:underline py-1">🔑 نسيت كلمة المرور؟</button>
         <button type="button" id="diagBtn" onclick="window.diagnoseConnection && window.diagnoseConnection()" class="w-full text-center text-[11px] font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl py-2">🔍 فحص الاتصال بـ Firebase</button>
-        <p id="liveDiagLine" class="text-[10px] text-gray-400 text-center pt-1">الإصدار 51 • جاري تحميل النظام...</p>
+        <p id="liveDiagLine" class="text-[10px] text-gray-400 text-center pt-1">الإصدار 52 • جاري تحميل النظام...</p>
       </div>
     </div>
   </div>
@@ -67,17 +67,18 @@
     <main class="max-w-2xl mx-auto p-4 space-y-4">
       <section id="asec-matches" class="space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm text-purple-700">⚽ إضافة مباراة أو بث مباشر (يدعم صور GIF المتحركة)</h2>
+          <h2 class="font-bold text-sm text-purple-700">⚽ إضافة مباراة أو بث مباشر (يدعم صور GIF + 20 سيرفر)</h2>
           <form onsubmit="publishMatch(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-2"><input id="mtTeam1" required type="text" placeholder="الفريق الأول" class="inp"><input id="mtTeam2" required type="text" placeholder="الفريق الثاني" class="inp"></div>
             <div class="grid grid-cols-2 gap-2">
               <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5"><label class="block text-[11px] font-bold text-gray-700">🛡️ شعار / GIF الفريق 1:</label><input id="mtLogo1File" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'mtLogo1','mtLogo1Prev','mtLogo1Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold"><p id="mtLogo1Stat" class="text-[10px] text-purple-700 font-bold"></p><img id="mtLogo1Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt=""><input id="mtLogo1" type="text" placeholder="أو رابط الشعار / GIF" class="w-full bg-white border rounded-lg p-1.5 text-[11px]"></div>
               <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5 space-y-1.5"><label class="block text-[11px] font-bold text-gray-700">🛡️ شعار / GIF الفريق 2:</label><input id="mtLogo2File" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'mtLogo2','mtLogo2Prev','mtLogo2Stat',240)" class="w-full text-[10px] file:bg-purple-600 file:text-white file:border-0 file:px-2 file:py-1 file:rounded-lg file:font-bold"><p id="mtLogo2Stat" class="text-[10px] text-purple-700 font-bold"></p><img id="mtLogo2Prev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white p-0.5" alt=""><input id="mtLogo2" type="text" placeholder="أو رابط الشعار / GIF" class="w-full bg-white border rounded-lg p-1.5 text-[11px]"></div>
             </div>
-            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">🎞️ صورة / GIF متحركة للمباراة (ملف أو رابط):</label><input id="mtImageFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'mtImage','mtImgPreview','mtImgStatus',500)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="mtImgStatus" class="text-[11px] text-red-600 font-bold"></p><img id="mtImgPreview" class="hidden w-40 h-24 mx-auto object-cover rounded-xl border" alt=""><input id="mtImage" type="text" placeholder="أو رابط صورة / GIF https://..." class="w-full bg-white border rounded-xl p-2 text-xs"></div>
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">🎞️ صورة / GIF متحركة للمباراة:</label><input id="mtImageFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'mtImage','mtImgPreview','mtImgStatus',500)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="mtImgStatus" class="text-[11px] text-red-600 font-bold"></p><img id="mtImgPreview" class="hidden w-40 h-24 mx-auto object-cover rounded-xl border" alt=""><input id="mtImage" type="text" placeholder="أو رابط صورة / GIF https://..." class="w-full bg-white border rounded-xl p-2 text-xs"></div>
             <div class="grid grid-cols-2 gap-2"><input id="mtTime" required type="text" placeholder="التوقيت (20:00)" class="inp"><select id="mtStatus" class="inp"><option value="مباشر الآن">🔴 مباشر الآن</option><option value="قريباً">⏳ قريباً</option><option value="انتهى">✅ انتهى</option></select></div>
-            <input id="mtLeague" type="text" placeholder="البطولة والقناة الناقلة" class="inp"><input id="mtLink" type="text" placeholder="رابط البث (أو عدة سيرفرات مفصولة بـ ||)" class="inp">
-            <div class="grid grid-cols-2 gap-2"><input id="mtAudio2" type="text" placeholder="🔊 رابط صوتي / تعليق إضافي (MP3/M3U8)" class="inp text-xs"><input id="mtSubUrl" type="text" placeholder="💬 رابط ترجمة VTT/SRT (اختياري)" class="inp text-xs"></div>
+            <input id="mtLeague" type="text" placeholder="البطولة والقناة الناقلة" class="inp">
+            <div class="flex gap-1.5"><input id="mtLink" type="text" placeholder="رابط البث (أو عدة سيرفرات مفصولة بـ ||)" class="inp flex-1"><button type="button" onclick="openMulti20Modal('mtLink')" class="bg-purple-700 text-white text-xs font-bold px-3 rounded-xl shrink-0">📡 20 سيرفر</button></div>
+            <div class="grid grid-cols-2 gap-2"><input id="mtAudio2" type="text" placeholder="🔊 رابط صوتي / تعليق إضافي (MP3/M3U8)" class="inp text-xs"><input id="mtSubUrl" type="text" placeholder="💬 رابط ترجمة VTT/SRT" class="inp text-xs"></div>
             <button type="submit" id="mtPublishBtn" class="btn-main bg-red-600">🔴 نشر المباراة</button>
           </form>
         </div>
@@ -86,11 +87,12 @@
 
       <section id="asec-media" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3">
-          <h2 class="font-bold text-sm text-purple-700">🎬 إضافة فيلم / مسلسل / قناة</h2>
+          <h2 class="font-bold text-sm text-purple-700">🎬 إضافة فيلم / مسلسل / قناة (يدعم 20 سيرفر)</h2>
           <form onsubmit="publishMedia(event)" class="space-y-3">
             <select id="mType" class="inp"><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option><option value="قنوات">📡 قنوات</option><option value="رسوم متحركة">🧸 رسوم متحركة</option></select>
-            <input id="mTitle" required type="text" placeholder="اسم الفيلم أو المسلسل" class="inp"><input id="mLink" required type="text" placeholder="الرابط الرئيسي (أو عدة سيرفرات مفصولة بـ ||)" class="inp">
-            <input id="mAudioTracks" type="text" placeholder="🔊 روابط اللغات الصوتية (عربي=رابط, فرنسي=رابط)" class="inp text-xs"><input id="mSubUrl" type="text" placeholder="💬 رابط الترجمة VTT أو SRT (اختياري)" class="inp text-xs">
+            <input id="mTitle" required type="text" placeholder="اسم الفيلم أو المسلسل" class="inp">
+            <div class="flex gap-1.5"><input id="mLink" required type="text" placeholder="الرابط الرئيسي (أو عدة سيرفرات ||)" class="inp flex-1"><button type="button" onclick="openMulti20Modal('mLink')" class="bg-purple-700 text-white text-xs font-bold px-3 rounded-xl shrink-0">📡 20 سيرفر</button></div>
+            <input id="mAudioTracks" type="text" placeholder="🔊 روابط اللغات الصوتية (عربي=رابط, فرنسي=رابط)" class="inp text-xs"><input id="mSubUrl" type="text" placeholder="💬 رابط الترجمة VTT أو SRT" class="inp text-xs">
             <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">📸 صورة الغلاف / GIF:</label><input id="mImageFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'mImage','mImgPreview','mImgStatus',600)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="mImgStatus" class="text-[11px] text-purple-700 font-bold"></p><img id="mImgPreview" class="hidden w-32 aspect-square mx-auto object-cover rounded-xl border" alt=""><input id="mImage" type="text" placeholder="أو رابط الصورة https://..." class="w-full bg-white border rounded-xl p-2 text-xs"></div>
             <input id="mDesc" type="text" placeholder="وصف قصير أو رقم الحلقة/الموسم" class="inp"><button type="submit" id="mPublishBtn" class="btn-main">🚀 نشر</button>
           </form>
@@ -151,16 +153,27 @@
             <div id="worldIptvSlots" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
             <button type="button" id="worldAddBtn" onclick="publishWorldIptv()" class="w-full bg-blue-600 text-white text-xs font-bold py-2.5 rounded-xl">🌍 نشر جميع قنوات العالم</button>
           </div>
-          <form onsubmit="addSingleIptv(event)" class="space-y-2 bg-[#130d2a] p-3 rounded-xl">
-            <label class="block text-xs font-bold">➕ إضافة قناة واحدة (يدعم تعدد السيرفرات بـ ||):</label>
+          <!-- إضافة قناة واحدة مع 20 سيرفر احتياطي -->
+          <form onsubmit="addSingleIptv(event)" class="space-y-2.5 bg-[#130d2a] p-3 rounded-xl border border-emerald-700/60">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-yellow-300">➕ إضافة قناة واحدة (يدعم 20 سيرفر):</label>
+              <button type="button" onclick="document.getElementById('iptv20Wrap').classList.toggle('hidden')" class="bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">📡 عرض الـ 20 سيرفر</button>
+            </div>
             <select id="iptvKind" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"><option value="قنوات">📺 قنوات</option><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option></select>
             <div class="grid grid-cols-2 gap-2"><input id="iptvName" required type="text" placeholder="اسم القناة" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"><input id="iptvGroup" type="text" placeholder="الدولة / المجموعة" class="bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white"></div>
-            <input id="iptvStreamUrl" required type="text" placeholder="رابط البث (أو سيرفر1 || سيرفر2)" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
+            <input id="iptvStreamUrl" type="text" placeholder="رابط البث الأساسي (أو املأ السيرفرات الـ 20 بالأسفل)" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
+            <div id="iptv20Wrap" class="bg-[#0f0b1e] border border-blue-800/70 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[11px] font-bold text-emerald-300">📡 خانات السيرفرات (1 إلى 20):</span>
+                <div class="flex gap-1"><button type="button" onclick="pasteIptv20Bulk()" class="bg-blue-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg">📋 لصق دفعة</button><button type="button" onclick="clearIptv20Slots()" class="bg-red-700 text-white text-[10px] font-bold px-2 py-1 rounded-lg">🧹 مسح</button></div>
+              </div>
+              <div id="iptv20SlotsBox" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
             <input id="iptvAudioTracks" type="text" placeholder="🔊 رابط صوتي مرافق (مثال: تعليق=رابط MP3/M3U8)" class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
             <input id="iptvLogoFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'iptvLogo','iptvLogoPrev','iptvLogoStat',300)" class="w-full text-xs text-gray-300 file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1 file:rounded-lg file:font-bold">
             <p id="iptvLogoStat" class="text-[10px] text-emerald-400 font-bold"></p><img id="iptvLogoPrev" class="hidden w-16 aspect-square mx-auto object-cover bg-white rounded-xl p-1" alt="">
             <input id="iptvLogo" type="text" placeholder="أو رابط الشعار https://..." class="w-full bg-[#0f0b1e] border border-purple-800 rounded-xl p-2 text-xs text-white">
-            <button id="iptvAddBtn" type="submit" class="w-full bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">حفظ القناة</button>
+            <button id="iptvAddBtn" type="submit" class="w-full bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">💾 حفظ القناة مع السيرفرات</button>
           </form>
         </div>
         <input id="iptvSearch" type="text" oninput="resetAdminIptvLimit()" placeholder="🔍 ابحث في قنوات IPTV للتعديل أو الحذف..." class="inp bg-white">
@@ -172,7 +185,7 @@
       <section id="asec-mytv" class="hidden space-y-4">
         <div id="ctvEditorCard" class="bg-[#1b1438] text-white rounded-2xl p-4 space-y-3 shadow-md border border-purple-800">
           <div class="flex items-center justify-between gap-2">
-            <div><h2 id="ctvFormTitle" class="font-bold text-sm text-yellow-300">📺 إنشاء قناة تلفزيونية 24/24 من روابط M3U</h2><p class="text-[11px] text-purple-300">مشغل داخلي مستمر 24/24 + إعادة تشغيل الروابط تلقائياً</p></div>
+            <div><h2 id="ctvFormTitle" class="font-bold text-sm text-yellow-300">📺 إنشاء قناة تلفزيونية 24/24 من روابط M3U</h2><p class="text-[11px] text-purple-300">مشغل داخلي مستمر 24/24 + إعادة تشغيل السيرفرات تلقائياً</p></div>
             <button type="button" id="ctvCancelEditBtn" onclick="resetCtvForm()" class="hidden bg-gray-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">✕ إلغاء</button>
           </div>
           <form onsubmit="saveCustom247Channel(event)" class="space-y-3">
@@ -212,7 +225,13 @@
               </div>
               <textarea id="ctvBulkText" rows="3" placeholder="الصق نص M3U (#EXTINF...) أو قائمة روابط (رابط بكل سطر أو العنوان | الرابط)..." class="w-full bg-[#130d2a] border border-purple-800 rounded-xl p-2 text-xs text-white"></textarea>
               <div class="flex gap-1.5"><button type="button" onclick="importCtvBulkText(false)" class="flex-1 bg-purple-600 text-white text-xs font-bold py-1.5 rounded-xl">➕ إضافة للقائمة</button><button type="button" onclick="importCtvBulkText(true)" class="bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🔄 استبدال</button></div>
-              <div class="grid grid-cols-12 gap-1.5 pt-1"><input id="ctvItemTitle" type="text" placeholder="العنوان" class="col-span-4 bg-[#130d2a] border border-purple-800 rounded-xl px-2 py-1.5 text-xs text-white"><input id="ctvItemUrl" type="text" placeholder="الرابط (M3U8/MP4/TS)" class="col-span-5 bg-[#130d2a] border border-purple-800 rounded-xl px-2 py-1.5 text-xs text-white"><input id="ctvItemDur" type="number" min="0" placeholder="ثانية" class="col-span-2 bg-[#130d2a] border border-purple-800 rounded-xl px-1.5 py-1.5 text-xs text-white"><button type="button" onclick="addSingleCtvItem()" class="col-span-1 bg-emerald-600 text-white text-xs font-bold rounded-xl">➕</button></div>
+              <div class="grid grid-cols-12 gap-1.5 pt-1">
+                <input id="ctvItemTitle" type="text" placeholder="العنوان" class="col-span-3 bg-[#130d2a] border border-purple-800 rounded-xl px-2 py-1.5 text-xs text-white">
+                <input id="ctvItemUrl" type="text" placeholder="الرابط (أو سيرفر1 || سيرفر2)" class="col-span-5 bg-[#130d2a] border border-purple-800 rounded-xl px-2 py-1.5 text-xs text-white">
+                <button type="button" onclick="openMulti20Modal('ctvItemUrl')" class="col-span-1 bg-purple-700 text-white text-[10px] font-bold rounded-xl" title="20 سيرفر">20</button>
+                <input id="ctvItemDur" type="number" min="0" placeholder="ث" class="col-span-2 bg-[#130d2a] border border-purple-800 rounded-xl px-1.5 py-1.5 text-xs text-white">
+                <button type="button" onclick="addSingleCtvItem()" class="col-span-1 bg-emerald-600 text-white text-xs font-bold rounded-xl">➕</button>
+              </div>
               <p id="ctvCheckStat" class="hidden text-[11px] text-yellow-300 font-bold"></p>
               <div id="ctvItemsContainer" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
             </div>
@@ -261,7 +280,7 @@
       <section id="asec-settings" class="hidden space-y-4">
         <form onsubmit="saveAppSettings(event)" class="space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-green-700">📢 قناة واتساب</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setWaEnabled" type="checkbox" class="w-4 h-4"> إظهار زر قناة واتساب</label><input id="setWaText" type="text" placeholder="النص على الزر" class="inp"><input id="setWaUrl" type="text" placeholder="رابط قناة واتساب" class="inp text-xs"></div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر</label><input id="setLiveTitle" type="text" placeholder="عنوان البث" class="inp"><input id="setLiveUrl" type="text" placeholder="رابط البث (أو سيرفرات مفصولة بـ ||)" class="inp"><div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">🎞️ صورة / GIF البث:</label><input id="setLiveImgFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'setLiveImg','setLiveImgPrev','setLiveImgStat',450)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="setLiveImgStat" class="text-[11px] text-red-600 font-bold"></p><img id="setLiveImgPrev" class="hidden w-36 h-20 mx-auto object-cover rounded-xl border" alt=""><input id="setLiveImg" type="text" placeholder="أو رابط صورة / GIF البث" class="w-full bg-white border rounded-xl p-2 text-xs"></div></div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-red-600">🔴 البث المباشر الرئيسي (يدعم 20 سيرفر)</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setLiveEnabled" type="checkbox" class="w-4 h-4"> تفعيل البث المباشر</label><input id="setLiveTitle" type="text" placeholder="عنوان البث" class="inp"><div class="flex gap-1.5"><input id="setLiveUrl" type="text" placeholder="رابط البث (أو سيرفرات مفصولة بـ ||)" class="inp flex-1"><button type="button" onclick="openMulti20Modal('setLiveUrl')" class="bg-purple-700 text-white text-xs font-bold px-3 rounded-xl shrink-0">📡 20 سيرفر</button></div><div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 space-y-2"><label class="block text-xs font-bold text-gray-700">🎞️ صورة / GIF البث:</label><input id="setLiveImgFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'setLiveImg','setLiveImgPrev','setLiveImgStat',450)" class="w-full text-xs file:bg-red-600 file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:font-bold"><p id="setLiveImgStat" class="text-[11px] text-red-600 font-bold"></p><img id="setLiveImgPrev" class="hidden w-36 h-20 mx-auto object-cover rounded-xl border" alt=""><input id="setLiveImg" type="text" placeholder="أو رابط صورة / GIF البث" class="w-full bg-white border rounded-xl p-2 text-xs"></div></div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-purple-700">📂 تحديث التطبيق</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setUpdateEnabled" type="checkbox" class="w-4 h-4"> تفعيل إشعار التحديث</label><label class="flex items-center gap-2 text-xs font-bold text-red-600"><input id="setForceUpdate" type="checkbox" class="w-4 h-4"> تحديث إجباري</label><input id="setLatestVer" type="text" placeholder="الإصدار الجديد" class="inp"><input id="setUpdateFile" type="file" onchange="handleUpdateFile(event)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-3 file:py-1 rounded-lg file:font-bold"><p id="updateFileStat" class="text-[11px] text-emerald-700 font-bold"></p><input id="setUpdateUrl" type="text" placeholder="أو رابط ملف التحديث" class="inp text-xs"><textarea id="setUpdateMsg" rows="2" placeholder="رسالة التحديث..." class="inp"></textarea></div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-3"><h2 class="font-bold text-sm text-amber-700">💰 إعلانات Google AdMob + الويب</h2><label class="flex items-center gap-2 text-xs font-bold"><input id="setAdsEnabled" type="checkbox" class="w-4 h-4"> تفعيل الإعلانات</label><input id="setAdmobAppId" type="text" placeholder="1. App ID" class="inp text-xs"><input id="setAdmobAppOpenId" type="text" placeholder="2. App Open ID" class="inp text-xs"><input id="setAdmobBannerId" type="text" placeholder="3. Banner ID" class="inp text-xs"><input id="setAdmobInterId" type="text" placeholder="4. Interstitial ID" class="inp text-xs"><input id="setAdmobRewardedId" type="text" placeholder="5. Rewarded ID" class="inp text-xs"><input id="setAdmobRewardedInterId" type="text" placeholder="6. Rewarded Interstitial" class="inp text-xs"><input id="setAdmobNativeId" type="text" placeholder="7. Native ID" class="inp text-xs"><hr><input id="setAdBannerText" type="text" placeholder="نص الإعلان" class="inp"><input id="setAdBannerImg" type="text" placeholder="صورة البانر" class="inp text-xs"><input id="setAdBannerLink" type="text" placeholder="رابط الإعلان" class="inp text-xs"></div>
           <button type="submit" id="saveSetBtn" class="btn-main">💾 حفظ جميع الإعدادات</button>
@@ -271,29 +290,40 @@
     </main>
   </div>
 
-  <div id="editIptvModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">✏️ تعديل قناة / رابط IPTV</h3><button onclick="closeEditIptv()" class="text-xl font-bold text-gray-400">&times;</button></div><form onsubmit="saveIptvEdit(event)" class="space-y-2.5"><input id="editIdx" type="hidden"><select id="editKind" class="inp text-xs"><option value="قنوات">📺 قنوات</option><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option></select><input id="editName" required type="text" placeholder="الاسم" class="inp text-sm"><input id="editGroup" type="text" placeholder="المجموعة" class="inp text-sm"><input id="editUrl" required type="text" placeholder="الرابط (أو سيرفر1 || سيرفر2)" class="inp text-xs"><input id="editAudioTracks" type="text" placeholder="🔊 رابط صوتي مرافق" class="inp text-xs"><div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2 space-y-1.5"><input id="editLogoFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'editLogo','editLogoPrev','editLogoStat',300)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-2.5 file:py-1 file:rounded-lg file:font-bold"><p id="editLogoStat" class="text-[10px] text-purple-700 font-bold"></p><img id="editLogoPrev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white" alt=""><input id="editLogo" type="text" placeholder="الشعار" class="inp text-xs"></div><label class="flex items-center gap-2 text-xs font-bold text-emerald-700"><input id="editAutoRestart" type="checkbox" checked class="w-4 h-4"> 🔁 إعادة تشغيل تلقائي</label><button id="editSaveBtn" type="submit" class="btn-main">💾 حفظ التعديل</button></form></div></div>
+  <!-- نافذة تعديل IPTV مع 20 سيرفر -->
+  <div id="editIptvModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">✏️ تعديل قناة IPTV + الـ 20 سيرفر</h3><button onclick="closeEditIptv()" class="text-xl font-bold text-gray-400">&times;</button></div><form onsubmit="saveIptvEdit(event)" class="space-y-2.5"><input id="editIdx" type="hidden"><select id="editKind" class="inp text-xs"><option value="قنوات">📺 قنوات</option><option value="أفلام">🎬 أفلام</option><option value="مسلسلات">📺 مسلسلات</option></select><input id="editName" required type="text" placeholder="الاسم" class="inp text-sm"><input id="editGroup" type="text" placeholder="المجموعة" class="inp text-sm"><input id="editUrl" required type="text" oninput="syncEditUrlToSlots()" placeholder="الرابط (أو سيرفر1 || سيرفر2...)" class="inp text-xs"><div class="bg-gray-100 border rounded-xl p-2 space-y-1.5"><div class="flex justify-between items-center"><span class="text-[11px] font-bold text-purple-700">📡 السيرفرات (1 إلى 20):</span><button type="button" onclick="document.getElementById('edit20SlotsBox').classList.toggle('hidden')" class="text-[10px] bg-purple-600 text-white px-2 py-0.5 rounded font-bold">إظهار / إخفاء</button></div><div id="edit20SlotsBox" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div></div><input id="editAudioTracks" type="text" placeholder="🔊 رابط صوتي مرافق" class="inp text-xs"><div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2 space-y-1.5"><input id="editLogoFile" type="file" accept="image/gif,image/*,.gif" onchange="handleImageFile(event,'editLogo','editLogoPrev','editLogoStat',300)" class="w-full text-xs file:bg-purple-600 file:text-white file:border-0 file:px-2.5 file:py-1 file:rounded-lg file:font-bold"><p id="editLogoStat" class="text-[10px] text-purple-700 font-bold"></p><img id="editLogoPrev" class="hidden w-14 h-14 mx-auto object-contain rounded-lg border bg-white" alt=""><input id="editLogo" type="text" placeholder="الشعار" class="inp text-xs"></div><label class="flex items-center gap-2 text-xs font-bold text-emerald-700"><input id="editAutoRestart" type="checkbox" checked class="w-4 h-4"> 🔁 إعادة تشغيل السيرفرات تلقائياً</label><button id="editSaveBtn" type="submit" class="btn-main">💾 حفظ التعديل</button></form></div></div>
 
+  <!-- نافذة تعديل المباريات والأفلام والقنوات والراديو والأفلييت -->
   <div id="editDocModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-center"><h3 id="editDocTitle" class="font-bold text-sm text-purple-700">✏️ تعديل</h3><button onclick="closeEditDoc()" class="text-xl font-bold text-gray-400">&times;</button></div><form onsubmit="saveEditDoc(event)" class="space-y-2.5"><input id="editDocCol" type="hidden"><input id="editDocId" type="hidden"><div id="editDocFields" class="space-y-2.5"></div><button id="editDocSaveBtn" type="submit" class="btn-main">💾 حفظ التعديلات</button></form></div></div>
 
+  <!-- نافذة إدخال 20 سيرفر لأي حقل -->
+  <div id="multi20Modal" class="hidden fixed inset-0 bg-black/80 z-[65] flex items-center justify-center p-4"><div class="bg-[#1b1438] text-white border border-purple-600 w-full max-w-md rounded-2xl p-4 space-y-2.5 shadow-2xl max-h-[90vh] flex flex-col"><div class="flex justify-between items-center"><h3 class="font-bold text-sm text-yellow-300">📡 إدارة 20 سيرفر</h3><button type="button" onclick="closeMulti20Modal()" class="text-xl font-bold text-gray-400">&times;</button></div><div class="flex gap-1.5"><button type="button" onclick="pasteMulti20Bulk()" class="flex-1 bg-blue-600 text-white text-xs font-bold py-1.5 rounded-xl">📋 لصق روابط متعددة</button><button type="button" onclick="clearMulti20Modal()" class="bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🧹 مسح</button></div><div id="multi20SlotsBox" class="space-y-1.5 overflow-y-auto flex-1 pr-1"></div><button type="button" onclick="applyMulti20Modal()" class="w-full bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">✅ حفظ السيرفرات</button></div></div>
+
+  <!-- مشغل الأدمن مع أيقونة التلفاز 📺 فوق وعلى يمين المشغل + إعادة التشغيل التلقائي لـ 20 سيرفر -->
   <div id="iptvPlayerModal" class="hidden">
-    <button onclick="closeIptvPlayer()" class="fixed top-3 left-3 z-30 bg-neutral-900 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow">✕</button>
-    <div id="adminPlayerOverlay" class="hidden pointer-events-none fixed top-3 left-14 right-14 z-30 flex justify-center"><span id="adminPlayerSub" class="bg-black/80 border border-purple-500/60 text-white text-[11px] font-bold px-3 py-1 rounded-full truncate max-w-full">24/24</span></div>
+    <button onclick="closeIptvPlayer()" class="fixed top-2.5 left-3 z-30 bg-neutral-900 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow">✕</button>
+    <button id="adminTopTvBtn" onclick="castAdminToTv()" class="fixed top-2.5 right-3 z-30 bg-blue-600/95 border border-yellow-400 text-white text-sm font-bold px-2.5 h-9 rounded-full shadow-lg flex items-center gap-1" title="بث / تلفاز"><span>📺</span><span class="text-[10px] text-yellow-300 font-extrabold">TV</span></button>
+    <div id="adminTopHeader" class="bg-neutral-950 border-b border-neutral-900 px-16 py-2 flex items-center justify-between gap-2 shrink-0 min-h-[46px]">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="text-base shrink-0">📺</span><span id="adminTopTitle" class="text-xs font-bold text-yellow-300 truncate">LIVE TV</span></div>
+      <span id="adminTopSrvBadge" class="hidden text-[10px] bg-emerald-950 border border-emerald-600 text-emerald-300 font-bold px-2 py-0.5 rounded-full shrink-0"></span>
+    </div>
+    <div id="adminPlayerOverlay" class="hidden pointer-events-none fixed top-14 left-4 right-4 z-30 flex justify-center"><span id="adminPlayerSub" class="bg-black/80 border border-purple-500/60 text-white text-[11px] font-bold px-3 py-1 rounded-full truncate max-w-full">24/24</span></div>
     <div id="iptvPlayerContainer"></div>
     <div class="bg-black border-t border-neutral-900 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
       <span id="adminPlayerTitle" class="text-xs font-bold text-yellow-300 truncate flex-1">LIVE TV</span>
       <div class="flex items-center gap-1.5 shrink-0 overflow-x-auto hide-scrollbar">
         <select id="adminPlaylistSel" onchange="jumpAdmin247(this.value)" class="hidden bg-neutral-900 text-yellow-300 border border-neutral-700 text-[10px] font-bold px-2 py-1 rounded-lg max-w-[130px]"></select>
-        <select id="adminServerSelect" onchange="changeAdminServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-2 py-1 rounded-lg"></select>
+        <select id="adminServerSelect" onchange="changeAdminServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-2 py-1 rounded-lg max-w-[115px]"></select>
         <button id="adminPrevBtn" onclick="prevAdmin247()" class="hidden bg-neutral-900 border border-neutral-700 text-white text-xs font-bold px-2 py-1 rounded-lg">⏮️</button>
         <button id="adminNextBtn" onclick="nextAdmin247()" class="hidden bg-neutral-900 border border-neutral-700 text-white text-xs font-bold px-2 py-1 rounded-lg">⏭️</button>
-        <button id="adminAutoRestartBtn" onclick="toggleAdminAutoRestart()" class="bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold px-2 py-1 rounded-lg" title="إعادة تشغيل تلقائي">🔁</button>
+        <button id="adminAutoRestartBtn" onclick="toggleAdminAutoRestart()" class="bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold px-2 py-1 rounded-lg" title="إعادة تشغيل السيرفرات تلقائياً">🔁</button>
         <button id="adminFitBtn" onclick="toggleAdminFit()" class="bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⤢</button>
         <button onclick="toggleAdminFull()" class="bg-neutral-900 border border-neutral-700 text-yellow-300 text-xs font-bold px-2.5 py-1 rounded-lg">⛶</button>
       </div>
     </div>
   </div>
 
-  <script>setTimeout(function(){if(!window.__adminReady){var b=document.getElementById('envWarning'),l=document.getElementById('liveDiagLine'),btn=document.getElementById('loginBtn');if(b){b.innerText="⚠️ تأخر تحميل Firebase. أعد تحديث الصفحة.";b.classList.remove('hidden');}if(l)l.innerText="الإصدار 51 • تأخر التحميل ❌";if(btn){btn.disabled=false;btn.innerText="دخول للوحة التحكم";}}},10000);</script>
+  <script>setTimeout(function(){if(!window.__adminReady){var b=document.getElementById('envWarning'),l=document.getElementById('liveDiagLine'),btn=document.getElementById('loginBtn');if(b){b.innerText="⚠️ تأخر تحميل Firebase. أعد تحديث الصفحة.";b.classList.remove('hidden');}if(l)l.innerText="الإصدار 52 • تأخر التحميل ❌";if(btn){btn.disabled=false;btn.innerText="دخول للوحة التحكم";}}},10000);</script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -302,36 +332,14 @@
 
     const firebaseConfig={apiKey:"AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI",authDomain:"ourika-shopping.firebaseapp.com",projectId:"ourika-shopping",storageBucket:"ourika-shopping.firebasestorage.app",messagingSenderId:"97880001234",appId:"1:97880001234:android:2076d4d4a6f49a9bb03b0b"};
     let app=null,auth=null,db=null,iptvSaved=[],iptvImported=[],iptvShards={0:[],1:[],2:[],3:[],4:[]},renderedIptv=[],adminIptvGroupsArr=['الكل'],adminIptvGroup='الكل',adminIptvLimit=120,renderIptvTimer=null,listenersStarted=false,worldSlotCount=15,updateFileData='',updateFileName='',hlsInst=null,mtsInst=null,dashInst=null,adminRadioHls=null,adminFitCover=false,adminCurServers=[],adminCheckStop=false,adminCheckRunning=false;
-    let custom247Channels=[],ctvShards={0:[],1:[],2:[],3:[],4:[]},ctvDraftItems=[],ctvMediaCache=[],colDataCache={matches:{},media:{},radio:{},affiliates:{}};
-    let adminAutoRestart=true,admin247State=null,adminPlayerSeq=0,adminWatchdogTimer=null,adminRetryTimer=null,adminLastProgressAt=0,adminLastTime=-1,adminSingleRetries=0;
+    let custom247Channels=[],ctvShards={0:[],1:[],2:[],3:[],4:[]},ctvDraftItems=[],ctvMediaCache=[],colDataCache={matches:{},media:{},radio:{},affiliates:{}},multi20Target='';
+    let adminAutoRestart=true,admin247State=null,adminPlayerSeq=0,adminWatchdogTimer=null,adminRetryTimer=null,adminLastProgressAt=0,adminLastTime=-1,adminSingleRetries=0,adminSrvIdx=0,adminSrvRetry=0,adminCurrentUrl='';
 
-    const ADMIN_IPTV_PRESETS=[
-      {id:'ara',name:'🇸🇦 العربية',url:'https://iptv-org.github.io/iptv/languages/ara.m3u'},
-      {id:'ma',name:'🇲🇦 المغرب',url:'https://iptv-org.github.io/iptv/countries/ma.m3u'},
-      {id:'eg',name:'🇪🇬 مصر',url:'https://iptv-org.github.io/iptv/countries/eg.m3u'},
-      {id:'sa',name:'🇸🇦 السعودية',url:'https://iptv-org.github.io/iptv/countries/sa.m3u'},
-      {id:'dz',name:'🇩🇿 الجزائر',url:'https://iptv-org.github.io/iptv/countries/dz.m3u'},
-      {id:'tn',name:'🇹🇳 تونس',url:'https://iptv-org.github.io/iptv/countries/tn.m3u'},
-      {id:'ae',name:'🇦🇪 الإمارات',url:'https://iptv-org.github.io/iptv/countries/ae.m3u'},
-      {id:'fr',name:'🇫🇷 فرنسا',url:'https://iptv-org.github.io/iptv/countries/fr.m3u'},
-      {id:'es',name:'🇪🇸 إسبانيا',url:'https://iptv-org.github.io/iptv/countries/es.m3u'},
-      {id:'us',name:'🇺🇸 أمريكا',url:'https://iptv-org.github.io/iptv/countries/us.m3u'},
-      {id:'uk',name:'🇬🇧 بريطانيا',url:'https://iptv-org.github.io/iptv/countries/uk.m3u'},
-      {id:'sports',name:'⚽ رياضة',url:'https://iptv-org.github.io/iptv/categories/sports.m3u'},
-      {id:'movies',name:'🎬 أفلام',url:'https://iptv-org.github.io/iptv/categories/movies.m3u'},
-      {id:'series',name:'📺 مسلسلات',url:'https://iptv-org.github.io/iptv/categories/series.m3u'},
-      {id:'news',name:'📰 أخبار',url:'https://iptv-org.github.io/iptv/categories/news.m3u'},
-      {id:'kids',name:'🧸 أطفال',url:'https://iptv-org.github.io/iptv/categories/kids.m3u'},
-      {id:'rel',name:'🕌 دينية',url:'https://iptv-org.github.io/iptv/categories/religious.m3u'},
-      {id:'doc',name:'📚 وثائقية',url:'https://iptv-org.github.io/iptv/categories/documentary.m3u'},
-      {id:'music',name:'🎵 موسيقى',url:'https://iptv-org.github.io/iptv/categories/music.m3u'},
-      {id:'freetv',name:'🌍 Free-TV',url:'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'},
-      {id:'cat',name:'🗂️ كل الفئات',url:'https://iptv-org.github.io/iptv/index.category.m3u'},
-      {id:'all',name:'🌐 كل العالم (+9,000)',url:'https://iptv-org.github.io/iptv/index.m3u'}
-    ];
+    const ADMIN_IPTV_PRESETS=[{id:'ara',name:'🇸🇦 العربية',url:'https://iptv-org.github.io/iptv/languages/ara.m3u'},{id:'ma',name:'🇲🇦 المغرب',url:'https://iptv-org.github.io/iptv/countries/ma.m3u'},{id:'eg',name:'🇪🇬 مصر',url:'https://iptv-org.github.io/iptv/countries/eg.m3u'},{id:'sa',name:'🇸🇦 السعودية',url:'https://iptv-org.github.io/iptv/countries/sa.m3u'},{id:'dz',name:'🇩🇿 الجزائر',url:'https://iptv-org.github.io/iptv/countries/dz.m3u'},{id:'tn',name:'🇹🇳 تونس',url:'https://iptv-org.github.io/iptv/countries/tn.m3u'},{id:'ae',name:'🇦🇪 الإمارات',url:'https://iptv-org.github.io/iptv/countries/ae.m3u'},{id:'fr',name:'🇫🇷 فرنسا',url:'https://iptv-org.github.io/iptv/countries/fr.m3u'},{id:'es',name:'🇪🇸 إسبانيا',url:'https://iptv-org.github.io/iptv/countries/es.m3u'},{id:'us',name:'🇺🇸 أمريكا',url:'https://iptv-org.github.io/iptv/countries/us.m3u'},{id:'uk',name:'🇬🇧 بريطانيا',url:'https://iptv-org.github.io/iptv/countries/uk.m3u'},{id:'sports',name:'⚽ رياضة',url:'https://iptv-org.github.io/iptv/categories/sports.m3u'},{id:'movies',name:'🎬 أفلام',url:'https://iptv-org.github.io/iptv/categories/movies.m3u'},{id:'series',name:'📺 مسلسلات',url:'https://iptv-org.github.io/iptv/categories/series.m3u'},{id:'news',name:'📰 أخبار',url:'https://iptv-org.github.io/iptv/categories/news.m3u'},{id:'kids',name:'🧸 أطفال',url:'https://iptv-org.github.io/iptv/categories/kids.m3u'},{id:'rel',name:'🕌 دينية',url:'https://iptv-org.github.io/iptv/categories/religious.m3u'},{id:'doc',name:'📚 وثائقية',url:'https://iptv-org.github.io/iptv/categories/documentary.m3u'},{id:'music',name:'🎵 موسيقى',url:'https://iptv-org.github.io/iptv/categories/music.m3u'},{id:'freetv',name:'🌍 Free-TV',url:'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'},{id:'cat',name:'🗂️ كل الفئات',url:'https://iptv-org.github.io/iptv/index.category.m3u'},{id:'all',name:'🌐 كل العالم (+9,000)',url:'https://iptv-org.github.io/iptv/index.m3u'}];
     try{iptvImported=JSON.parse(localStorage.getItem('livetv_admin_iptv')||'[]');}catch(e){}
     function updateAdminOnlineUI(){const b=document.getElementById('adminOfflineBanner');if(b)b.classList.toggle('hidden',navigator.onLine);}
-    window.addEventListener('online',updateAdminOnlineUI);window.addEventListener('offline',updateAdminOnlineUI);updateAdminOnlineUI();
+    window.addEventListener('online',()=>{updateAdminOnlineUI();const m=document.getElementById('iptvPlayerModal');if(m&&!m.classList.contains('hidden')&&adminAutoRestart&&adminCurrentUrl)attachAdminVideo(adminCurrentUrl,0);});
+    window.addEventListener('offline',updateAdminOnlineUI);updateAdminOnlineUI();
     function showEnvWarning(m){const b=document.getElementById('envWarning');if(b){b.innerText=m;b.classList.remove('hidden');}}
     if(!['http:','https:'].includes(window.location.protocol))showEnvWarning("⚠️ افتح الملف من رابط GitHub Pages في Chrome.");
     function withTimeout(p,ms,m){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error(m||'timeout')),ms);p.then(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e);});});}
@@ -341,13 +349,8 @@
       try{auth=initializeAuth(app,{persistence:[browserSessionPersistence,inMemoryPersistence],popupRedirectResolver:undefined});}
       catch(ae){auth=initializeAuth(app,{persistence:inMemoryPersistence,popupRedirectResolver:undefined});}
       db=initializeFirestore(app,{experimentalForceLongPolling:true});
-      window.__adminReady=true;
-      const lb=document.getElementById('loginBtn');if(lb){lb.disabled=false;lb.innerText="دخول للوحة التحكم";}
-      onAuthStateChanged(auth,u=>{
-        document.getElementById('authSection').classList.toggle('hidden',!!u);
-        document.getElementById('adminSection').classList.toggle('hidden',!u);
-        if(u&&!listenersStarted){listenersStarted=true;startAdminListeners();}
-      });
+      window.__adminReady=true;const lb=document.getElementById('loginBtn');if(lb){lb.disabled=false;lb.innerText="دخول للوحة التحكم";}
+      onAuthStateChanged(auth,u=>{document.getElementById('authSection').classList.toggle('hidden',!!u);document.getElementById('adminSection').classList.toggle('hidden',!u);if(u&&!listenersStarted){listenersStarted=true;startAdminListeners();}});
     }catch(e){window.__adminReady=true;showEnvWarning("⚠️ خطأ: "+e.message);}
 
     function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
@@ -356,76 +359,51 @@
 
     async function autoCheckFirebase(){
       const el=document.getElementById('liveDiagLine');if(!el)return;
-      try{
-        const r=await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'ping@example.com',password:'ping',returnSecureToken:true})}),7000,'timeout');
-        const d=await r.json().catch(()=>({})),c=(d&&d.error&&d.error.message)?d.error.message:'';
-        if(r.ok||/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(c)){el.innerText='الإصدار 51 • خادم Firebase جاهز ✅';el.className='text-[10px] text-emerald-700 font-bold text-center pt-1';}
-        else{el.innerText='الإصدار 51 • تنبيه: '+(c||r.status);el.className='text-[10px] text-amber-700 font-bold text-center pt-1';}
-      }catch(e){el.innerText='الإصدار 51 • لا يمكن الوصول للخادم ❌';el.className='text-[10px] text-red-600 font-bold text-center pt-1';}
+      try{const r=await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'ping@example.com',password:'ping',returnSecureToken:true})}),7000,'timeout');const d=await r.json().catch(()=>({})),c=(d&&d.error&&d.error.message)?d.error.message:'';if(r.ok||/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(c)){el.innerText='الإصدار 52 • خادم Firebase جاهز ✅';el.className='text-[10px] text-emerald-700 font-bold text-center pt-1';}else{el.innerText='الإصدار 52 • تنبيه: '+(c||r.status);el.className='text-[10px] text-amber-700 font-bold text-center pt-1';}}catch(e){el.innerText='الإصدار 52 • لا يمكن الوصول للخادم ❌';el.className='text-[10px] text-red-600 font-bold text-center pt-1';}
     }
     autoCheckFirebase();
 
     async function diagnoseConnection(){
-      const box=document.getElementById('authError'),okBox=document.getElementById('authSuccess'),btn=document.getElementById('diagBtn');
-      box.classList.add('hidden');okBox.classList.add('hidden');btn.disabled=true;btn.innerText="⏳ جاري الفحص...";
-      const lines=['الإصدار: 51','1) المتصفح: '+(navigator.onLine?'متصل ✅':'غير متصل ❌')];
-      try{
-        const r=await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'ping@example.com',password:'ping',returnSecureToken:true})}),8000,'timeout');
-        const d=await r.json().catch(()=>({})),c=(d&&d.error&&d.error.message)?d.error.message:('HTTP '+r.status);
-        lines.push('2) خادم Firebase: '+((r.ok||/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(c))?'متصل وجاهز ✅':('⚠️ '+c)));
-      }catch(e){lines.push('2) خادم Firebase: تعذر الوصول ❌');}
+      const box=document.getElementById('authError'),okBox=document.getElementById('authSuccess'),btn=document.getElementById('diagBtn');box.classList.add('hidden');okBox.classList.add('hidden');btn.disabled=true;btn.innerText="⏳...";
+      const lines=['الإصدار: 52','1) المتصفح: '+(navigator.onLine?'متصل ✅':'غير متصل ❌')];
+      try{const r=await withTimeout(fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'ping@example.com',password:'ping',returnSecureToken:true})}),8000,'timeout');const d=await r.json().catch(()=>({})),c=(d&&d.error&&d.error.message)?d.error.message:('HTTP '+r.status);lines.push('2) خادم Firebase: '+((r.ok||/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|TOO_MANY_ATTEMPTS_TRY_LATER/i.test(c))?'متصل وجاهز ✅':('⚠️ '+c)));}catch(e){lines.push('2) خادم Firebase: تعذر الوصول ❌');}
       okBox.innerText=lines.join('\n');okBox.classList.remove('hidden');btn.disabled=false;btn.innerText="🔍 فحص الاتصال بـ Firebase";
     }
 
     async function resetAdminPassword(){
       const errBox=document.getElementById('authError'),okBox=document.getElementById('authSuccess'),btn=document.getElementById('forgotPassBtn'),emailEl=document.getElementById('loginEmail'),email=(emailEl.value||'').trim();
-      errBox.classList.add('hidden');okBox.classList.add('hidden');
-      if(!auth){errBox.innerText="⚠️ تعذر الاتصال بـ Firebase.";errBox.classList.remove('hidden');return;}
+      errBox.classList.add('hidden');okBox.classList.add('hidden');if(!auth){errBox.innerText="⚠️ تعذر الاتصال بـ Firebase.";errBox.classList.remove('hidden');return;}
       if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){errBox.innerText="⚠️ اكتب بريدك الإلكتروني بالأعلى أولاً.";errBox.classList.remove('hidden');emailEl.focus();return;}
-      btn.disabled=true;btn.innerText="⏳ جاري الإرسال...";
-      try{auth.languageCode='ar';await withTimeout(sendPasswordResetEmail(auth,email),25000,'auth/timeout');okBox.innerText="✅ تم إرسال رابط تغيير كلمة المرور إلى ("+email+").";okBox.classList.remove('hidden');}
-      catch(err){const c=err.code||err.message||'unknown';errBox.innerText=c==='auth/user-not-found'?"⚠️ البريد غير مسجل.":(c==='auth/invalid-email'?"⚠️ صيغة البريد غير صحيحة.":("❌ "+c));errBox.classList.remove('hidden');}
-      finally{btn.disabled=false;btn.innerText="🔑 نسيت كلمة المرور؟";}
+      btn.disabled=true;btn.innerText="⏳...";try{auth.languageCode='ar';await withTimeout(sendPasswordResetEmail(auth,email),25000,'auth/timeout');okBox.innerText="✅ تم إرسال رابط تغيير كلمة المرور إلى ("+email+").";okBox.classList.remove('hidden');}catch(err){const c=err.code||err.message||'unknown';errBox.innerText=c==='auth/user-not-found'?"⚠️ البريد غير مسجل.":(c==='auth/invalid-email'?"⚠️ صيغة البريد غير صحيحة.":("❌ "+c));errBox.classList.remove('hidden');}finally{btn.disabled=false;btn.innerText="🔑 نسيت كلمة المرور؟";}
     }
 
     async function changeLoggedAdminPass(){
       const p1=document.getElementById('newAdminPass').value,p2=document.getElementById('confirmAdminPass').value,msgEl=document.getElementById('changePassMsg'),btn=document.getElementById('changePassBtn');
       msgEl.classList.remove('hidden');msgEl.className="text-xs font-bold text-center text-red-600";
-      if(!auth||!auth.currentUser){msgEl.innerText="⚠️ يجب تسجيل الدخول أولاً.";return;}
-      if(!p1||p1.length<6){msgEl.innerText="⚠️ كلمة المرور 6 أحرف على الأقل.";return;}
-      if(p1!==p2){msgEl.innerText="⚠️ كلمتا المرور غير متطابقتين.";return;}
-      btn.disabled=true;btn.innerText="⏳...";
-      try{await withTimeout(updatePassword(auth.currentUser,p1),15000,'auth/timeout');document.getElementById('newAdminPass').value='';document.getElementById('confirmAdminPass').value='';msgEl.className="text-xs font-bold text-center text-emerald-700";msgEl.innerText="✅ تم التحديث بنجاح!";}
-      catch(err){msgEl.innerText=err.code==='auth/requires-recent-login'?"⚠️ سجّل الخروج وأعد الدخول ثم أعد المحاولة.":("❌ "+(err.message||"خطأ"));}
-      finally{btn.disabled=false;btn.innerText="🔄 تحديث كلمة المرور";}
+      if(!auth||!auth.currentUser){msgEl.innerText="⚠️ يجب تسجيل الدخول أولاً.";return;}if(!p1||p1.length<6){msgEl.innerText="⚠️ 6 أحرف على الأقل.";return;}if(p1!==p2){msgEl.innerText="⚠️ كلمتا المرور غير متطابقتين.";return;}
+      btn.disabled=true;btn.innerText="⏳...";try{await withTimeout(updatePassword(auth.currentUser,p1),15000,'auth/timeout');document.getElementById('newAdminPass').value='';document.getElementById('confirmAdminPass').value='';msgEl.className="text-xs font-bold text-center text-emerald-700";msgEl.innerText="✅ تم التحديث!";}catch(err){msgEl.innerText=err.code==='auth/requires-recent-login'?"⚠️ سجّل الخروج وأعد الدخول.":("❌ "+(err.message||"خطأ"));}finally{btn.disabled=false;btn.innerText="🔄 تحديث كلمة المرور";}
     }
 
     function playAdminLocalFile(e){const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);if(/\.(mp3|aac|ogg|m4a|wav|flac)(\?|$)/i.test(f.name)||/^audio\//i.test(f.type))playAdminRadio(u,f.name);else openAdminSinglePreview(f.name,u);e.target.value='';}
     async function adminPlayOrImportUrl(){
       const u=(document.getElementById('aQuickM3uUrl').value||'').trim();if(!u)return;const st=document.getElementById('aQuickStatus');
       if(/\.(m3u8|ts|mpd|flv|mp4|mkv)(\?|$)/i.test(u)&&!/get\.php|m3u(\?|$)/i.test(u)){openAdminSinglePreview('معاينة بث',u);return;}
-      st.classList.remove('hidden');st.innerText="⏳ جاري الجلب والنشر...";
-      try{const p=parseM3u(await smartFetchText(u));if(p.length){await syncPlaylistToCloud(dedupeIptvList([...iptvImported,...p]).slice(0,9000));st.innerText="✅ تم نشر "+p.length+" قناة!";if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();}else{st.innerText="⚠️ تشغيل مباشر...";openAdminSinglePreview('معاينة بث',u);}}
-      catch(e){st.innerText="⚠️ تم الفتح في المشغل...";openAdminSinglePreview('معاينة بث',u);}
+      st.classList.remove('hidden');st.innerText="⏳ جاري الجلب...";
+      try{const p=parseM3u(await smartFetchText(u));if(p.length){await syncPlaylistToCloud(dedupeIptvList([...iptvImported,...p]).slice(0,9000));st.innerText="✅ تم نشر "+p.length+" قناة!";if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();}else{st.innerText="⚠️ تشغيل مباشر...";openAdminSinglePreview('معاينة بث',u);}}catch(e){st.innerText="⚠️ فتح في المشغل...";openAdminSinglePreview('معاينة بث',u);}
     }
     async function adminQuickXtream(){
       const h=(document.getElementById('aQuickXtHost').value||'').trim().replace(/\/+$/,''),u=(document.getElementById('aQuickXtUser').value||'').trim(),p=(document.getElementById('aQuickXtPass').value||'').trim(),out=document.getElementById('aQuickXtOut').value;
-      if(!h||!u||!p)return alert("⚠️ أدخل بيانات السيرفر كاملة.");
+      if(!h||!u||!p)return alert("⚠️ أدخل البيانات كاملة.");
       document.getElementById('xtHost').value=h;document.getElementById('xtUser').value=u;document.getElementById('xtPass').value=p;document.getElementById('iptvOutput').value=out;
-      const st=document.getElementById('aQuickStatus');st.classList.remove('hidden');st.innerText="⏳ جاري الاتصال...";
-      await fetchXtreamApiAll();st.innerText=document.getElementById('m3uMultiStat').innerText||"✅ تم.";
+      const st=document.getElementById('aQuickStatus');st.classList.remove('hidden');st.innerText="⏳...";await fetchXtreamApiAll();st.innerText=document.getElementById('m3uMultiStat').innerText||"✅ تم.";
     }
 
     function handleImageFile(e,inputId,prevId,statId,maxDim){
       const file=e.target.files[0];if(!file)return;const st=document.getElementById(statId);if(st)st.innerText="⏳...";const r=new FileReader();
-      if(file.type==='image/gif'||/\.gif(\?|$)/i.test(file.name)){
-        if(file.size>700000){if(st)st.innerText="⚠️ GIF أكبر من 700KB.";e.target.value='';return;}
-        r.onload=ev=>{document.getElementById(inputId).value=ev.target.result;const p=document.getElementById(prevId);if(p){p.src=ev.target.result;p.classList.remove('hidden');}if(st)st.innerText="✅ GIF جاهزة!";};
-        r.readAsDataURL(file);return;
-      }
+      if(file.type==='image/gif'||/\.gif(\?|$)/i.test(file.name)){if(file.size>700000){if(st)st.innerText="⚠️ GIF أكبر من 700KB.";e.target.value='';return;}r.onload=ev=>{document.getElementById(inputId).value=ev.target.result;const p=document.getElementById(prevId);if(p){p.src=ev.target.result;p.classList.remove('hidden');}if(st)st.innerText="✅ GIF جاهزة!";};r.readAsDataURL(file);return;}
       r.onload=ev=>{const img=new Image();img.onload=()=>{const mw=maxDim||600,cv=document.createElement('canvas'),sc=Math.min(mw/img.width,mw/img.height,1);cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);let c=cv.toDataURL('image/jpeg',0.82);if(c.length>450000)c=cv.toDataURL('image/jpeg',0.65);document.getElementById(inputId).value=c;const p=document.getElementById(prevId);if(p){p.src=c;p.classList.remove('hidden');}if(st)st.innerText="✅ جاهزة!";};img.src=ev.target.result;};r.readAsDataURL(file);
     }
-    function handleUpdateFile(e){const f=e.target.files[0];if(!f)return;const st=document.getElementById('updateFileStat');if(f.size>700000){st.innerText="⚠️ الملف أكبر من 700KB.";e.target.value='';return;}st.innerText="⏳...";const r=new FileReader();r.onload=ev=>{updateFileData=ev.target.result;updateFileName=f.name;st.innerText="✅ جاهز: "+f.name;};r.readAsDataURL(f);}
+    function handleUpdateFile(e){const f=e.target.files[0];if(!f)return;const st=document.getElementById('updateFileStat');if(f.size>700000){st.innerText="⚠️ أكبر من 700KB.";e.target.value='';return;}st.innerText="⏳...";const r=new FileReader();r.onload=ev=>{updateFileData=ev.target.result;updateFileName=f.name;st.innerText="✅ جاهز: "+f.name;};r.readAsDataURL(f);}
 
     async function loginAdmin(e){
       e.preventDefault();const errBox=document.getElementById('authError'),okBox=document.getElementById('authSuccess'),btn=document.getElementById('loginBtn'),email=document.getElementById('loginEmail').value.trim(),pass=document.getElementById('loginPass').value;
@@ -438,12 +416,51 @@
     function logoutAdmin(){if(auth)signOut(auth);}
     function switchAdminTab(t){['matches','media','iptv','mytv','radio','affiliate','settings'].forEach(x=>{document.getElementById('asec-'+x)?.classList.add('hidden');const tab=document.getElementById('atab-'+x);if(tab)tab.className="px-3 py-2.5 border-b-2 border-transparent text-gray-300";});document.getElementById('asec-'+t).classList.remove('hidden');document.getElementById('atab-'+t).className="px-3 py-2.5 border-b-2 border-yellow-400 text-yellow-300";}
 
+    // ==================== نظام الـ 20 سيرفر المشترك ====================
+    function build20Slots(boxId,prefix,dark,onChgFn){
+      const box=document.getElementById(boxId);if(!box||box.children.length)return;
+      const cls=dark?'flex-1 bg-[#130d2a] border border-purple-900 rounded-lg px-2 py-1 text-[11px] text-white':'flex-1 bg-white border border-gray-300 rounded-lg px-2 py-1 text-[11px] text-gray-900';
+      const lblCls=dark?'text-[10px] font-bold text-yellow-300 w-7 shrink-0':'text-[10px] font-bold text-purple-700 w-7 shrink-0';
+      const chgAttr=onChgFn?(' oninput="'+onChgFn+'()"'):'';
+      let html='';
+      for(let i=1;i<=20;i++)html+='<div class="flex items-center gap-1"><span class="'+lblCls+'">S'+i+'</span><input id="'+prefix+i+'" type="text"'+chgAttr+' placeholder="سيرفر '+i+' (أو اسم=رابط)" class="'+cls+'"></div>';
+      box.innerHTML=html;
+    }
+    function fill20SlotsFromRaw(prefix,raw){
+      const parts=String(raw||'').split('||').map(s=>s.trim()).filter(Boolean);
+      for(let i=1;i<=20;i++){const el=document.getElementById(prefix+i);if(el)el.value=parts[i-1]||'';}
+    }
+    function collect20Slots(prefix,primary){
+      const list=[];if(primary)String(primary).split('||').map(s=>s.trim()).filter(Boolean).forEach(x=>list.push(x));
+      for(let i=1;i<=20;i++){const v=(document.getElementById(prefix+i)?.value||'').trim();if(v&&!list.includes(v))list.push(v);}
+      return list.slice(0,20).join(' || ');
+    }
+    function clear20Slots(prefix){for(let i=1;i<=20;i++){const el=document.getElementById(prefix+i);if(el)el.value='';}}
+    function pasteBulkInto20(prefix){
+      const txt=prompt('الصق الروابط (رابط في كل سطر أو مفصولة بـ ||) وسيتم توزيعها على الـ 20 سيرفر:');
+      if(!txt)return;
+      const lines=txt.includes('||')?txt.split('||'):txt.split(/\r?\n/);
+      const clean=lines.map(s=>s.trim()).filter(Boolean).slice(0,20);
+      clean.forEach((v,idx)=>{const el=document.getElementById(prefix+(idx+1));if(el)el.value=v;});
+    }
+    function pasteIptv20Bulk(){pasteBulkInto20('srv');}
+    function clearIptv20Slots(){clear20Slots('srv');}
+    function syncEditSlotsToUrl(){document.getElementById('editUrl').value=collect20Slots('editSrv','');}
+    function syncEditUrlToSlots(){fill20SlotsFromRaw('editSrv',document.getElementById('editUrl').value);}
+    function openMulti20Modal(targetId){
+      multi20Target=targetId;build20Slots('multi20SlotsBox','m20s',true,'');
+      fill20SlotsFromRaw('m20s',document.getElementById(targetId)?.value||'');
+      document.getElementById('multi20Modal').classList.remove('hidden');
+    }
+    function closeMulti20Modal(){document.getElementById('multi20Modal').classList.add('hidden');}
+    function pasteMulti20Bulk(){pasteBulkInto20('m20s');}
+    function clearMulti20Modal(){clear20Slots('m20s');}
+    function applyMulti20Modal(){const el=document.getElementById(multi20Target);if(el)el.value=collect20Slots('m20s','');closeMulti20Modal();}
+
     async function publishMatch(e){
       e.preventDefault();const b=document.getElementById('mtPublishBtn'),l1=document.getElementById('mtLogo1').value.trim(),l2=document.getElementById('mtLogo2').value.trim(),img=document.getElementById('mtImage').value.trim();
-      if((l1.length+l2.length+img.length)>900000)return alert("⚠️ حجم الصور أكبر من 900KB.");
-      b.disabled=true;b.innerText="⏳...";
-      try{await addDoc(collection(db,'matches'),{team1:document.getElementById('mtTeam1').value.trim(),team2:document.getElementById('mtTeam2').value.trim(),team1Logo:l1,team2Logo:l2,image:img,matchTime:document.getElementById('mtTime').value.trim(),status:document.getElementById('mtStatus').value,league:document.getElementById('mtLeague').value.trim(),link:document.getElementById('mtLink').value.trim(),audio2:document.getElementById('mtAudio2').value.trim(),subUrl:document.getElementById('mtSubUrl').value.trim(),createdAt:serverTimestamp()});e.target.reset();['mtLogo1Stat','mtLogo2Stat','mtImgStatus'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='';});['mtLogo1Prev','mtLogo2Prev','mtImgPreview'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});alert("✅ تم نشر المباراة!");}catch(err){alert("❌ "+err.message);}
-      b.disabled=false;b.innerText="🔴 نشر المباراة";
+      if((l1.length+l2.length+img.length)>900000)return alert("⚠️ حجم الصور أكبر من 900KB.");b.disabled=true;b.innerText="⏳...";
+      try{await addDoc(collection(db,'matches'),{team1:document.getElementById('mtTeam1').value.trim(),team2:document.getElementById('mtTeam2').value.trim(),team1Logo:l1,team2Logo:l2,image:img,matchTime:document.getElementById('mtTime').value.trim(),status:document.getElementById('mtStatus').value,league:document.getElementById('mtLeague').value.trim(),link:document.getElementById('mtLink').value.trim(),audio2:document.getElementById('mtAudio2').value.trim(),subUrl:document.getElementById('mtSubUrl').value.trim(),createdAt:serverTimestamp()});e.target.reset();['mtLogo1Stat','mtLogo2Stat','mtImgStatus'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='';});['mtLogo1Prev','mtLogo2Prev','mtImgPreview'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});alert("✅ تم نشر المباراة!");}catch(err){alert("❌ "+err.message);}b.disabled=false;b.innerText="🔴 نشر المباراة";
     }
     async function publishMedia(e){e.preventDefault();const b=document.getElementById('mPublishBtn');b.disabled=true;b.innerText="⏳...";try{await addDoc(collection(db,'media'),{mediaType:document.getElementById('mType').value,title:document.getElementById('mTitle').value.trim(),link:document.getElementById('mLink').value.trim(),audioTracks:document.getElementById('mAudioTracks').value.trim(),subUrl:document.getElementById('mSubUrl').value.trim(),image:document.getElementById('mImage').value.trim(),description:document.getElementById('mDesc').value.trim(),createdAt:serverTimestamp()});e.target.reset();document.getElementById('mImgStatus').innerText='';document.getElementById('mImgPreview').classList.add('hidden');alert("✅ تم النشر!");}catch(err){alert("❌ "+err.message);}b.disabled=false;b.innerText="🚀 نشر";}
     async function publishRadio(e){e.preventDefault();const b=document.getElementById('rPublishBtn');b.disabled=true;b.innerText="⏳...";try{await addDoc(collection(db,'radio'),{name:document.getElementById('rName').value.trim(),group:document.getElementById('rGroup').value.trim()||'عام',url:document.getElementById('rUrl').value.trim(),logo:document.getElementById('rLogo').value.trim(),createdAt:serverTimestamp()});e.target.reset();document.getElementById('rLogoStat').innerText='';document.getElementById('rLogoPrev').classList.add('hidden');alert("✅ تم نشر الإذاعة!");}catch(err){alert("❌ "+err.message);}b.disabled=false;b.innerText="📻 نشر الإذاعة";}
@@ -451,24 +468,19 @@
       const tp=document.getElementById('adminRadioPresetType').value,st=document.getElementById('rPresetStat'),btn=document.getElementById('rPresetBtn');btn.disabled=true;st.innerText="⏳...";
       let api='https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&is_https=true&order=clickcount&reverse=true';
       if(tp==='arabic')api+='&language=arabic';else if(tp==='Morocco')api+='&country=Morocco';else api+='&tag='+encodeURIComponent(tp);
-      try{const res=await fetch(api),arr=await res.json(),valid=(Array.isArray(arr)?arr:[]).filter(x=>x.url_resolved&&/^https:\/\//i.test(x.url_resolved));let c=0;for(const x of valid){await addDoc(collection(db,'radio'),{name:(x.name||'راديو').trim(),group:tp==='Morocco'?'المغرب':(tp==='quran'?'قرآن كريم':(tp==='sports'?'رياضة':(tp==='news'?'أخبار':'عربي'))),url:x.url_resolved,logo:x.favicon||'',createdAt:serverTimestamp()});c++;}st.innerText=c?("✅ تم نشر "+c+" إذاعة!"):"⚠️ لا توجد نتائج.";}catch(e){st.innerText="❌ تعذر الجلب.";}
-      btn.disabled=false;
+      try{const res=await fetch(api),arr=await res.json(),valid=(Array.isArray(arr)?arr:[]).filter(x=>x.url_resolved&&/^https:\/\//i.test(x.url_resolved));let c=0;for(const x of valid){await addDoc(collection(db,'radio'),{name:(x.name||'راديو').trim(),group:tp==='Morocco'?'المغرب':(tp==='quran'?'قرآن كريم':(tp==='sports'?'رياضة':(tp==='news'?'أخبار':'عربي'))),url:x.url_resolved,logo:x.favicon||'',createdAt:serverTimestamp()});c++;}st.innerText=c?("✅ تم نشر "+c+" إذاعة!"):"⚠️ لا توجد نتائج.";}catch(e){st.innerText="❌ تعذر الجلب.";}btn.disabled=false;
     }
     function playAdminRadio(url,name){const a=document.getElementById('adminRadioAudio');if(adminRadioHls){adminRadioHls.destroy();adminRadioHls=null;}const u=safeUrl(url);if(/\.m3u8(\?|$)/i.test(u)&&window.Hls&&Hls.isSupported()){adminRadioHls=new Hls();adminRadioHls.loadSource(u);adminRadioHls.attachMedia(a);adminRadioHls.on(Hls.Events.MANIFEST_PARSED,()=>a.play().catch(()=>{}));}else{a.src=u;a.play().catch(()=>{});}document.getElementById('adminRadioNow').innerText="🔊 "+name;document.getElementById('adminRadioPlayerBar').classList.remove('hidden');}
     function stopAdminRadio(){const a=document.getElementById('adminRadioAudio');if(adminRadioHls){adminRadioHls.destroy();adminRadioHls=null;}a.pause();a.src='';document.getElementById('adminRadioPlayerBar').classList.add('hidden');}
     async function publishAffiliate(e){e.preventDefault();const b=document.getElementById('afPublishBtn');b.disabled=true;b.innerText="⏳...";try{await addDoc(collection(db,'affiliates'),{title:document.getElementById('afTitle').value.trim(),store:document.getElementById('afStore').value.trim(),price:document.getElementById('afPrice').value.trim(),discount:document.getElementById('afDiscount').value.trim(),link:document.getElementById('afLink').value.trim(),image:document.getElementById('afImage').value.trim(),createdAt:serverTimestamp()});e.target.reset();document.getElementById('afImgStatus').innerText='';document.getElementById('afImgPreview').classList.add('hidden');alert("✅ تم النشر!");}catch(err){alert("❌ "+err.message);}b.disabled=false;b.innerText="🏷️ نشر عرض الأفلييت";}
-    async function saveAppSettings(e){
-      e.preventDefault();const b=document.getElementById('saveSetBtn');b.disabled=true;b.innerText="⏳...";
-      try{await setDoc(doc(db,'settings','app'),{waEnabled:document.getElementById('setWaEnabled').checked,waText:document.getElementById('setWaText').value.trim(),waUrl:document.getElementById('setWaUrl').value.trim(),liveEnabled:document.getElementById('setLiveEnabled').checked,liveTitle:document.getElementById('setLiveTitle').value.trim(),liveUrl:document.getElementById('setLiveUrl').value.trim(),liveImage:document.getElementById('setLiveImg').value.trim(),updateEnabled:document.getElementById('setUpdateEnabled').checked,forceUpdate:document.getElementById('setForceUpdate').checked,latestVersion:document.getElementById('setLatestVer').value.trim(),updateFileData,updateFileName,updateUrl:document.getElementById('setUpdateUrl').value.trim(),updateMessage:document.getElementById('setUpdateMsg').value.trim(),adsEnabled:document.getElementById('setAdsEnabled').checked,admobAppId:document.getElementById('setAdmobAppId').value.trim(),admobAppOpenId:document.getElementById('setAdmobAppOpenId').value.trim(),admobBannerId:document.getElementById('setAdmobBannerId').value.trim(),admobInterstitialId:document.getElementById('setAdmobInterId').value.trim(),admobRewardedId:document.getElementById('setAdmobRewardedId').value.trim(),admobRewardedInterstitialId:document.getElementById('setAdmobRewardedInterId').value.trim(),admobNativeId:document.getElementById('setAdmobNativeId').value.trim(),adBannerText:document.getElementById('setAdBannerText').value.trim(),adBannerImg:document.getElementById('setAdBannerImg').value.trim(),adBannerLink:document.getElementById('setAdBannerLink').value.trim()},{merge:true});alert("✅ تم الحفظ!");}catch(err){alert("❌ "+err.message);}
-      b.disabled=false;b.innerText="💾 حفظ جميع الإعدادات";
-    }
+    async function saveAppSettings(e){e.preventDefault();const b=document.getElementById('saveSetBtn');b.disabled=true;b.innerText="⏳...";try{await setDoc(doc(db,'settings','app'),{waEnabled:document.getElementById('setWaEnabled').checked,waText:document.getElementById('setWaText').value.trim(),waUrl:document.getElementById('setWaUrl').value.trim(),liveEnabled:document.getElementById('setLiveEnabled').checked,liveTitle:document.getElementById('setLiveTitle').value.trim(),liveUrl:document.getElementById('setLiveUrl').value.trim(),liveImage:document.getElementById('setLiveImg').value.trim(),updateEnabled:document.getElementById('setUpdateEnabled').checked,forceUpdate:document.getElementById('setForceUpdate').checked,latestVersion:document.getElementById('setLatestVer').value.trim(),updateFileData,updateFileName,updateUrl:document.getElementById('setUpdateUrl').value.trim(),updateMessage:document.getElementById('setUpdateMsg').value.trim(),adsEnabled:document.getElementById('setAdsEnabled').checked,admobAppId:document.getElementById('setAdmobAppId').value.trim(),admobAppOpenId:document.getElementById('setAdmobAppOpenId').value.trim(),admobBannerId:document.getElementById('setAdmobBannerId').value.trim(),admobInterstitialId:document.getElementById('setAdmobInterId').value.trim(),admobRewardedId:document.getElementById('setAdmobRewardedId').value.trim(),admobRewardedInterstitialId:document.getElementById('setAdmobRewardedInterId').value.trim(),admobNativeId:document.getElementById('setAdmobNativeId').value.trim(),adBannerText:document.getElementById('setAdBannerText').value.trim(),adBannerImg:document.getElementById('setAdBannerImg').value.trim(),adBannerLink:document.getElementById('setAdBannerLink').value.trim()},{merge:true});alert("✅ تم الحفظ!");}catch(err){alert("❌ "+err.message);}b.disabled=false;b.innerText="💾 حفظ جميع الإعدادات";}
 
     function openEditDoc(col,id){
       const item=(colDataCache[col]||{})[id];if(!item)return;
       document.getElementById('editDocCol').value=col;document.getElementById('editDocId').value=id;
       const box=document.getElementById('editDocFields'),tEl=document.getElementById('editDocTitle');
-      if(col==='media'){tEl.innerText='✏️ تعديل فيلم / مسلسل / قناة';box.innerHTML='<select id="ed_mediaType" class="inp text-xs">'+['أفلام','مسلسلات','قنوات','رسوم متحركة'].map(t=>'<option value="'+t+'"'+(item.mediaType===t?' selected':'')+'>'+t+'</option>').join('')+'</select><input id="ed_title" required type="text" value="'+escapeHtml(item.title||'')+'" placeholder="الاسم" class="inp text-xs"><input id="ed_link" required type="text" value="'+escapeHtml(item.link||'')+'" placeholder="الرابط" class="inp text-xs"><input id="ed_audioTracks" type="text" value="'+escapeHtml(item.audioTracks||'')+'" placeholder="روابط صوتية" class="inp text-xs"><input id="ed_subUrl" type="text" value="'+escapeHtml(item.subUrl||'')+'" placeholder="رابط ترجمة" class="inp text-xs"><input id="ed_image" type="text" value="'+escapeHtml(item.image||'')+'" placeholder="رابط الصورة" class="inp text-xs"><input id="ed_description" type="text" value="'+escapeHtml(item.description||'')+'" placeholder="الوصف" class="inp text-xs">';}
-      else if(col==='matches'){tEl.innerText='✏️ تعديل المباراة';box.innerHTML='<div class="grid grid-cols-2 gap-2"><input id="ed_team1" required type="text" value="'+escapeHtml(item.team1||'')+'" class="inp text-xs"><input id="ed_team2" required type="text" value="'+escapeHtml(item.team2||'')+'" class="inp text-xs"></div><div class="grid grid-cols-2 gap-2"><input id="ed_matchTime" required type="text" value="'+escapeHtml(item.matchTime||'')+'" class="inp text-xs"><select id="ed_status" class="inp text-xs">'+['مباشر الآن','قريباً','انتهى'].map(s=>'<option value="'+s+'"'+(item.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div><input id="ed_league" type="text" value="'+escapeHtml(item.league||'')+'" placeholder="البطولة" class="inp text-xs"><input id="ed_link" type="text" value="'+escapeHtml(item.link||'')+'" placeholder="رابط البث" class="inp text-xs"><input id="ed_image" type="text" value="'+escapeHtml(item.image||'')+'" placeholder="صورة/GIF" class="inp text-xs"><div class="grid grid-cols-2 gap-2"><input id="ed_team1Logo" type="text" value="'+escapeHtml(item.team1Logo||'')+'" placeholder="شعار 1" class="inp text-xs"><input id="ed_team2Logo" type="text" value="'+escapeHtml(item.team2Logo||'')+'" placeholder="شعار 2" class="inp text-xs"></div><div class="grid grid-cols-2 gap-2"><input id="ed_audio2" type="text" value="'+escapeHtml(item.audio2||'')+'" placeholder="صوت" class="inp text-xs"><input id="ed_subUrl" type="text" value="'+escapeHtml(item.subUrl||'')+'" placeholder="ترجمة" class="inp text-xs"></div>';}
+      if(col==='media'){tEl.innerText='✏️ تعديل فيلم / مسلسل / قناة';box.innerHTML='<select id="ed_mediaType" class="inp text-xs">'+['أفلام','مسلسلات','قنوات','رسوم متحركة'].map(t=>'<option value="'+t+'"'+(item.mediaType===t?' selected':'')+'>'+t+'</option>').join('')+'</select><input id="ed_title" required type="text" value="'+escapeHtml(item.title||'')+'" placeholder="الاسم" class="inp text-xs"><div class="flex gap-1.5"><input id="ed_link" required type="text" value="'+escapeHtml(item.link||'')+'" placeholder="الرابط" class="inp text-xs flex-1"><button type="button" onclick="openMulti20Modal(\'ed_link\')" class="bg-purple-700 text-white text-[11px] font-bold px-2.5 rounded-xl shrink-0">20 سيرفر</button></div><input id="ed_audioTracks" type="text" value="'+escapeHtml(item.audioTracks||'')+'" placeholder="روابط صوتية" class="inp text-xs"><input id="ed_subUrl" type="text" value="'+escapeHtml(item.subUrl||'')+'" placeholder="رابط ترجمة" class="inp text-xs"><input id="ed_image" type="text" value="'+escapeHtml(item.image||'')+'" placeholder="رابط الصورة" class="inp text-xs"><input id="ed_description" type="text" value="'+escapeHtml(item.description||'')+'" placeholder="الوصف" class="inp text-xs">';}
+      else if(col==='matches'){tEl.innerText='✏️ تعديل المباراة';box.innerHTML='<div class="grid grid-cols-2 gap-2"><input id="ed_team1" required type="text" value="'+escapeHtml(item.team1||'')+'" class="inp text-xs"><input id="ed_team2" required type="text" value="'+escapeHtml(item.team2||'')+'" class="inp text-xs"></div><div class="grid grid-cols-2 gap-2"><input id="ed_matchTime" required type="text" value="'+escapeHtml(item.matchTime||'')+'" class="inp text-xs"><select id="ed_status" class="inp text-xs">'+['مباشر الآن','قريباً','انتهى'].map(s=>'<option value="'+s+'"'+(item.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div><input id="ed_league" type="text" value="'+escapeHtml(item.league||'')+'" placeholder="البطولة" class="inp text-xs"><div class="flex gap-1.5"><input id="ed_link" type="text" value="'+escapeHtml(item.link||'')+'" placeholder="رابط البث" class="inp text-xs flex-1"><button type="button" onclick="openMulti20Modal(\'ed_link\')" class="bg-purple-700 text-white text-[11px] font-bold px-2.5 rounded-xl shrink-0">20 سيرفر</button></div><input id="ed_image" type="text" value="'+escapeHtml(item.image||'')+'" placeholder="صورة/GIF" class="inp text-xs"><div class="grid grid-cols-2 gap-2"><input id="ed_team1Logo" type="text" value="'+escapeHtml(item.team1Logo||'')+'" placeholder="شعار 1" class="inp text-xs"><input id="ed_team2Logo" type="text" value="'+escapeHtml(item.team2Logo||'')+'" placeholder="شعار 2" class="inp text-xs"></div><div class="grid grid-cols-2 gap-2"><input id="ed_audio2" type="text" value="'+escapeHtml(item.audio2||'')+'" placeholder="صوت" class="inp text-xs"><input id="ed_subUrl" type="text" value="'+escapeHtml(item.subUrl||'')+'" placeholder="ترجمة" class="inp text-xs"></div>';}
       else if(col==='radio'){tEl.innerText='✏️ تعديل الإذاعة';box.innerHTML='<input id="ed_name" required type="text" value="'+escapeHtml(item.name||'')+'" class="inp text-xs"><input id="ed_group" type="text" value="'+escapeHtml(item.group||'عام')+'" class="inp text-xs"><input id="ed_url" required type="text" value="'+escapeHtml(item.url||'')+'" class="inp text-xs"><input id="ed_logo" type="text" value="'+escapeHtml(item.logo||'')+'" placeholder="الشعار" class="inp text-xs">';}
       else if(col==='affiliates'){tEl.innerText='✏️ تعديل الأفلييت';box.innerHTML='<input id="ed_title" required type="text" value="'+escapeHtml(item.title||'')+'" class="inp text-xs"><div class="grid grid-cols-2 gap-2"><input id="ed_store" type="text" value="'+escapeHtml(item.store||'')+'" class="inp text-xs"><input id="ed_price" required type="text" value="'+escapeHtml(item.price||'')+'" class="inp text-xs"></div><input id="ed_discount" type="text" value="'+escapeHtml(item.discount||'')+'" class="inp text-xs"><input id="ed_link" required type="text" value="'+escapeHtml(item.link||'')+'" class="inp text-xs"><input id="ed_image" type="text" value="'+escapeHtml(item.image||'')+'" class="inp text-xs">';}
       document.getElementById('editDocModal').classList.remove('hidden');
@@ -486,27 +498,15 @@
     function dedupeIptvList(arr){const seen=new Set(),out=[];for(const x of arr){if(!x||!x.url)continue;const k=String(x.url).trim();if(seen.has(k))continue;seen.add(k);out.push(x);}return out;}
     function buildAdminPresets(){const box=document.getElementById('adminPresetList');if(!box||box.children.length)return;box.innerHTML=ADMIN_IPTV_PRESETS.map(p=>'<label class="flex items-center gap-1.5 bg-[#0f0b1e] border border-purple-900/60 px-2 py-1.5 rounded-lg cursor-pointer"><input type="checkbox" class="preset-chk w-3.5 h-3.5" value="'+escapeHtml(p.url)+'"><span class="truncate">'+p.name+'</span></label>').join('');}
     function selectAllIptvPresets(){document.querySelectorAll('.preset-chk').forEach(c=>c.checked=true);}
-    async function importSelectedPresets(){
-      const chks=[...document.querySelectorAll('.preset-chk:checked')].map(c=>c.value);if(!chks.length)return alert("⚠️ اختر سيرفراً.");
-      const st=document.getElementById('presetStat');st.innerText="⏳ جاري الجلب...";let merged=[];
-      for(const u of chks){try{const p=parseM3u(await smartFetchText(u));if(p.length)merged=merged.concat(p);}catch(e){}}
-      if(!merged.length){st.innerText="❌ تعذر الجلب.";return;}
-      const capped=dedupeIptvList([...iptvImported,...merged]).slice(0,9000);await syncPlaylistToCloud(capped);st.innerText="✅ تم نشر "+capped.length+" قناة!";
-      if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();
-    }
+    async function importSelectedPresets(){const chks=[...document.querySelectorAll('.preset-chk:checked')].map(c=>c.value);if(!chks.length)return alert("⚠️ اختر سيرفراً.");const st=document.getElementById('presetStat');st.innerText="⏳...";let merged=[];for(const u of chks){try{const p=parseM3u(await smartFetchText(u));if(p.length)merged=merged.concat(p);}catch(e){}}if(!merged.length){st.innerText="❌ تعذر الجلب.";return;}const capped=dedupeIptvList([...iptvImported,...merged]).slice(0,9000);await syncPlaylistToCloud(capped);st.innerText="✅ تم نشر "+capped.length+" قناة!";if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();}
     async function checkAdminStreamUrl(rawUrl){
       const parts=String(rawUrl||'').split('||').map(s=>s.trim().replace(/^[^=]+=/,'')).filter(Boolean);if(!parts.length)return false;
-      for(const u of parts){
-        if(!/^https?:\/\//i.test(u))return true;const ctrl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctrl?setTimeout(()=>ctrl.abort(),4500):null;
-        try{const r=await fetch(u,{method:'GET',mode:'cors',signal:ctrl?ctrl.signal:undefined});if(tm)clearTimeout(tm);if(r.ok||r.status===206)return true;if(r.status===404||r.status===410||r.status>=500)continue;return true;}
-        catch(e){if(tm)clearTimeout(tm);if(e&&e.name==='AbortError')continue;if(/^http:\/\//i.test(u)&&location.protocol==='https:')continue;const c2=typeof AbortController!=='undefined'?new AbortController():null,t2=c2?setTimeout(()=>c2.abort(),4000):null;try{await fetch(u,{method:'GET',mode:'no-cors',signal:c2?c2.signal:undefined});if(t2)clearTimeout(t2);return true;}catch(e2){if(t2)clearTimeout(t2);}}
-      }return false;
+      for(const u of parts){if(!/^https?:\/\//i.test(u))return true;const ctrl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctrl?setTimeout(()=>ctrl.abort(),4500):null;try{const r=await fetch(u,{method:'GET',mode:'cors',signal:ctrl?ctrl.signal:undefined});if(tm)clearTimeout(tm);if(r.ok||r.status===206)return true;if(r.status===404||r.status===410||r.status>=500)continue;return true;}catch(e){if(tm)clearTimeout(tm);if(e&&e.name==='AbortError')continue;if(/^http:\/\//i.test(u)&&location.protocol==='https:')continue;const c2=typeof AbortController!=='undefined'?new AbortController():null,t2=c2?setTimeout(()=>c2.abort(),4000):null;try{await fetch(u,{method:'GET',mode:'no-cors',signal:c2?c2.signal:undefined});if(t2)clearTimeout(t2);return true;}catch(e2){if(t2)clearTimeout(t2);}}}return false;
     }
     async function startAdminChannelCheck(){
       if(!navigator.onLine)return alert("⚠️ لا يوجد إنترنت.");if(adminCheckRunning)return;
-      const sBtn=document.getElementById('startCheckBtn'),stBtn=document.getElementById('stopCheckBtn'),st=document.getElementById('adminCheckStat'),total=iptvSaved.length+iptvImported.length;
-      if(!total)return alert("⚠️ لا توجد قنوات.");adminCheckRunning=true;adminCheckStop=false;sBtn.disabled=true;stBtn.classList.remove('hidden');st.classList.remove('hidden');
-      let chk=0,ok=0,dead=0;const alive=[];
+      const sBtn=document.getElementById('startCheckBtn'),stBtn=document.getElementById('stopCheckBtn'),st=document.getElementById('adminCheckStat'),total=iptvSaved.length+iptvImported.length;if(!total)return alert("⚠️ لا توجد قنوات.");
+      adminCheckRunning=true;adminCheckStop=false;sBtn.disabled=true;stBtn.classList.remove('hidden');st.classList.remove('hidden');let chk=0,ok=0,dead=0;const alive=[];
       for(let i=0;i<iptvImported.length;i+=6){if(adminCheckStop||!navigator.onLine){alive.push(...iptvImported.slice(i));break;}const b=iptvImported.slice(i,i+6),res=await Promise.all(b.map(ch=>checkAdminStreamUrl(ch.url)));b.forEach((ch,idx)=>{chk++;if(res[idx]){alive.push(ch);ok++;}else dead++;});st.innerText="⏳ "+chk+"/"+total+" • شغالة: "+ok+" • معطلة: "+dead;await new Promise(r=>setTimeout(r,25));}
       for(let i=0;i<iptvSaved.length;i+=6){if(adminCheckStop||!navigator.onLine)break;const b=iptvSaved.slice(i,i+6),res=await Promise.all(b.map(ch=>checkAdminStreamUrl(ch.url)));for(let idx=0;idx<b.length;idx++){chk++;if(res[idx])ok++;else{dead++;if(b[idx].id){try{await deleteDoc(doc(db,'iptv',b[idx].id));}catch(e){}}}}st.innerText="⏳ "+chk+"/"+total+" • شغالة: "+ok+" • معطلة: "+dead;await new Promise(r=>setTimeout(r,25));}
       if(dead>0&&alive.length!==iptvImported.length)await syncPlaylistToCloud(alive);
@@ -521,36 +521,30 @@
       if(!h||!u||!p)return alert("⚠️ أدخل البيانات.");const st=document.getElementById('m3uMultiStat');st.innerText="⏳...";const ext=out==='ts'?'ts':'m3u8',baseApi=h+'/player_api.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p);
       try{
         const list=[],liveCats={};try{const cr=JSON.parse(await smartFetchText(baseApi+'&action=get_live_categories'));if(Array.isArray(cr))cr.forEach(c=>liveCats[c.category_id]=c.category_name);}catch(e){}
-        const liveArr=JSON.parse(await smartFetchText(baseApi+'&action=get_live_streams'));
-        if(Array.isArray(liveArr))liveArr.forEach(ch=>{if(ch.stream_id)list.push({kind:'قنوات',name:ch.name||('قناة '+ch.stream_id),group:liveCats[ch.category_id]||'بث مباشر',logo:ch.stream_icon||'',url:h+'/live/'+encodeURIComponent(u)+'/'+encodeURIComponent(p)+'/'+ch.stream_id+'.'+ext});});
+        const liveArr=JSON.parse(await smartFetchText(baseApi+'&action=get_live_streams'));if(Array.isArray(liveArr))liveArr.forEach(ch=>{if(ch.stream_id)list.push({kind:'قنوات',name:ch.name||('قناة '+ch.stream_id),group:liveCats[ch.category_id]||'بث مباشر',logo:ch.stream_icon||'',url:h+'/live/'+encodeURIComponent(u)+'/'+encodeURIComponent(p)+'/'+ch.stream_id+'.'+ext});});
         try{const vodArr=JSON.parse(await smartFetchText(baseApi+'&action=get_vod_streams'));if(Array.isArray(vodArr))vodArr.slice(0,1800).forEach(v=>{if(v.stream_id)list.push({kind:'أفلام',name:v.name||'فيلم',group:'أفلام',logo:v.stream_icon||'',url:h+'/movie/'+encodeURIComponent(u)+'/'+encodeURIComponent(p)+'/'+v.stream_id+'.'+(v.container_extension||'mp4')});});}catch(e){}
         if(!list.length){st.innerText="⚠️ فارغ.";return;}await syncPlaylistToCloud(dedupeIptvList(list).slice(0,9000));st.innerText="✅ تم جلب "+list.length+" قناة/فيلم!";
       }catch(e){try{const pL=parseM3u(await smartFetchText(h+'/get.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)+'&type=m3u_plus&output='+out));if(pL.length){await syncPlaylistToCloud(dedupeIptvList(pL).slice(0,9000));st.innerText="✅ تم جلب "+pL.length+" قناة!";return;}}catch(e2){}st.innerText="❌ تعذر الاتصال.";}
     }
     function applyXtreamParams(u){if(!/get\.php/i.test(u))return u;const tp=document.getElementById('iptvType').value,out=document.getElementById('iptvOutput').value;u=u.replace(/([?&])type=[^&]*/i,'$1type='+tp).replace(/([?&])output=[^&]*/i,'$1output='+out);if(!/[?&]type=/i.test(u))u+=(u.includes('?')?'&':'?')+'type='+tp;if(!/[?&]output=/i.test(u))u+='&output='+out;return u;}
-    async function smartFetchText(rawUrl,forceProxy){
-      const u=applyXtreamParams(rawUrl);if(/^https:\/\//i.test(u)){try{const r=await fetch(u);if(r.ok)return await r.text();}catch(e){}}
-      if(forceProxy||(document.getElementById('useCorsProxy')?.checked??true)){for(const px of['https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u)]){try{const r=await fetch(px);if(r.ok)return await r.text();}catch(e){}}}
-      throw new Error('blocked');
-    }
+    async function smartFetchText(rawUrl,forceProxy){const u=applyXtreamParams(rawUrl);if(/^https:\/\//i.test(u)){try{const r=await fetch(u);if(r.ok)return await r.text();}catch(e){}}if(forceProxy||(document.getElementById('useCorsProxy')?.checked??true)){for(const px of['https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u)]){try{const r=await fetch(px);if(r.ok)return await r.text();}catch(e){}}}throw new Error('blocked');}
     function saveM3uSources(){const urls=[];for(let i=1;i<=10;i++)urls.push((document.getElementById('iptvUrl'+i)||{}).value?document.getElementById('iptvUrl'+i).value.trim():'');if(db)setDoc(doc(db,'settings','iptv_sources'),{urls}).catch(()=>{});}
-    async function fetchSingleM3u(i){const u=document.getElementById('iptvUrl'+i).value.trim();if(!u)return alert("⚠️ أدخل الرابط.");const st=document.getElementById('m3uMultiStat');st.innerText="⏳ #"+i+"...";saveM3uSources();try{const p=parseM3u(await smartFetchText(u));if(!p.length){st.innerText="⚠️ #"+i+" فارغ.";return;}await syncPlaylistToCloud(dedupeIptvList([...iptvImported,...p]).slice(0,9000));st.innerText="✅ تم جلب "+p.length+" قناة من #"+i;if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();}catch(e){st.innerText="❌ #"+i+" محجوب، حمّله عبر 📂.";}}
+    async function fetchSingleM3u(i){const u=document.getElementById('iptvUrl'+i).value.trim();if(!u)return alert("⚠️ أدخل الرابط.");const st=document.getElementById('m3uMultiStat');st.innerText="⏳ #"+i+"...";saveM3uSources();try{const p=parseM3u(await smartFetchText(u));if(!p.length){st.innerText="⚠️ #"+i+" فارغ.";return;}await syncPlaylistToCloud(dedupeIptvList([...iptvImported,...p]).slice(0,9000));st.innerText="✅ "+p.length+" قناة من #"+i;if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();}catch(e){st.innerText="❌ #"+i+" محجوب، حمّله عبر 📂.";}}
     async function fetchAllM3uUrls(){const st=document.getElementById('m3uMultiStat');st.innerText="⏳...";saveM3uSources();let merged=[],ok=0;for(let i=1;i<=10;i++){const u=document.getElementById('iptvUrl'+i).value.trim();if(!u)continue;try{const p=parseM3u(await smartFetchText(u));if(p.length){merged=merged.concat(p);ok++;}}catch(e){}}if(!merged.length){st.innerText="❌ تعذر الجلب.";return;}await syncPlaylistToCloud(dedupeIptvList(merged).slice(0,9000));st.innerText="✅ "+merged.length+" قناة من "+ok+" رابط!";if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();}
     function buildWorldSlots(start,end){const box=document.getElementById('worldIptvSlots');if(!box)return;for(let i=start;i<=end;i++){const d=document.createElement('div');d.className="bg-[#0f0b1e] p-2 rounded-xl border border-blue-900/50 space-y-1";d.innerHTML='<div class="flex gap-1.5 items-center"><span class="text-[10px] font-bold text-yellow-400 w-6">#'+i+'</span><input id="wName'+i+'" type="text" placeholder="اسم القناة" class="flex-1 bg-[#1b1438] rounded-lg px-2 py-1 text-xs text-white"><input id="wGroup'+i+'" type="text" placeholder="الدولة" class="w-24 bg-[#1b1438] rounded-lg px-2 py-1 text-xs text-white"></div><div class="grid grid-cols-2 gap-1.5"><input id="wUrl'+i+'" type="text" placeholder="الرابط" class="bg-[#1b1438] rounded-lg px-2 py-1 text-[11px] text-white"><input id="wLogo'+i+'" type="text" placeholder="الشعار" class="bg-[#1b1438] rounded-lg px-2 py-1 text-[11px] text-white"></div>';box.appendChild(d);}}
     function addMoreWorldSlots(){const ns=worldSlotCount+1;worldSlotCount+=10;buildWorldSlots(ns,worldSlotCount);}
     async function publishWorldIptv(){const btn=document.getElementById('worldAddBtn');btn.disabled=true;btn.innerText="⏳...";let c=0;try{for(let i=1;i<=worldSlotCount;i++){const nEl=document.getElementById('wName'+i),uEl=document.getElementById('wUrl'+i);if(!nEl||!uEl)continue;const name=nEl.value.trim(),url=uEl.value.trim();if(name&&url){await addDoc(collection(db,'iptv'),{kind:'قنوات',name,group:document.getElementById('wGroup'+i).value.trim()||'قنوات العالم',url,logo:document.getElementById('wLogo'+i).value.trim(),createdAt:serverTimestamp()});nEl.value='';uEl.value='';document.getElementById('wGroup'+i).value='';document.getElementById('wLogo'+i).value='';c++;}}alert(c?"✅ تم نشر "+c+" قناة!":"⚠️ املأ خانة واحدة.");}catch(err){alert("❌ "+err.message);}btn.disabled=false;btn.innerText="🌍 نشر جميع قنوات العالم";}
-    async function addSingleIptv(e){e.preventDefault();const b=document.getElementById('iptvAddBtn');b.disabled=true;try{await addDoc(collection(db,'iptv'),{kind:document.getElementById('iptvKind').value,name:document.getElementById('iptvName').value.trim(),group:document.getElementById('iptvGroup').value.trim()||'عامة',url:document.getElementById('iptvStreamUrl').value.trim(),audioTracks:document.getElementById('iptvAudioTracks').value.trim(),logo:document.getElementById('iptvLogo').value.trim(),autoRestart:true,createdAt:serverTimestamp()});e.target.reset();document.getElementById('iptvLogoStat').innerText='';document.getElementById('iptvLogoPrev').classList.add('hidden');alert("✅ تم الحفظ!");}catch(err){alert("❌ "+err.message);}b.disabled=false;}
-    function detectIptvKind(grp,url,mode){if(mode&&mode!=='تلقائي')return mode;if(/series|مسلسل|مسلسلات|episode/i.test(grp+' '+url))return 'مسلسلات';if(/movie|vod|film|أفلام|افلام|سينما/i.test(grp+' '+url))return 'أفلام';return 'قنوات';}
-    function parseM3u(text,overrideMode){
-      const mode=overrideMode||document.getElementById('iptvImportKind').value,lines=text.split(/\r?\n/),list=[];let cur=null,grpCur='عامة';
-      for(let l of lines){l=l.trim();if(!l)continue;
-        if(l.startsWith('#EXTGRP:'))grpCur=l.slice(8).trim()||'عامة';
-        else if(l.startsWith('#EXTINF:')){const dm=l.match(/#EXTINF:\s*(-?\d+)/i),dur=dm?Math.max(0,parseInt(dm[1],10)||0):0;cur={name:l.split(',').slice(1).join(',').trim()||'قناة',group:(l.match(/group-title=["']([^"']*)["']/i)||[])[1]||grpCur,logo:(l.match(/tvg-logo=["']([^"']*)["']/i)||[])[1]||'',duration:dur};}
-        else if(l.startsWith('#SERVICE')){const m=l.match(/(https?%3A[^:\s]+|https?:\/\/[^\s]+)/i);if(m)cur={url:decodeURIComponent(m[1]),group:'Enigma2',logo:'',name:'قناة Enigma2',duration:0};}
-        else if(l.startsWith('#DESCRIPTION')&&cur&&cur.url){cur.name=l.slice(12).trim()||cur.name;list.push({kind:detectIptvKind(cur.group,cur.url,mode),name:cur.name,group:cur.group,logo:'',url:cur.url,duration:cur.duration||0});cur=null;}
-        else if(/^(https?|rtmp|rtsp|mms):\/\//i.test(l)){const g=cur?cur.group:grpCur;list.push({kind:detectIptvKind(g,l,mode),name:cur?cur.name:'قناة',group:g,logo:cur?cur.logo:'',url:l,duration:cur?(cur.duration||0):0});cur=null;}
-      }return list;
+
+    async function addSingleIptv(e){
+      e.preventDefault();
+      const mergedUrl=collect20Slots('srv',document.getElementById('iptvStreamUrl').value.trim());
+      if(!mergedUrl)return alert("⚠️ أدخل رابط البث أو سيرفراً واحداً على الأقل من الـ 20 سيرفر.");
+      const b=document.getElementById('iptvAddBtn');b.disabled=true;
+      try{await addDoc(collection(db,'iptv'),{kind:document.getElementById('iptvKind').value,name:document.getElementById('iptvName').value.trim(),group:document.getElementById('iptvGroup').value.trim()||'عامة',url:mergedUrl,audioTracks:document.getElementById('iptvAudioTracks').value.trim(),logo:document.getElementById('iptvLogo').value.trim(),autoRestart:true,createdAt:serverTimestamp()});e.target.reset();clearIptv20Slots();document.getElementById('iptvLogoStat').innerText='';document.getElementById('iptvLogoPrev').classList.add('hidden');alert("✅ تم حفظ القناة مع السيرفرات!");}catch(err){alert("❌ "+err.message);}b.disabled=false;
     }
+
+    function detectIptvKind(grp,url,mode){if(mode&&mode!=='تلقائي')return mode;if(/series|مسلسل|مسلسلات|episode/i.test(grp+' '+url))return 'مسلسلات';if(/movie|vod|film|أفلام|افلام|سينما/i.test(grp+' '+url))return 'أفلام';return 'قنوات';}
+    function parseM3u(text,overrideMode){const mode=overrideMode||document.getElementById('iptvImportKind').value,lines=text.split(/\r?\n/),list=[];let cur=null,grpCur='عامة';for(let l of lines){l=l.trim();if(!l)continue;if(l.startsWith('#EXTGRP:'))grpCur=l.slice(8).trim()||'عامة';else if(l.startsWith('#EXTINF:')){const dm=l.match(/#EXTINF:\s*(-?\d+)/i),dur=dm?Math.max(0,parseInt(dm[1],10)||0):0;cur={name:l.split(',').slice(1).join(',').trim()||'قناة',group:(l.match(/group-title=["']([^"']*)["']/i)||[])[1]||grpCur,logo:(l.match(/tvg-logo=["']([^"']*)["']/i)||[])[1]||'',duration:dur};}else if(l.startsWith('#SERVICE')){const m=l.match(/(https?%3A[^:\s]+|https?:\/\/[^\s]+)/i);if(m)cur={url:decodeURIComponent(m[1]),group:'Enigma2',logo:'',name:'قناة Enigma2',duration:0};}else if(l.startsWith('#DESCRIPTION')&&cur&&cur.url){cur.name=l.slice(12).trim()||cur.name;list.push({kind:detectIptvKind(cur.group,cur.url,mode),name:cur.name,group:cur.group,logo:'',url:cur.url,duration:cur.duration||0});cur=null;}else if(/^(https?|rtmp|rtsp|mms):\/\//i.test(l)){const g=cur?cur.group:grpCur;list.push({kind:detectIptvKind(g,l,mode),name:cur?cur.name:'قناة',group:g,logo:cur?cur.logo:'',url:l,duration:cur?(cur.duration||0):0});cur=null;}}return list;}
     async function syncPlaylistToCloud(list){iptvImported=list;try{localStorage.setItem('livetv_admin_iptv',JSON.stringify(list.slice(0,500)));}catch(e){}scheduleRenderIptvList();if(!db)return;const docs=['iptv_playlist','iptv_playlist_1','iptv_playlist_2','iptv_playlist_3','iptv_playlist_4'],compact=list.map(x=>{const o={name:x.name||'',url:x.url||''};if(x.kind&&x.kind!=='قنوات')o.kind=x.kind;if(x.group)o.group=x.group;if(x.logo)o.logo=x.logo;if(x.audioTracks)o.audioTracks=x.audioTracks;return o;});for(let i=0;i<5;i++){try{await setDoc(doc(db,'settings',docs[i]),{channels:compact.slice(i*1800,(i+1)*1800),updatedAt:serverTimestamp()});}catch(e){}}}
     function handleIptvFile(e){const f=e.target.files[0];if(!f)return;const st=document.getElementById('iptvFileStatus');st.innerText="⏳...";const r=new FileReader();r.onload=async ev=>{const p=parseM3u(ev.target.result||'');if(!p.length){st.innerText="❌ غير صالح.";return;}await syncPlaylistToCloud(dedupeIptvList(p).slice(0,9000));st.innerText="✅ تم نشر "+p.length+" قناة!";if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();};r.readAsText(f);}
     async function importM3uText(){const p=parseM3u(document.getElementById('iptvM3uText').value);if(!p.length)return alert("لا يوجد M3U.");await syncPlaylistToCloud(dedupeIptvList([...iptvImported,...p]).slice(0,9000));alert("✅ تم نشر "+p.length+" قناة!");if(document.getElementById('autoCheckAfterImport')?.checked)startAdminChannelCheck();}
@@ -570,12 +564,18 @@
       c.innerHTML=renderedIptv.slice(0,adminIptvLimit).map((ch,i)=>'<div class="bg-white rounded-2xl border-2 '+(ch.id?'border-emerald-500':'border-purple-600')+' p-1.5 shadow-sm flex flex-col justify-between aspect-square relative"><div class="flex justify-between w-full"><button onclick="openEditIptv('+i+')" class="bg-blue-600 text-white w-5 h-5 rounded-full text-[10px]">✏️</button><button onclick="deleteIptvChannel('+i+')" class="bg-red-600 text-white w-5 h-5 rounded-full text-[10px]">🗑️</button></div><div onclick="playIptv('+i+')" class="cursor-pointer flex-1 flex items-center justify-center overflow-hidden">'+(ch.logo?'<img loading="lazy" src="'+escapeHtml(ch.logo)+'" onerror="this.style.display=\'none\'" class="max-h-12 max-w-full object-contain">':'<span class="text-2xl">📺</span>')+'</div><p onclick="playIptv('+i+')" class="cursor-pointer text-[10px] font-bold text-gray-800 text-center truncate w-full">'+escapeHtml(ch.name)+'</p></div>').join('');
       if(mw)mw.classList.toggle('hidden',renderedIptv.length<=adminIptvLimit);
     }
-    function openEditIptv(idx){const ch=renderedIptv[idx];if(!ch)return;document.getElementById('editIdx').value=idx;document.getElementById('editKind').value=ch.kind||'قنوات';document.getElementById('editName').value=ch.name||'';document.getElementById('editGroup').value=ch.group||'عامة';document.getElementById('editUrl').value=ch.url||'';document.getElementById('editAudioTracks').value=ch.audioTracks||'';document.getElementById('editLogo').value=ch.logo||'';document.getElementById('editAutoRestart').checked=ch.autoRestart!==false;const p=document.getElementById('editLogoPrev');if(ch.logo){p.src=ch.logo;p.classList.remove('hidden');}else p.classList.add('hidden');document.getElementById('editLogoStat').innerText='';document.getElementById('editIptvModal').classList.remove('hidden');}
+    function openEditIptv(idx){
+      const ch=renderedIptv[idx];if(!ch)return;
+      document.getElementById('editIdx').value=idx;document.getElementById('editKind').value=ch.kind||'قنوات';document.getElementById('editName').value=ch.name||'';document.getElementById('editGroup').value=ch.group||'عامة';document.getElementById('editUrl').value=ch.url||'';document.getElementById('editAudioTracks').value=ch.audioTracks||'';document.getElementById('editLogo').value=ch.logo||'';document.getElementById('editAutoRestart').checked=ch.autoRestart!==false;
+      build20Slots('edit20SlotsBox','editSrv',false,'syncEditSlotsToUrl');fill20SlotsFromRaw('editSrv',ch.url||'');
+      const p=document.getElementById('editLogoPrev');if(ch.logo){p.src=ch.logo;p.classList.remove('hidden');}else p.classList.add('hidden');
+      document.getElementById('editLogoStat').innerText='';document.getElementById('editIptvModal').classList.remove('hidden');
+    }
     function closeEditIptv(){document.getElementById('editIptvModal').classList.add('hidden');}
-    async function saveIptvEdit(e){e.preventDefault();const idx=parseInt(document.getElementById('editIdx').value,10),ch=renderedIptv[idx];if(!ch)return;const upd={kind:document.getElementById('editKind').value,name:document.getElementById('editName').value.trim(),group:document.getElementById('editGroup').value.trim()||'عامة',url:document.getElementById('editUrl').value.trim(),audioTracks:document.getElementById('editAudioTracks').value.trim(),logo:document.getElementById('editLogo').value.trim(),autoRestart:document.getElementById('editAutoRestart').checked};const b=document.getElementById('editSaveBtn');b.disabled=true;try{if(ch.id)await updateDoc(doc(db,'iptv',ch.id),upd);else if(ch.playlistIndex!==undefined){iptvImported[ch.playlistIndex]=upd;await syncPlaylistToCloud(iptvImported);}closeEditIptv();}catch(err){alert("❌ "+err.message);}b.disabled=false;}
+    async function saveIptvEdit(e){e.preventDefault();const idx=parseInt(document.getElementById('editIdx').value,10),ch=renderedIptv[idx];if(!ch)return;const urlVal=collect20Slots('editSrv',document.getElementById('editUrl').value.trim())||document.getElementById('editUrl').value.trim();const upd={kind:document.getElementById('editKind').value,name:document.getElementById('editName').value.trim(),group:document.getElementById('editGroup').value.trim()||'عامة',url:urlVal,audioTracks:document.getElementById('editAudioTracks').value.trim(),logo:document.getElementById('editLogo').value.trim(),autoRestart:document.getElementById('editAutoRestart').checked};const b=document.getElementById('editSaveBtn');b.disabled=true;try{if(ch.id)await updateDoc(doc(db,'iptv',ch.id),upd);else if(ch.playlistIndex!==undefined){iptvImported[ch.playlistIndex]=upd;await syncPlaylistToCloud(iptvImported);}closeEditIptv();}catch(err){alert("❌ "+err.message);}b.disabled=false;}
     async function deleteIptvChannel(idx){const ch=renderedIptv[idx];if(!ch||!confirm("حذف ("+ch.name+")؟"))return;if(ch.id)await deleteDoc(doc(db,'iptv',ch.id));else if(ch.playlistIndex!==undefined){iptvImported.splice(ch.playlistIndex,1);await syncPlaylistToCloud(iptvImported);}}
 
-    // ==================== منشئ وتعديل القنوات التلفزيونية 24/24 ====================
+    // ==================== قنواتي التلفزيونية 24/24 ====================
     function parseFlexiblePlaylistText(text){
       if(/#EXTINF:|#SERVICE/i.test(text)){const p=parseM3u(text,'تلقائي');if(p.length)return p.map(x=>({title:x.name||'بث',url:x.url,duration:x.duration||0}));}
       const out=[];
@@ -588,7 +588,7 @@
     function renderCtvDraftItems(){
       const box=document.getElementById('ctvItemsContainer'),cnt=document.getElementById('ctvItemsCount');if(cnt)cnt.innerText=ctvDraftItems.length+' رابط';if(!box)return;
       if(!ctvDraftItems.length){box.innerHTML='<div class="text-center py-4 text-purple-300/70 text-[11px] border border-dashed border-purple-800 rounded-xl">لا توجد روابط بعد — استورد ملف M3U أو أضف روابط.</div>';return;}
-      box.innerHTML=ctvDraftItems.map((it,i)=>'<div class="bg-[#130d2a] border border-purple-800/70 rounded-xl p-2 space-y-1.5"><div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-yellow-300 w-6 shrink-0">#'+(i+1)+'</span><input type="text" value="'+escapeHtml(it.title||'')+'" onchange="updateCtvItem('+i+',\'title\',this.value)" placeholder="العنوان" class="flex-1 bg-[#0f0b1e] border border-purple-900 rounded-lg px-2 py-1 text-[11px] text-white"><input type="number" min="0" value="'+(parseInt(it.duration,10)||0)+'" onchange="updateCtvItem('+i+',\'duration\',this.value)" title="المدة بالثواني" class="w-14 bg-[#0f0b1e] border border-purple-900 rounded-lg px-1.5 py-1 text-[11px] text-white text-center"></div><div class="flex items-center gap-1"><input type="text" value="'+escapeHtml(it.url||'')+'" onchange="updateCtvItem('+i+',\'url\',this.value)" placeholder="الرابط" class="flex-1 bg-[#0f0b1e] border border-purple-900 rounded-lg px-2 py-1 text-[10px] text-emerald-300"><button type="button" onclick="moveCtvItem('+i+',-1)" class="bg-purple-900 text-white text-[10px] px-1.5 py-1 rounded">⬆️</button><button type="button" onclick="moveCtvItem('+i+',1)" class="bg-purple-900 text-white text-[10px] px-1.5 py-1 rounded">⬇️</button><button type="button" onclick="previewSingleCtvItem('+i+')" class="bg-emerald-700 text-white text-[10px] px-1.5 py-1 rounded">▶️</button><button type="button" onclick="removeCtvItem('+i+')" class="bg-red-700 text-white text-[10px] px-1.5 py-1 rounded">✕</button></div></div>').join('');
+      box.innerHTML=ctvDraftItems.map((it,i)=>'<div class="bg-[#130d2a] border border-purple-800/70 rounded-xl p-2 space-y-1.5"><div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-yellow-300 w-6 shrink-0">#'+(i+1)+'</span><input type="text" value="'+escapeHtml(it.title||'')+'" onchange="updateCtvItem('+i+',\'title\',this.value)" placeholder="العنوان" class="flex-1 bg-[#0f0b1e] border border-purple-900 rounded-lg px-2 py-1 text-[11px] text-white"><input type="number" min="0" value="'+(parseInt(it.duration,10)||0)+'" onchange="updateCtvItem('+i+',\'duration\',this.value)" title="المدة بالثواني" class="w-14 bg-[#0f0b1e] border border-purple-900 rounded-lg px-1.5 py-1 text-[11px] text-white text-center"></div><div class="flex items-center gap-1"><input id="ctvItUrl_'+i+'" type="text" value="'+escapeHtml(it.url||'')+'" onchange="updateCtvItem('+i+',\'url\',this.value)" placeholder="الرابط" class="flex-1 bg-[#0f0b1e] border border-purple-900 rounded-lg px-2 py-1 text-[10px] text-emerald-300"><button type="button" onclick="openMulti20Modal(\'ctvItUrl_'+i+'\')" class="bg-purple-700 text-white text-[10px] px-1.5 py-1 rounded">20</button><button type="button" onclick="moveCtvItem('+i+',-1)" class="bg-purple-900 text-white text-[10px] px-1.5 py-1 rounded">⬆️</button><button type="button" onclick="moveCtvItem('+i+',1)" class="bg-purple-900 text-white text-[10px] px-1.5 py-1 rounded">⬇️</button><button type="button" onclick="previewSingleCtvItem('+i+')" class="bg-emerald-700 text-white text-[10px] px-1.5 py-1 rounded">▶️</button><button type="button" onclick="removeCtvItem('+i+')" class="bg-red-700 text-white text-[10px] px-1.5 py-1 rounded">✕</button></div></div>').join('');
     }
     function updateCtvItem(i,k,v){if(ctvDraftItems[i])ctvDraftItems[i][k]=k==='duration'?Math.max(0,parseInt(v,10)||0):String(v||'').trim();}
     function moveCtvItem(i,d){const n=i+d;if(n<0||n>=ctvDraftItems.length)return;const t=ctvDraftItems[i];ctvDraftItems[i]=ctvDraftItems[n];ctvDraftItems[n]=t;renderCtvDraftItems();}
@@ -603,20 +603,12 @@
     function toggleCtvPicker(){const b=document.getElementById('ctvPickerBox');b.classList.toggle('hidden');if(!b.classList.contains('hidden'))renderCtvPickerList();}
     function renderCtvPickerList(){const box=document.getElementById('ctvPickerList'),q=(document.getElementById('ctvPickerSearch').value||'').toLowerCase(),pool=[...ctvMediaCache.map(m=>({name:m.title,url:m.link,group:m.mediaType||'أفلام'})),...iptvSaved.map(x=>({name:x.name,url:x.url,group:x.group||'IPTV'})),...iptvImported.slice(0,600).map(x=>({name:x.name,url:x.url,group:x.group||'M3U'}))].filter(x=>x.url&&((x.name||'').toLowerCase().includes(q)||(x.group||'').toLowerCase().includes(q))).slice(0,80);if(!pool.length){box.innerHTML='<p class="text-center text-gray-400 py-2">لا توجد نتائج.</p>';return;}box.innerHTML=pool.map(x=>'<label class="flex items-center gap-2 bg-[#0f0b1e] px-2 py-1.5 rounded-lg cursor-pointer"><input type="checkbox" class="ctv-pick-chk w-3.5 h-3.5" data-title="'+escapeHtml(x.name||'بث')+'" data-url="'+escapeHtml(x.url)+'"><span class="truncate flex-1">'+escapeHtml(x.name)+'</span><span class="text-[10px] text-purple-300 shrink-0">'+escapeHtml(x.group||'')+'</span></label>').join('');}
     function addPickedToCtv(){const chks=[...document.querySelectorAll('.ctv-pick-chk:checked')];if(!chks.length)return alert('⚠️ اختر عنصراً واحداً.');chks.forEach(c=>ctvDraftItems.push({title:c.getAttribute('data-title')||'بث',url:c.getAttribute('data-url')||'',duration:0}));renderCtvDraftItems();document.getElementById('ctvPickerBox').classList.add('hidden');}
-    function resetCtvForm(){
-      ['ctvEditId','ctvName','ctvGroup','ctvLogo','ctvLogoStat','ctvSourceM3uUrl','ctvBulkText'].forEach(id=>{const el=document.getElementById(id);if(el)el.tagName==='P'?el.innerText='':el.value='';});
-      document.getElementById('ctvLogoPrev').classList.add('hidden');document.getElementById('ctvMode').value='sequential';document.getElementById('ctvRetryCount').value=2;document.getElementById('ctvStallSec').value=14;document.getElementById('ctvActive').checked=true;document.getElementById('ctvFeatured').checked=true;document.getElementById('ctvAutoRestart').checked=true;document.getElementById('ctvAutoRefreshM3u').checked=false;document.getElementById('ctvCheckStat').classList.add('hidden');
-      document.getElementById('ctvFormTitle').innerText='📺 إنشاء قناة تلفزيونية 24/24 من روابط M3U';document.getElementById('ctvSaveBtn').innerText='📺 حفظ ونشر القناة التلفزيونية 24/24';document.getElementById('ctvCancelEditBtn').classList.add('hidden');ctvDraftItems=[];renderCtvDraftItems();
-    }
-    async function saveCustom247ToCloud(list){
-      custom247Channels=list;try{localStorage.setItem('livetv_admin_custom247',JSON.stringify(list));}catch(e){}
-      renderMyCustomChannels();if(!db)return;
-      const docs=['custom_tv_channels','custom_tv_channels_1','custom_tv_channels_2','custom_tv_channels_3','custom_tv_channels_4'],buckets=[[],[],[],[],[]];let bi=0;
-      for(const ch of list){if(JSON.stringify(ch).length>780000)throw new Error('حجم روابط القناة كبير جداً، استخدم رابط M3U خارجي.');while(bi<4&&(JSON.stringify(buckets[bi]).length+JSON.stringify(ch).length)>600000)bi++;buckets[bi].push(ch);}
-      for(let i=0;i<5;i++)await setDoc(doc(db,'settings',docs[i]),{channels:buckets[i],updatedAt:serverTimestamp()});
-    }
+    function resetCtvForm(){['ctvEditId','ctvName','ctvGroup','ctvLogo','ctvLogoStat','ctvSourceM3uUrl','ctvBulkText'].forEach(id=>{const el=document.getElementById(id);if(el)el.tagName==='P'?el.innerText='':el.value='';});document.getElementById('ctvLogoPrev').classList.add('hidden');document.getElementById('ctvMode').value='sequential';document.getElementById('ctvRetryCount').value=2;document.getElementById('ctvStallSec').value=14;document.getElementById('ctvActive').checked=true;document.getElementById('ctvFeatured').checked=true;document.getElementById('ctvAutoRestart').checked=true;document.getElementById('ctvAutoRefreshM3u').checked=false;document.getElementById('ctvCheckStat').classList.add('hidden');document.getElementById('ctvFormTitle').innerText='📺 إنشاء قناة تلفزيونية 24/24 من روابط M3U';document.getElementById('ctvSaveBtn').innerText='📺 حفظ ونشر القناة التلفزيونية 24/24';document.getElementById('ctvCancelEditBtn').classList.add('hidden');ctvDraftItems=[];renderCtvDraftItems();}
+    async function saveCustom247ToCloud(list){custom247Channels=list;try{localStorage.setItem('livetv_admin_custom247',JSON.stringify(list));}catch(e){}renderMyCustomChannels();if(!db)return;const docs=['custom_tv_channels','custom_tv_channels_1','custom_tv_channels_2','custom_tv_channels_3','custom_tv_channels_4'],buckets=[[],[],[],[],[]];let bi=0;for(const ch of list){if(JSON.stringify(ch).length>780000)throw new Error('حجم روابط القناة كبير جداً، استخدم رابط M3U خارجي.');while(bi<4&&(JSON.stringify(buckets[bi]).length+JSON.stringify(ch).length)>600000)bi++;buckets[bi].push(ch);}for(let i=0;i<5;i++)await setDoc(doc(db,'settings',docs[i]),{channels:buckets[i],updatedAt:serverTimestamp()});}
     async function saveCustom247Channel(e){
-      e.preventDefault();const name=document.getElementById('ctvName').value.trim(),sourceM3uUrl=document.getElementById('ctvSourceM3uUrl').value.trim();
+      e.preventDefault();
+      for(let i=0;i<ctvDraftItems.length;i++){const uEl=document.getElementById('ctvItUrl_'+i);if(uEl)ctvDraftItems[i].url=uEl.value.trim();}
+      const name=document.getElementById('ctvName').value.trim(),sourceM3uUrl=document.getElementById('ctvSourceM3uUrl').value.trim();
       if(!name)return alert('⚠️ أدخل اسم القناة.');if(!ctvDraftItems.length&&!sourceM3uUrl)return alert('⚠️ أضف رابطاً أو رابط M3U.');
       const btn=document.getElementById('ctvSaveBtn');btn.disabled=true;btn.innerText='⏳...';
       try{
@@ -624,8 +616,7 @@
         const ch={id:editId||('ctv_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)),name,group:document.getElementById('ctvGroup').value.trim()||'قنواتي الخاصة',logo:document.getElementById('ctvLogo').value.trim(),mode:document.getElementById('ctvMode').value,retryCount:Math.max(0,Math.min(10,parseInt(document.getElementById('ctvRetryCount').value,10)||2)),stallSec:Math.max(6,Math.min(60,parseInt(document.getElementById('ctvStallSec').value,10)||14)),active:document.getElementById('ctvActive').checked,featured:document.getElementById('ctvFeatured').checked,autoRestart:document.getElementById('ctvAutoRestart').checked,sourceM3uUrl,autoRefreshM3u:document.getElementById('ctvAutoRefreshM3u').checked,startEpoch:ex&&ex.startEpoch?ex.startEpoch:Math.floor(Date.now()/1000),updatedAt:Date.now(),items:ctvDraftItems.map(it=>({title:String(it.title||'بث').trim(),url:String(it.url||'').trim(),duration:Math.max(0,parseInt(it.duration,10)||0)})).filter(it=>it.url)};
         const next=[...custom247Channels],idx=next.findIndex(x=>x.id===ch.id);if(idx>=0)next[idx]=ch;else next.unshift(ch);
         await saveCustom247ToCloud(next);resetCtvForm();alert(editId?'✅ تم حفظ التعديلات!':'✅ تم نشر القناة 24/24!');
-      }catch(err){alert('❌ '+err.message);}
-      btn.disabled=false;btn.innerText=document.getElementById('ctvEditId').value?'💾 حفظ التعديلات':'📺 حفظ ونشر القناة التلفزيونية 24/24';
+      }catch(err){alert('❌ '+err.message);}btn.disabled=false;btn.innerText=document.getElementById('ctvEditId').value?'💾 حفظ التعديلات':'📺 حفظ ونشر القناة التلفزيونية 24/24';
     }
     function editCustom247Channel(id){
       const ch=custom247Channels.find(x=>x.id===id);if(!ch)return;
@@ -649,32 +640,58 @@
       box.innerHTML=list.map(ch=>'<div class="bg-white rounded-2xl p-3 border shadow-sm space-y-2.5"><div class="flex items-center gap-2.5">'+(ch.logo?'<img src="'+escapeHtml(safeUrl(ch.logo))+'" class="w-12 h-12 rounded-xl object-contain border bg-gray-50 shrink-0">':'<div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl shrink-0">📺</div>')+'<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm text-gray-900 truncate">'+escapeHtml(ch.name)+'</span><span class="text-[10px] px-2 py-0.5 rounded-full font-bold '+(ch.active!==false?'bg-emerald-100 text-emerald-700':'bg-gray-200 text-gray-600')+'">'+(ch.active!==false?'🟢 نشطة':'⏸️ متوقفة')+'</span></div><p class="text-[11px] text-gray-500 truncate">'+escapeHtml(ch.group||'قنواتي')+' • '+(mLbl[ch.mode]||mLbl.sequential)+' • '+((ch.items||[]).length)+' رابط</p></div></div><div class="grid grid-cols-5 gap-1.5 text-[11px] font-bold"><button onclick="playCustom247Preview(\''+ch.id+'\')" class="bg-emerald-600 text-white py-1.5 rounded-xl">▶️ بث</button><button onclick="editCustom247Channel(\''+ch.id+'\')" class="bg-blue-600 text-white py-1.5 rounded-xl">✏️ تعديل</button><button onclick="toggleCustom247Active(\''+ch.id+'\')" class="bg-amber-500 text-black py-1.5 rounded-xl">'+(ch.active!==false?'⏸️ إيقاف':'▶️ تفعيل')+'</button><button onclick="duplicateCustom247Channel(\''+ch.id+'\')" class="bg-purple-600 text-white py-1.5 rounded-xl">📑 نسخ</button><button onclick="deleteCustom247Channel(\''+ch.id+'\')" class="bg-red-600 text-white py-1.5 rounded-xl">🗑️ حذف</button></div></div>').join('');
     }
 
-    // ==================== مشغل المعاينة + 24/24 + إعادة التشغيل التلقائي ====================
+    // ==================== مشغل الأدمن + أيقونة التلفاز 📺 + إعادة تشغيل الـ 20 سيرفر تلقائياً ====================
     function clearAdminTimers(){clearInterval(adminWatchdogTimer);clearTimeout(adminRetryTimer);adminWatchdogTimer=null;adminRetryTimer=null;}
     function destroyAdminEngines(){if(hlsInst){hlsInst.destroy();hlsInst=null;}if(mtsInst){mtsInst.destroy();mtsInst=null;}if(dashInst){try{dashInst.reset();}catch(e){}dashInst=null;}}
     function setAdminOverlay(txt,show){const ov=document.getElementById('adminPlayerOverlay'),sub=document.getElementById('adminPlayerSub');if(sub&&txt)sub.innerText=txt;if(ov)ov.classList.toggle('hidden',!show);}
+    function updateAdminTopHeader(title){
+      const t=document.getElementById('adminTopTitle'),b=document.getElementById('adminTopSrvBadge');
+      if(t&&title)t.innerText=title;
+      if(b){if(adminCurServers.length>1){b.innerText='سيرفر '+(adminSrvIdx+1)+' / '+adminCurServers.length;b.classList.remove('hidden');}else b.classList.add('hidden');}
+    }
     function updateAdminRestartBtnUI(){const b=document.getElementById('adminAutoRestartBtn');if(b)b.className=adminAutoRestart?'bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold px-2 py-1 rounded-lg':'bg-neutral-900 border border-neutral-700 text-gray-400 text-xs font-bold px-2 py-1 rounded-lg';}
     function toggleAdminAutoRestart(){adminAutoRestart=!adminAutoRestart;updateAdminRestartBtnUI();}
+    function castAdminToTv(){
+      const url=adminCurrentUrl||'';
+      if(window.PresentationRequest&&url){try{new PresentationRequest([url]).start().catch(()=>{});return;}catch(e){}}
+      if(navigator.share&&url){navigator.share({title:document.getElementById('adminPlayerTitle').innerText||'LIVE TV',url}).catch(()=>{});return;}
+      if(navigator.clipboard&&url){navigator.clipboard.writeText(url).then(()=>setAdminOverlay('📺 تم نسخ رابط البث للتلفاز',true)).catch(()=>{});}
+      else setAdminOverlay('📺 بث مباشر جاهز للتلفاز',true);
+    }
 
     function attachAdminVideo(rawUrl,seekSec){
       const mySeq=++adminPlayerSeq;clearAdminTimers();destroyAdminEngines();
       const url=safeUrl(rawUrl),box=document.getElementById('iptvPlayerContainer'),fitCls=adminFitCover?'video-cover':'video-contain';
-      adminLastTime=-1;adminLastProgressAt=Date.now();
+      adminCurrentUrl=url;adminLastTime=-1;adminLastProgressAt=Date.now();updateAdminTopHeader();
       const isAudio=/\.(mp3|aac|m4a|wav|ogg|flac)(\?|$)/i.test(url);
       box.innerHTML=isAudio?'<div class="w-full h-full bg-black flex flex-col items-center justify-center p-6 space-y-4"><div class="text-5xl">🎵</div><audio id="iptvVid" class="w-full max-w-md" src="'+escapeHtml(url)+'" controls autoplay playsinline></audio></div>':'<video id="iptvVid" class="w-full h-full bg-black '+fitCls+'" controls autoplay playsinline></video>';
       const v=document.getElementById('iptvVid');
+      const switchNextSrv=()=>{
+        if(adminCurServers.length<=1)return false;
+        adminSrvRetry++;
+        if(adminSrvRetry>adminCurServers.length&&admin247State&&admin247State.items.length>1){adminSrvRetry=0;return false;}
+        adminSrvIdx=(adminSrvIdx+1)%adminCurServers.length;
+        const sel=document.getElementById('adminServerSelect');if(sel)sel.value=String(adminSrvIdx);
+        updateAdminTopHeader();
+        setAdminOverlay('🔄 تشغيل '+adminCurServers[adminSrvIdx].label+' تلقائياً...',true);
+        attachAdminVideo(adminCurServers[adminSrvIdx].url,0);return true;
+      };
       const onEnd=()=>{if(mySeq!==adminPlayerSeq)return;if(admin247State&&admin247State.items.length>1){nextAdmin247();return;}if(adminAutoRestart){setAdminOverlay('🔄 انتهى البث — إعادة التشغيل تلقائياً...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)attachAdminVideo(url,0);},1500);}};
       const onFail=()=>{
         if(mySeq!==adminPlayerSeq||!adminAutoRestart)return;
+        if(adminCurServers.length>1){
+          if(adminSingleRetries<1){adminSingleRetries++;setAdminOverlay('🔄 إعادة تشغيل '+adminCurServers[adminSrvIdx].label+'...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)attachAdminVideo(url,0);},1800);return;}
+          adminSingleRetries=0;if(switchNextSrv())return;
+        }
         if(admin247State){
           const maxR=admin247State.ch.retryCount??2;
-          if(admin247State.retry<maxR){admin247State.retry++;setAdminOverlay('🔄 انقطاع — إعادة المحاولة ('+admin247State.retry+'/'+maxR+')...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)attachAdminVideo(url,0);},2000);}
+          if(admin247State.retry<maxR){admin247State.retry++;setAdminOverlay('🔄 إعادة المحاولة ('+admin247State.retry+'/'+maxR+')...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)attachAdminVideo(url,0);},2000);}
           else if(admin247State.items.length>1){admin247State.retry=0;setAdminOverlay('⏭️ الانتقال للرابط التالي تلقائياً...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)nextAdmin247();},1200);}
-          else{admin247State.retry++;setAdminOverlay('🔄 إعادة الاتصال بالبث المباشر...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)attachAdminVideo(url,0);},3500);}
+          else{admin247State.retry++;setAdminOverlay('🔄 إعادة الاتصال بالبث...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)attachAdminVideo(url,0);},3500);}
         }else{adminSingleRetries++;setAdminOverlay('🔄 إعادة التشغيل التلقائي ('+adminSingleRetries+')...',true);adminRetryTimer=setTimeout(()=>{if(mySeq===adminPlayerSeq)attachAdminVideo(url,0);},2500);}
       };
       v.addEventListener('ended',onEnd);v.addEventListener('error',onFail);
-      v.addEventListener('playing',()=>{if(mySeq!==adminPlayerSeq)return;adminLastProgressAt=Date.now();if(admin247State)admin247State.retry=0;adminSingleRetries=0;});
+      v.addEventListener('playing',()=>{if(mySeq!==adminPlayerSeq)return;adminLastProgressAt=Date.now();if(admin247State)admin247State.retry=0;adminSingleRetries=0;adminSrvRetry=0;});
       if(seekSec&&seekSec>0)v.addEventListener('loadedmetadata',()=>{try{if(isFinite(v.duration)&&seekSec<v.duration-2)v.currentTime=seekSec;}catch(e){}},{once:true});
       if(isAudio)v.play().catch(()=>{});
       else if(/\.(mp4|webm|mov|mkv|m4v|3gp)(\?|$)/i.test(url)||/^(blob:|data:)/i.test(url)){v.src=url;v.play().catch(()=>{});}
@@ -685,13 +702,14 @@
       const stallMs=(admin247State&&admin247State.ch.stallSec?admin247State.ch.stallSec:14)*1000;
       adminWatchdogTimer=setInterval(()=>{if(mySeq!==adminPlayerSeq||!adminAutoRestart)return;if(v.paused&&v.readyState>=3){adminLastProgressAt=Date.now();return;}if(Math.abs(v.currentTime-adminLastTime)>0.25){adminLastTime=v.currentTime;adminLastProgressAt=Date.now();}else if(Date.now()-adminLastProgressAt>stallMs)onFail();},2000);
     }
-    function parseServers(raw){return String(raw||'').split('||').map(s=>s.trim()).filter(Boolean).map((item,i)=>{const eq=item.indexOf('=');return(eq>0&&!/^https?:/i.test(item.slice(0,eq)))?{label:item.slice(0,eq).trim(),url:item.slice(eq+1).trim()}:{label:'سيرفر '+(i+1),url:item};});}
+    function parseServers(raw){return String(raw||'').split('||').map(s=>s.trim()).filter(Boolean).slice(0,20).map((item,i)=>{const eq=item.indexOf('=');return(eq>0&&!/^https?:/i.test(item.slice(0,eq)))?{label:item.slice(0,eq).trim(),url:item.slice(eq+1).trim()}:{label:'سيرفر '+(i+1),url:item};});}
     function openAdminSinglePreview(title,rawUrl){
-      admin247State=null;adminSingleRetries=0;adminAutoRestart=true;updateAdminRestartBtnUI();
+      admin247State=null;adminSingleRetries=0;adminSrvIdx=0;adminSrvRetry=0;adminAutoRestart=true;updateAdminRestartBtnUI();
       document.getElementById('adminPlayerTitle').innerText=title||'LIVE TV';
       ['adminPrevBtn','adminNextBtn','adminPlaylistSel'].forEach(id=>document.getElementById(id).classList.add('hidden'));setAdminOverlay('',false);
       adminCurServers=parseServers(rawUrl);const sel=document.getElementById('adminServerSelect');
       if(adminCurServers.length>1){sel.innerHTML=adminCurServers.map((s,i)=>'<option value="'+i+'">'+escapeHtml(s.label)+'</option>').join('');sel.classList.remove('hidden');}else sel.classList.add('hidden');
+      updateAdminTopHeader(title||'LIVE TV');
       attachAdminVideo(adminCurServers.length?adminCurServers[0].url:rawUrl,0);document.getElementById('iptvPlayerModal').classList.remove('hidden');
     }
     function playIptv(idx){const ch=renderedIptv[idx];if(ch)openAdminSinglePreview(ch.name,ch.url);}
@@ -704,7 +722,7 @@
       let startIdx=0,seekOffset=0;
       if(ch.mode==='shuffle'&&items.length>1)startIdx=Math.floor(Math.random()*items.length);
       else if(ch.mode==='synced'){const tot=items.reduce((a,b)=>a+(b.duration>0?b.duration:0),0);if(tot>0){let rem=(Math.floor(Date.now()/1000)-(ch.startEpoch||0))%tot;if(rem<0)rem+=tot;for(let i=0;i<items.length;i++){const d=items[i].duration>0?items[i].duration:0;if(d>0&&rem<d){startIdx=i;seekOffset=rem;break;}rem-=d;}}}
-      admin247State={ch,items,idx:startIdx,retry:0};document.getElementById('adminPlayerTitle').innerText=ch.name;
+      admin247State={ch,items,idx:startIdx,retry:0};document.getElementById('adminPlayerTitle').innerText=ch.name;updateAdminTopHeader(ch.name);
       const pSel=document.getElementById('adminPlaylistSel');
       if(items.length>1){pSel.innerHTML=items.map((it,i)=>'<option value="'+i+'">#'+(i+1)+' '+escapeHtml(it.title||'بث')+'</option>').join('');['adminPlaylistSel','adminPrevBtn','adminNextBtn'].forEach(id=>document.getElementById(id).classList.remove('hidden'));}
       else['adminPlaylistSel','adminPrevBtn','adminNextBtn'].forEach(id=>document.getElementById(id).classList.add('hidden'));
@@ -713,22 +731,24 @@
     function playAdmin247Index(idx,seekSec){
       if(!admin247State||!admin247State.items.length)return;
       const items=admin247State.items;admin247State.idx=((idx%items.length)+items.length)%items.length;const it=items[admin247State.idx];
+      adminSrvIdx=0;adminSrvRetry=0;adminSingleRetries=0;
       document.getElementById('adminPlaylistSel').value=String(admin247State.idx);
       setAdminOverlay('🔴 24/24 • '+(it.title||'بث')+' ('+(admin247State.idx+1)+'/'+items.length+')',true);
       adminCurServers=parseServers(it.url);const sel=document.getElementById('adminServerSelect');
       if(adminCurServers.length>1){sel.innerHTML=adminCurServers.map((s,i)=>'<option value="'+i+'">'+escapeHtml(s.label)+'</option>').join('');sel.classList.remove('hidden');}else sel.classList.add('hidden');
+      updateAdminTopHeader(admin247State.ch.name);
       attachAdminVideo(adminCurServers.length?adminCurServers[0].url:it.url,seekSec||0);
     }
     function nextAdmin247(){if(!admin247State||!admin247State.items.length)return;admin247State.retry=0;playAdmin247Index(admin247State.ch.mode==='shuffle'&&admin247State.items.length>1?Math.floor(Math.random()*admin247State.items.length):(admin247State.idx+1),0);}
     function prevAdmin247(){if(admin247State){admin247State.retry=0;playAdmin247Index(admin247State.idx-1,0);}}
     function jumpAdmin247(i){if(admin247State){admin247State.retry=0;playAdmin247Index(parseInt(i,10)||0,0);}}
-    function changeAdminServer(i){const s=adminCurServers[parseInt(i,10)];if(s)attachAdminVideo(s.url,0);}
+    function changeAdminServer(i){const idx=parseInt(i,10);const s=adminCurServers[idx];if(s){adminSrvIdx=idx;adminSingleRetries=0;attachAdminVideo(s.url,0);}}
     function toggleAdminFit(){adminFitCover=!adminFitCover;const v=document.querySelector('#iptvPlayerContainer video');if(v){v.classList.toggle('video-cover',adminFitCover);v.classList.toggle('video-contain',!adminFitCover);}document.getElementById('adminFitBtn').innerText=adminFitCover?'⤡':'⤢';}
     function toggleAdminFull(){const m=document.getElementById('iptvPlayerModal');if(!document.fullscreenElement){if(m.requestFullscreen)m.requestFullscreen();else if(m.webkitRequestFullscreen)m.webkitRequestFullscreen();}else document.exitFullscreen().catch(()=>{});}
-    function closeIptvPlayer(){++adminPlayerSeq;clearAdminTimers();destroyAdminEngines();admin247State=null;setAdminOverlay('',false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.getElementById('iptvPlayerContainer').innerHTML='';document.getElementById('iptvPlayerModal').classList.add('hidden');}
+    function closeIptvPlayer(){++adminPlayerSeq;clearAdminTimers();destroyAdminEngines();admin247State=null;adminCurrentUrl='';setAdminOverlay('',false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.getElementById('iptvPlayerContainer').innerHTML='';document.getElementById('iptvPlayerModal').classList.add('hidden');}
 
     function startAdminListeners(){
-      buildAdminPresets();buildM3uSlots();buildWorldSlots(1,15);renderIptvList();renderCtvDraftItems();renderMyCustomChannels();
+      buildAdminPresets();buildM3uSlots();buildWorldSlots(1,15);build20Slots('iptv20SlotsBox','srv',true,'');renderIptvList();renderCtvDraftItems();renderMyCustomChannels();
       getDoc(doc(db,'settings','iptv_sources')).then(snap=>{if(snap.exists()&&Array.isArray(snap.data().urls))snap.data().urls.forEach((u,i)=>{const el=document.getElementById('iptvUrl'+(i+1));if(el)el.value=u||'';});}).catch(()=>{});
       getDoc(doc(db,'settings','app')).then(snap=>{
         if(!snap.exists())return;const s=snap.data();
@@ -750,315 +770,7 @@
     }
     async function deleteDocItem(col,id){if(confirm("هل أنت متأكد من الحذف؟"))await deleteDoc(doc(db,col,id));}
 
-    Object.assign(window,{loginAdmin,toggleLoginPass,diagnoseConnection,resetAdminPassword,changeLoggedAdminPass,playAdminLocalFile,adminPlayOrImportUrl,adminQuickXtream,handleImageFile,handleUpdateFile,logoutAdmin,switchAdminTab,publishMatch,publishMedia,publishRadio,importAdminRadioPreset,playAdminRadio,stopAdminRadio,publishAffiliate,saveAppSettings,openEditDoc,closeEditDoc,saveEditDoc,selectAllIptvPresets,importSelectedPresets,startAdminChannelCheck,stopAdminChannelCheck,buildXtreamToSlot1,fetchXtreamApiAll,fetchSingleM3u,fetchAllM3uUrls,addMoreWorldSlots,publishWorldIptv,addSingleIptv,handleIptvFile,importM3uText,clearImportedM3u,setAdminIptvGroup,resetAdminIptvLimit,moreAdminIptv,renderIptvList,openEditIptv,closeEditIptv,saveIptvEdit,deleteIptvChannel,playIptv,updateCtvItem,moveCtvItem,removeCtvItem,clearCtvDraftItems,previewSingleCtvItem,addSingleCtvItem,importCtvBulkText,importCtvM3uFile,fetchCtvM3uFromUrl,checkCtvDraftLinks,toggleCtvPicker,renderCtvPickerList,addPickedToCtv,resetCtvForm,saveCustom247Channel,editCustom247Channel,toggleCustom247Active,duplicateCustom247Channel,deleteCustom247Channel,renderMyCustomChannels,playCustom247Preview,nextAdmin247,prevAdmin247,jumpAdmin247,toggleAdminAutoRestart,changeAdminServer,toggleAdminFit,toggleAdminFull,closeIptvPlayer,deleteDocItem});
-  </script>
-</body>
-</html>
-```
-
----
-
-### 2. `index.html`
-```html
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>LIVE TV</title>
-  <meta name="theme-color" content="#000000" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="LIVE TV" />
-  <link rel="manifest" href="manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/legacy/umd/dash.all.min.js"></script>
-  <style>
-    body{font-family:'Cairo',Tahoma,Arial,sans-serif;background:#090d1a;color:#f8fafc;padding-bottom:135px;margin:0}
-    .hidden{display:none!important}.hide-scrollbar::-webkit-scrollbar{display:none}
-    .card-d{background:#121833;border:1px solid rgba(30,58,138,.55);border-radius:16px}
-    .inp-d{width:100%;background:#121833;border:1px solid rgba(30,64,175,.6);color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;outline:none}
-    .btn-m{width:100%;background:#7c3aed;color:#fff;font-weight:700;padding:11px;border-radius:12px;cursor:pointer}
-    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #facc15;outline-offset:2px}
-    #playerModal{position:fixed;inset:0;width:100vw;height:100dvh;background:#000!important;z-index:60;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
-    #playerModalBox{width:100%;height:100%;background:#000!important;display:flex;flex-direction:column;position:relative;overflow:hidden}
-    #playerContainer{flex:1 1 auto;width:100%;height:100%;min-height:0;background:#000!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
-    #playerContainer video,#playerContainer iframe{width:100%;height:100%;background:#000;border:0}
-    .video-cover{object-fit:cover!important}.video-contain{object-fit:contain!important}
-    @keyframes eqBar{0%,100%{height:25%}50%{height:100%}}
-    .eq-anim span{display:inline-block;width:3px;background:#facc15;border-radius:2px;animation:eqBar .8s infinite ease-in-out}
-    .eq-anim span:nth-child(2){animation-delay:.2s}.eq-anim span:nth-child(3){animation-delay:.4s}
-  </style>
-</head>
-<body>
-  <header class="bg-[#121833] border-b border-blue-900/60 text-white sticky top-0 z-40 shadow-lg">
-    <div class="max-w-md md:max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5"><div class="bg-gradient-to-br from-purple-600 to-blue-600 text-yellow-300 font-extrabold w-9 h-9 rounded-xl flex items-center justify-center shadow text-lg">📺</div><div><h1 class="font-extrabold text-base md:text-lg leading-tight text-yellow-300">LIVE TV</h1><p data-t="sub" class="text-[10px] text-blue-200">مباريات • أفلام • مسلسلات • قنوات • راديو</p></div></div>
-      <div class="flex items-center gap-1.5"><button onclick="openLangModal()" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full" title="Languages">🌐</button><button onclick="checkAppUpdate(true)" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">🔄</button><button onclick="toggleTvFull()" class="bg-white/10 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">⛶</button></div>
-    </div>
-  </header>
-
-  <main class="max-w-md md:max-w-6xl mx-auto px-3 pt-4 space-y-4">
-    <div id="offlineBanner" data-t="off" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold px-3 py-2 rounded-xl text-center">📡 وضع عدم الاتصال — بيانات محفوظة</div>
-    <div id="waChannelSlot" class="hidden"><a id="waChannelBtn" href="#" target="_blank" class="w-full bg-green-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between"><span id="waChannelText">📢 انضم لقناتنا على واتساب</span><span>⬅️</span></a></div>
-    <button id="liveNoticeBtn" onclick="switchTab('matches')" class="hidden w-full bg-red-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-ping"></span><span data-t="live">بث مباشر</span></span><span>⬅️</span></button>
-    <div id="adBannerSlot" class="hidden card-d overflow-hidden shadow border-amber-500/40"><div class="bg-amber-500/10 px-3 py-1 flex justify-between items-center text-[10px] text-amber-300 font-bold"><span>Ad</span><span id="admobTag"></span></div><a id="adBannerLink" href="#" target="_blank" class="block"><img id="adBannerImg" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden w-full max-h-28 object-cover" alt=""><p id="adBannerText" class="hidden p-3 text-xs font-bold text-white text-center"></p></a></div>
-
-    <section id="tab-matches" class="space-y-4">
-      <div id="liveBox" class="hidden card-d text-white overflow-hidden shadow-lg border-red-500 max-w-2xl mx-auto">
-        <div class="bg-red-600 px-3 py-1.5 text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span><span data-t="live">بث مباشر</span></div>
-        <img id="liveImg" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden w-full h-44 object-cover" alt="">
-        <div class="p-4 space-y-3"><h3 id="liveTitle" class="font-bold text-base">Live</h3><div class="grid grid-cols-4 gap-2"><button onclick="openLivePlayer()" class="col-span-3 bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs">▶️ <span data-t="int">مشغل داخلي</span></button><button onclick="castLiveToTv()" class="col-span-1 bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs" title="مشاركة مع التلفاز">📺</button></div></div>
-      </div>
-      <div id="home247Section" class="hidden space-y-2">
-        <h2 class="font-bold text-sm text-yellow-400 flex items-center gap-1.5"><span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span> قنوات البث المباشر 24/24</h2>
-        <div id="home247Container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
-      </div>
-      <h2 data-t="m" class="font-bold text-sm text-yellow-400">⚽ مباريات</h2>
-      <div id="matchesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"><div class="card-d text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
-    </section>
-
-    <section id="tab-media" class="hidden space-y-4">
-      <input id="mediaSearch" data-t="srch" type="text" oninput="renderMedia()" placeholder="بحث..." class="inp-d">
-      <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-        <button data-mtype="الكل" data-t="all" onclick="setMediaType('الكل')" class="mtype-btn bg-purple-600 text-white px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">الكل</button>
-        <button data-mtype="أفلام" data-t="mov" onclick="setMediaType('أفلام')" class="mtype-btn bg-[#121833] text-gray-300 border border-blue-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">أفلام</button>
-        <button data-mtype="مسلسلات" data-t="ser" onclick="setMediaType('مسلسلات')" class="mtype-btn bg-[#121833] text-gray-300 border border-blue-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">مسلسلات</button>
-        <button data-mtype="رسوم متحركة" data-t="ani" onclick="setMediaType('رسوم متحركة')" class="mtype-btn bg-[#121833] text-gray-300 border border-blue-800/50 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">رسوم متحركة</button>
-      </div>
-      <div id="mediaContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"><div class="text-center py-8 text-blue-300 text-sm col-span-full">...</div></div>
-    </section>
-
-    <section id="tab-iptv" class="hidden space-y-3">
-      <div class="card-d p-2.5 space-y-2"><input id="iptvUserSearch" data-t="srch" type="text" oninput="renderUserIptv(); window.renderUser247 && window.renderUser247();" placeholder="بحث..." class="w-full bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none"><div id="iptvPresetBar" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div><p id="userIptvStatus" class="hidden text-[11px] font-bold text-emerald-300"></p></div>
-      <div id="custom247Section" class="hidden space-y-2">
-        <div class="flex items-center justify-between px-1"><h3 class="text-xs font-bold text-yellow-300 flex items-center gap-1.5"><span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span> قنواتي الخاصة • بث مباشر 24/24</h3><span id="custom247Count" class="text-[10px] bg-red-600/80 text-white px-2 py-0.5 rounded-full font-bold"></span></div>
-        <div id="custom247Container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
-      </div>
-      <div id="userIptvGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
-      <div id="iptvUserContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"><div class="text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
-      <div id="iptvMoreWrap" class="hidden text-center pt-1"><button onclick="showMoreIptv()" class="bg-blue-800/70 text-white text-xs font-bold px-5 py-2 rounded-full">⬇️ عرض المزيد من القنوات</button></div>
-    </section>
-
-    <section id="tab-radio" class="hidden space-y-3">
-      <div class="card-d p-3 space-y-2.5">
-        <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-sm text-yellow-300">📻 <span data-t="rad">راديو</span></h2><button onclick="loadPublicRadios(true)" class="bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">🌍 تحديث المحطات</button></div>
-        <div class="flex gap-2"><input id="radioSearch" data-t="srch" type="text" oninput="renderRadio()" placeholder="بحث..." class="flex-1 bg-[#090d1a] border border-blue-800 text-white rounded-xl px-3 py-2 text-xs outline-none"><select id="radioCountryFilter" onchange="loadPublicRadios(true)" class="bg-[#090d1a] border border-blue-800 text-yellow-300 rounded-xl px-2 py-2 text-xs outline-none max-w-[130px]"><option value="arabic">🌍 عربي وإسلامي</option><option value="Morocco">🇲🇦 المغرب</option><option value="Saudi Arabia">🇸🇦 السعودية</option><option value="Egypt">🇪🇬 مصر</option><option value="Algeria">🇩🇿 الجزائر</option><option value="quran">🕌 قرآن كريم</option><option value="sports">⚽ رياضة</option><option value="news">📰 أخبار</option><option value="world">🌐 محطات عالمية</option></select></div>
-      </div>
-      <div id="radioGroups" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1"></div>
-      <div id="radioContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"><div class="text-center py-8 text-blue-300 text-xs col-span-full">...</div></div>
-    </section>
-
-    <section id="tab-affiliate" class="hidden space-y-4"><div class="bg-gradient-to-l from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow"><h2 data-t="a" class="font-bold text-base">🏷️ أفلييت</h2></div><div id="affiliateContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-center py-10 text-blue-300 text-sm col-span-full">...</div></div></section>
-  </main>
-
-  <div id="playerModal" class="hidden">
-    <div id="playerModalBox">
-      <button onclick="closePlayer()" class="fixed top-3 left-3 z-30 bg-neutral-900/90 border border-neutral-700 text-white text-xs font-bold w-9 h-9 rounded-full shadow-lg">✕</button>
-      <button id="showBarsBtn" onclick="togglePlayerBars()" class="hidden fixed top-3 right-3 z-30 bg-neutral-900/80 border border-neutral-700 text-yellow-300 text-xs font-bold px-2.5 h-9 rounded-full shadow-lg">🎛️</button>
-      <div class="flex flex-col md:flex-row flex-1 min-h-0 w-full h-full bg-black">
-        <div id="playerVideoCol" class="flex-1 flex flex-col min-h-0 bg-black relative">
-          <div id="player247Overlay" class="hidden pointer-events-none absolute top-3 left-14 right-14 z-20 flex justify-center">
-            <div class="bg-black/80 border border-purple-500/60 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-2 max-w-full truncate">
-              <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse shrink-0"></span>
-              <span id="player247Text" class="truncate">24/24</span>
-            </div>
-          </div>
-          <div id="playerContainer" class="flex-1 w-full h-full min-h-0 bg-black"></div>
-          <div id="playerAdSlot" class="hidden bg-black border-t border-neutral-900 px-3 py-1 shrink-0"><a id="playerAdLink" href="#" target="_blank" class="flex items-center justify-center gap-2"><img id="playerAdImg" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden h-8 rounded object-cover" alt=""><span id="playerAdText" class="text-[11px] font-bold text-amber-300 truncate"></span></a></div>
-          <div id="playerBottomBar" class="bg-black border-t border-neutral-900 px-2.5 py-2 flex items-center justify-between gap-1.5 shrink-0">
-            <span id="playerChName" class="text-xs font-bold text-yellow-300 truncate flex-1">LIVE TV</span>
-            <div class="flex items-center gap-1 shrink-0 overflow-x-auto hide-scrollbar">
-              <select id="serverSelect" onchange="changePlayerServer(this.value)" class="hidden bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-bold px-1.5 py-1 rounded-lg max-w-[95px]"></select>
-              <button id="autoRestartBtn" onclick="toggleAutoRestart247()" class="bg-emerald-950 border border-emerald-600 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg" title="إعادة تشغيل الروابط تلقائياً">🔁</button>
-              <button id="muteBtn" onclick="togglePlayerMute()" class="bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2 py-1 rounded-lg" title="Audio Mute">🔊</button>
-              <button id="audioCustomBtn" onclick="openPlayerAudioModal()" class="bg-neutral-900 border border-neutral-800 text-purple-300 text-[11px] font-bold px-2 py-1 rounded-lg" title="Audio">🎵</button>
-              <button id="castBtn" onclick="castCurrentToTv()" class="bg-neutral-900 border border-neutral-700 text-blue-400 text-[11px] font-bold px-2 py-1 rounded-lg" title="مشاركة مع التلفاز">📺</button>
-              <button id="prevChBtn" onclick="prevPlayerCh()" class="hidden bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2 py-1 rounded-lg">⏮️</button>
-              <button id="nextChBtn" onclick="nextPlayerCh()" class="hidden bg-neutral-900 border border-neutral-800 text-white text-xs font-bold px-2 py-1 rounded-lg">⏭️</button>
-              <button id="toggleRxBtn" onclick="togglePlayerRx()" class="hidden bg-neutral-900 border border-neutral-700 text-emerald-400 text-[11px] font-bold px-2 py-1 rounded-lg">📋</button>
-              <button id="fitBtn" onclick="toggleVideoFit()" class="bg-neutral-900 border border-neutral-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg" title="Fill/Contain">⤢</button>
-              <button id="expandBtn" onclick="togglePlayerBars()" class="bg-neutral-900 border border-neutral-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg" title="Hide Controls">🎛️</button>
-              <button onclick="togglePlayerFull()" class="bg-neutral-900 border border-neutral-700 text-yellow-300 text-xs font-bold px-2 py-1 rounded-lg">⛶</button>
-            </div>
-          </div>
-        </div>
-        <div id="playerRxPanel" class="hidden w-full md:w-80 bg-black border-t md:border-t-0 md:border-r border-neutral-800 flex flex-col max-h-[38vh] md:max-h-full shrink-0">
-          <div class="p-2 border-b border-neutral-900 shrink-0 bg-black flex items-center gap-1.5"><input id="pChSearch" data-t="srch" type="text" oninput="renderPlayerStrip()" placeholder="بحث..." class="flex-1 bg-neutral-950 border border-neutral-800 text-white rounded-lg px-2.5 py-1.5 text-xs outline-none"><button onclick="togglePlayerRx()" class="bg-neutral-900 text-gray-300 text-xs px-2 py-1 rounded-lg">✕</button></div>
-          <div id="playerChStrip" class="flex-1 overflow-y-auto p-1.5 space-y-1 bg-black"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="audioModal" class="hidden fixed inset-0 bg-black/85 z-[70] flex items-center justify-center p-4"><div class="bg-[#121833] border border-purple-700 rounded-2xl text-white w-full max-w-sm p-4 space-y-3 shadow-2xl"><div class="flex justify-between items-center"><h3 class="font-bold text-sm text-yellow-300">🎵 إعدادات الصوت (Audio)</h3><button onclick="document.getElementById('audioModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div><div class="bg-[#090d1a] border border-blue-900 rounded-xl p-3 space-y-2"><div class="flex justify-between items-center text-xs font-bold"><span>🎚️ مستوى الصوت</span><span id="playerVolTxt" class="text-yellow-300">100%</span></div><input id="playerVolSlider" type="range" min="0" max="1" step="0.05" value="1" oninput="setPlayerVolume(this.value)" class="w-full accent-purple-500"></div><div id="audioModalTracks" class="space-y-1.5 max-h-48 overflow-y-auto"></div></div></div>
-  <div id="tvShareModal" class="hidden fixed inset-0 bg-black/85 z-[70] flex items-center justify-center p-4"><div class="bg-[#121833] border border-blue-600 rounded-2xl text-white w-full max-w-sm p-4 space-y-3 shadow-2xl"><div class="flex justify-between items-center"><h3 class="font-bold text-sm text-yellow-300">📺 مشاركة الشاشة مع التلفاز</h3><button onclick="document.getElementById('tvShareModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div><p id="tvShareTitle" class="text-xs font-bold text-blue-200 truncate text-center"></p><button onclick="triggerBrowserCast()" class="w-full bg-blue-600 text-white text-xs font-bold py-3 rounded-xl">📡 بث مباشر إلى التلفاز (Cast / Smart TV)</button><button onclick="shareTvNative()" class="w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl">📲 مشاركة مع تطبيق التلفاز</button><p id="tvShareStat" class="hidden text-[11px] text-yellow-300 font-bold text-center leading-relaxed"></p></div></div>
-  <div id="langModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"><div class="card-d text-white w-full max-w-md p-4 space-y-3 max-h-[85vh] flex flex-col"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">🌐 Languages / اللغات</h3><button onclick="document.getElementById('langModal').classList.add('hidden')" class="text-xl font-bold text-gray-400">&times;</button></div><div id="langGrid" class="grid grid-cols-3 gap-2 overflow-y-auto flex-1"></div><button onclick="loadGoogleTranslate()" class="w-full bg-blue-600 text-white text-xs font-bold py-2 rounded-xl">🌍 +130 Languages (Google Translate)</button><div id="google_translate_element" class="text-center"></div></div></div>
-  <div id="updateModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4"><div class="card-d text-white w-full max-w-sm p-5 text-center space-y-3 shadow-xl"><div class="text-4xl">🚀</div><h3 class="font-bold text-lg">Update</h3><p id="updateVerText" class="text-xs font-bold text-yellow-300 bg-blue-900 inline-block px-3 py-1 rounded-full"></p><p id="updateMsgText" class="text-xs text-blue-200"></p><button onclick="applyFileUpdate()" class="btn-m">📂 OK</button><button id="updateLaterBtn" onclick="document.getElementById('updateModal').classList.add('hidden')" class="w-full text-xs text-gray-400 font-bold py-2">✕</button></div></div>
-
-  <div id="radioBar" class="hidden fixed bottom-[56px] inset-x-0 bg-[#0b1022] border-t border-purple-700/70 z-40 shadow-xl"><div class="max-w-md md:max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0 flex-1"><div id="radioEq" class="eq-anim hidden h-4 flex items-end gap-0.5 shrink-0"><span></span><span></span><span></span></div><img id="radioBarLogo" referrerpolicy="no-referrer" src="" onerror="this.style.display='none'" class="hidden w-8 h-8 rounded-lg object-cover bg-white shrink-0" alt=""><div class="min-w-0"><p id="radioBarTitle" class="text-xs font-bold text-yellow-300 truncate">Radio</p><p id="radioBarSub" class="text-[10px] text-blue-300 truncate">...</p></div></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="prevRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏮️</button><button id="radioPlayPauseBtn" onclick="toggleRadioPlay()" class="bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">⏸️</button><button onclick="nextRadio()" class="bg-white/10 text-white text-xs px-2 py-1.5 rounded-lg">⏭️</button><button onclick="stopRadio()" class="bg-red-600/90 text-white text-xs px-2 py-1.5 rounded-lg">✕</button></div></div></div>
-  <audio id="radioAudioEl" playsinline></audio>
-
-  <nav class="fixed bottom-0 inset-x-0 bg-[#121833] border-t border-blue-900/70 z-40 shadow-lg">
-    <div class="max-w-md md:max-w-6xl mx-auto grid grid-cols-5 text-center py-2">
-      <button onclick="switchTab('matches')" id="nav-matches" class="text-yellow-300 flex flex-col items-center"><span class="text-base">⚽</span><span data-t="m" class="text-[10px] font-bold truncate max-w-full px-0.5">مباريات</span></button>
-      <button onclick="switchTab('media')" id="nav-media" class="text-gray-400 flex flex-col items-center"><span class="text-base">🎬</span><span data-t="v" class="text-[10px] font-semibold truncate max-w-full px-0.5">أفلام</span></button>
-      <button onclick="switchTab('iptv')" id="nav-iptv" class="text-gray-400 flex flex-col items-center"><span class="text-base">📺</span><span data-t="c" class="text-[10px] font-semibold truncate max-w-full px-0.5">قنوات</span></button>
-      <button onclick="switchTab('radio')" id="nav-radio" class="text-gray-400 flex flex-col items-center"><span class="text-base">📻</span><span data-t="rad" class="text-[10px] font-semibold truncate max-w-full px-0.5">راديو</span></button>
-      <button onclick="switchTab('affiliate')" id="nav-affiliate" class="text-gray-400 flex flex-col items-center"><span class="text-base">🏷️</span><span data-t="a" class="text-[10px] font-semibold truncate max-w-full px-0.5">أفلييت</span></button>
-    </div>
-  </nav>
-
-  <script src="lang.js?v=50"></script><script src="u1.js?v=50"></script><script src="u2.js?v=50"></script><script src="u3.js?v=50"></script>
-  <script>
-  (function(){
-    const fbCfg={apiKey:"AIzaSyBja0Ng4hAkEn6h1vOkmaeLFccxLZ8BciI",authDomain:"ourika-shopping.firebaseapp.com",projectId:"ourika-shopping",storageBucket:"ourika-shopping.firebasestorage.app",messagingSenderId:"97880001234",appId:"1:97880001234:android:2076d4d4a6f49a9bb03b0b"};
-    let custom247=[],shards={0:[],1:[],2:[],3:[],4:[]},active247=null,autoRestartOn=true,fitCover=false;
-    let hls247=null,mts247=null,dash247=null,seq247=0,wdTimer=null,retryTimer=null,pillTimer=null;
-    let extHls=null,extMts=null,extCap={url:'',type:''},extRetries=0,extLastT=-1,extLastP=0,extWd=null,extRt=null;
-    try{custom247=JSON.parse(localStorage.getItem('livetv_custom247_cache')||'[]');}catch(e){}
-
-    const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    const safeU=u=>{u=(u||'').trim();if(!u||/^javascript:/i.test(u))return'#';if(/^(blob:|data:)/i.test(u))return u;return /^(https?|rtmp|rtsp|mms):\/\//i.test(u)?u:'https://'+u;};
-    const parseSrv=raw=>String(raw||'').split('||').map(s=>s.trim()).filter(Boolean).map((it,i)=>{const eq=it.indexOf('=');return(eq>0&&!/^https?:/i.test(it.slice(0,eq)))?{label:it.slice(0,eq).trim(),url:it.slice(eq+1).trim()}:{label:'سيرفر '+(i+1),url:it};});
-    function parseM3uCli(txt){const out=[];let cur=null;for(let raw of String(txt||'').split(/\r?\n/)){const l=raw.trim();if(!l)continue;if(l.startsWith('#EXTINF:')){const dm=l.match(/#EXTINF:\s*(-?\d+)/i);cur={title:l.split(',').slice(1).join(',').trim()||'بث',duration:dm?Math.max(0,parseInt(dm[1],10)||0):0};}else if(/^(https?|rtmp|rtsp|mms):\/\//i.test(l)){out.push({title:cur?cur.title:('رابط '+(out.length+1)),url:l,duration:cur?cur.duration:0});cur=null;}else if(l.includes('|')){const p=l.split('|'),u=p.slice(1).join('|').trim();if(/^(https?|rtmp|rtsp|mms):\/\//i.test(u))out.push({title:p[0].trim()||'بث',url:u,duration:0});}}return out;}
-    async function fetchTxt(u){if(/^https:\/\//i.test(u)){try{const r=await fetch(u);if(r.ok)return await r.text();}catch(e){}}for(const px of['https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u)]){try{const r=await fetch(px);if(r.ok)return await r.text();}catch(e){}}throw 0;}
-    function showPill(t,sticky){const o=document.getElementById('player247Overlay'),x=document.getElementById('player247Text');if(!o||!x)return;x.innerText=t;o.classList.remove('hidden');clearTimeout(pillTimer);if(!sticky)pillTimer=setTimeout(()=>o.classList.add('hidden'),5000);}
-    function updRstBtn(){const b=document.getElementById('autoRestartBtn');if(b)b.className=autoRestartOn?'bg-emerald-950 border border-emerald-600 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg':'bg-neutral-900 border border-neutral-700 text-gray-400 text-[11px] font-bold px-2 py-1 rounded-lg';}
-    window.toggleAutoRestart247=function(){autoRestartOn=!autoRestartOn;updRstBtn();showPill(autoRestartOn?'🔁 إعادة التشغيل التلقائي مفعّلة':'⏸️ تم إيقاف إعادة التشغيل التلقائي',false);};
-
-    const cardHtml=ch=>'<div onclick="openCustom247Channel(\''+esc(ch.id)+'\')" class="cursor-pointer card-d border-red-500/50 hover:border-yellow-400 p-2.5 flex flex-col justify-between gap-2 transition"><div class="flex items-center justify-between gap-1"><span class="bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span> 24/24</span>'+((ch.items||[]).length?'<span class="text-[9px] text-blue-300 font-bold">'+ch.items.length+' بث</span>':'')+'</div><div class="h-16 flex items-center justify-center overflow-hidden bg-[#090d1a] rounded-xl p-1">'+(ch.logo?'<img loading="lazy" src="'+esc(safeU(ch.logo))+'" onerror="this.style.display=\'none\'" class="max-h-14 max-w-full object-contain">':'<span class="text-3xl">📺</span>')+'</div><div class="text-center"><p class="text-xs font-bold text-white truncate">'+esc(ch.name)+'</p><p class="text-[10px] text-purple-300 truncate">'+esc(ch.group||'بث مباشر')+'</p></div></div>';
-    function renderHome247(){const s=document.getElementById('home247Section'),b=document.getElementById('home247Container');if(!s||!b)return;const l=custom247.filter(c=>c.active!==false&&c.featured!==false);s.classList.toggle('hidden',!l.length);if(l.length)b.innerHTML=l.map(cardHtml).join('');}
-    window.renderUser247=function(){const s=document.getElementById('custom247Section'),b=document.getElementById('custom247Container'),c=document.getElementById('custom247Count');if(!s||!b)return;const q=(document.getElementById('iptvUserSearch')?.value||'').toLowerCase(),l=custom247.filter(ch=>ch.active!==false&&((ch.name||'').toLowerCase().includes(q)||(ch.group||'').toLowerCase().includes(q)));s.classList.toggle('hidden',!l.length);if(c)c.innerText=l.length+' قناة';if(l.length)b.innerHTML=l.map(cardHtml).join('');};
-
-    function clear247(){++seq247;clearTimeout(retryTimer);clearInterval(wdTimer);retryTimer=null;wdTimer=null;if(hls247){hls247.destroy();hls247=null;}if(mts247){mts247.destroy();mts247=null;}if(dash247){try{dash247.reset();}catch(e){}dash247=null;}}
-    function clearExt(){clearTimeout(extRt);clearInterval(extWd);extRt=null;extWd=null;if(extHls){try{extHls.destroy();}catch(e){}extHls=null;}if(extMts){try{extMts.destroy();}catch(e){}extMts=null;}}
-
-    function render247Strip(){
-      const st=document.getElementById('playerChStrip');if(!st||!active247)return;
-      const q=(document.getElementById('pChSearch')?.value||'').toLowerCase();
-      st.innerHTML=active247.items.map((it,i)=>({it,i})).filter(x=>(x.it.title||'').toLowerCase().includes(q)).map(({it,i})=>'<button onclick="window.__jump247('+i+')" class="w-full text-right px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 '+(i===active247.idx?'bg-purple-700 text-yellow-300':'bg-neutral-900 text-gray-300 hover:bg-neutral-800')+'"><span class="truncate">'+(i===active247.idx?'▶️ ':'')+'#'+(i+1)+' '+esc(it.title||'بث')+'</span></button>').join('');
-    }
-    window.__jump247=i=>{if(active247){active247.retry=0;play247Idx(i,0);}};
-
-    function attach247(rawUrl,seekSec){
-      const mySeq=++seq247;clearTimeout(retryTimer);clearInterval(wdTimer);
-      if(hls247){hls247.destroy();hls247=null;}if(mts247){mts247.destroy();mts247=null;}if(dash247){try{dash247.reset();}catch(e){}dash247=null;}
-      const url=safeU(rawUrl),box=document.getElementById('playerContainer'),fitCls=fitCover?'video-cover':'video-contain',isAud=/\.(mp3|aac|m4a|wav|ogg|flac)(\?|$)/i.test(url);
-      box.innerHTML=isAud?'<div class="w-full h-full bg-black flex flex-col items-center justify-center p-6 space-y-4"><div class="text-5xl">🎵</div><audio id="vid247" class="w-full max-w-md" src="'+esc(url)+'" controls autoplay playsinline></audio></div>':'<video id="vid247" class="w-full h-full bg-black '+fitCls+'" controls autoplay playsinline></video>';
-      const v=document.getElementById('vid247');let lastT=-1,lastP=Date.now();
-      const sPlay=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const mb=document.getElementById('muteBtn');if(mb)mb.innerText='🔇';v.play().catch(()=>{});});};
-      const onEnd=()=>{if(mySeq!==seq247||!active247)return;if(active247.items.length>1){active247.retry=0;advance247();}else if(autoRestartOn){showPill('🔄 إعادة تشغيل البث تلقائياً...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)attach247(url,0);},1500);}};
-      const onFail=()=>{
-        if(mySeq!==seq247||!active247||!autoRestartOn)return;const maxR=active247.ch.retryCount??2;
-        if(active247.retry<maxR){active247.retry++;showPill('🔄 انقطاع الرابط — إعادة التشغيل التلقائي ('+active247.retry+'/'+maxR+')...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)attach247(url,0);},2000);}
-        else if(active247.items.length>1){active247.retry=0;showPill('⏭️ الانتقال للرابط التالي 24/24...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)advance247();},1200);}
-        else{active247.retry++;showPill('🔄 جاري إعادة الاتصال بالبث...',true);retryTimer=setTimeout(()=>{if(mySeq===seq247)attach247(url,0);},Math.min(8000,3000+active247.retry*500));}
-      };
-      v.addEventListener('ended',onEnd);v.addEventListener('error',onFail);v.addEventListener('playing',()=>{if(mySeq===seq247){lastP=Date.now();if(active247)active247.retry=0;}});
-      if(seekSec>0)v.addEventListener('loadedmetadata',()=>{try{if(isFinite(v.duration)&&seekSec<v.duration-2)v.currentTime=seekSec;}catch(e){}},{once:true});
-      if(isAud)sPlay();
-      else if(/\.(mp4|webm|mov|mkv|m4v|3gp)(\?|$)/i.test(url)||/^(blob:|data:)/i.test(url)){v.src=url;sPlay();}
-      else if(/\.mpd(\?|$)/i.test(url)&&window.dashjs){dash247=dashjs.MediaPlayer().create();dash247.initialize(v,url,true);dash247.on('error',onFail);}
-      else if((/\.(ts|flv)(\?|$)/i.test(url)||/output=(ts|mpegts)/i.test(url))&&window.mpegts&&mpegts.isSupported()){mts247=mpegts.createPlayer({type:/\.flv(\?|$)/i.test(url)?'flv':'mpegts',isLive:true,url});mts247.attachMediaElement(v);mts247.load();sPlay();mts247.on(mpegts.Events.ERROR,onFail);}
-      else if(window.Hls&&Hls.isSupported()){hls247=new Hls();hls247.loadSource(url);hls247.attachMedia(v);hls247.on(Hls.Events.MANIFEST_PARSED,sPlay);hls247.on(Hls.Events.ERROR,(ev,d)=>{if(mySeq===seq247&&d.fatal){if(d.type===Hls.ErrorTypes.MEDIA_ERROR)hls247.recoverMediaError();else onFail();}});}
-      else{v.src=url;sPlay();}
-      const stallMs=(active247.ch.stallSec||14)*1000;
-      wdTimer=setInterval(()=>{if(mySeq!==seq247||!active247||!autoRestartOn)return;if(v.paused&&v.readyState>=3){lastP=Date.now();return;}if(Math.abs(v.currentTime-lastT)>0.25){lastT=v.currentTime;lastP=Date.now();}else if(Date.now()-lastP>stallMs)onFail();},2000);
-    }
-    function play247Idx(idx,seekSec){
-      if(!active247||!active247.items.length)return;
-      const items=active247.items;active247.idx=((idx%items.length)+items.length)%items.length;const it=items[active247.idx];
-      if(/\.m3u(\?|$)/i.test(it.url)&&!/\.m3u8(\?|$)/i.test(it.url)){fetchTxt(it.url).then(t=>{const p=parseM3uCli(t);if(p.length&&active247){active247.items.splice(active247.idx,1,...p);render247Strip();play247Idx(active247.idx,0);}}).catch(advance247);return;}
-      const srvs=parseSrv(it.url);active247.servers=srvs;const sel=document.getElementById('serverSelect');
-      if(sel){if(srvs.length>1){sel.innerHTML=srvs.map((s,i)=>'<option value="'+i+'">'+esc(s.label)+'</option>').join('');sel.classList.remove('hidden');}else sel.classList.add('hidden');}
-      showPill('🔴 24/24 • '+(it.title||'بث')+' ('+(active247.idx+1)+'/'+items.length+')',false);
-      render247Strip();attach247(srvs.length?srvs[0].url:it.url,seekSec||0);
-    }
-    function advance247(){if(active247&&active247.items.length)play247Idx(active247.ch.mode==='shuffle'&&active247.items.length>1?Math.floor(Math.random()*active247.items.length):(active247.idx+1),0);}
-
-    window.openCustom247Channel=async function(id){
-      const ch=custom247.find(x=>x.id===id);if(!ch)return;
-      if(typeof window.__origClosePlayer==='function')window.__origClosePlayer();
-      clear247();clearExt();autoRestartOn=ch.autoRestart!==false;updRstBtn();
-      document.getElementById('playerChName').innerText=ch.name||'LIVE TV 24/24';
-      document.getElementById('playerModal').classList.remove('hidden');
-      let items=Array.isArray(ch.items)?[...ch.items]:[];
-      if(ch.sourceM3uUrl&&(!items.length||ch.autoRefreshM3u)){showPill('⏳ جاري تحديث قائمة البث 24/24...',true);try{const f=parseM3uCli(await fetchTxt(ch.sourceM3uUrl));if(f.length)items=f;}catch(e){}}
-      if(!items.length){showPill('⚠️ لا توجد روابط متاحة',true);return;}
-      let startIdx=0,seekOffset=0;
-      if(ch.mode==='shuffle'&&items.length>1)startIdx=Math.floor(Math.random()*items.length);
-      else if(ch.mode==='synced'){const tot=items.reduce((a,b)=>a+(b.duration>0?b.duration:0),0);if(tot>0){let rem=(Math.floor(Date.now()/1000)-(ch.startEpoch||0))%tot;if(rem<0)rem+=tot;for(let i=0;i<items.length;i++){const d=items[i].duration>0?items[i].duration:0;if(d>0&&rem<d){startIdx=i;seekOffset=rem;break;}rem-=d;}}}
-      active247={ch,items,idx:startIdx,retry:0,servers:[]};const m=items.length>1;
-      document.getElementById('prevChBtn')?.classList.toggle('hidden',!m);
-      document.getElementById('nextChBtn')?.classList.toggle('hidden',!m);
-      document.getElementById('toggleRxBtn')?.classList.toggle('hidden',!m);
-      play247Idx(startIdx,seekOffset);
-    };
-
-    function restartExtStream(){
-      const modal=document.getElementById('playerModal');if(!modal||modal.classList.contains('hidden')||active247||!autoRestartOn||!extCap.url)return;
-      const box=document.getElementById('playerContainer');if(!box)return;
-      extRetries++;showPill('🔄 انقطع الرابط — إعادة التشغيل التلقائي ('+extRetries+')...',true);clearExt();
-      const url=safeU(extCap.url),fitCls=fitCover?'video-cover':'video-contain';
-      box.innerHTML='<video id="extAutoVid" class="w-full h-full bg-black '+fitCls+'" controls autoplay playsinline></video>';
-      const v=document.getElementById('extAutoVid'),tryP=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const mb=document.getElementById('muteBtn');if(mb)mb.innerText='🔇';v.play().catch(()=>{});});};
-      if((extCap.type==='mpegts'||/\.(ts|flv)(\?|$)/i.test(url))&&window.mpegts&&mpegts.isSupported()){extMts=mpegts.createPlayer({type:/\.flv(\?|$)/i.test(url)?'flv':'mpegts',isLive:true,url});extMts.attachMediaElement(v);extMts.load();tryP();}
-      else if((extCap.type==='hls'||/\.m3u8(\?|$)/i.test(url))&&window.Hls&&Hls.isSupported()){extHls=new Hls();extHls.loadSource(url);extHls.attachMedia(v);extHls.on(Hls.Events.MANIFEST_PARSED,tryP);}
-      else{v.src=url;tryP();}
-    }
-    function hookEngines(){
-      if(window.Hls&&!Hls.prototype.__wd){Hls.prototype.__wd=1;const o=Hls.prototype.loadSource;Hls.prototype.loadSource=function(u){extHls=this;if(u&&!active247){extCap={url:u,type:'hls'};extRetries=0;extLastP=Date.now();extLastT=-1;}return o.apply(this,arguments);};}
-      if(window.mpegts&&!mpegts.__wd){mpegts.__wd=1;const o=mpegts.createPlayer;mpegts.createPlayer=function(m){const pl=o.apply(this,arguments);extMts=pl;if(m&&m.url&&!active247){extCap={url:m.url,type:'mpegts'};extRetries=0;extLastP=Date.now();extLastT=-1;}return pl;};}
-      const pBox=document.getElementById('playerContainer');
-      if(pBox&&!pBox.__wdObs){
-        pBox.__wdObs=1;
-        const bindV=v=>{
-          if(!v||v.__wdB||v.id==='vid247')return;v.__wdB=1;extLastT=-1;extLastP=Date.now();
-          if(v.src&&!/^(blob:|data:)/i.test(v.src)&&!active247)extCap={url:v.src,type:'video'};
-          v.addEventListener('playing',()=>{extLastP=Date.now();extRetries=0;});
-          v.addEventListener('error',()=>{if(!active247&&autoRestartOn){clearTimeout(extRt);extRt=setTimeout(restartExtStream,2200);}});
-          v.addEventListener('ended',()=>{if(!active247&&autoRestartOn&&(!isFinite(v.duration)||v.duration<60)){clearTimeout(extRt);extRt=setTimeout(restartExtStream,1800);}});
-        };
-        new MutationObserver(()=>{const v=pBox.querySelector('video');if(v)bindV(v);}).observe(pBox,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
-      }
-      if(!extWd){extWd=setInterval(()=>{const m=document.getElementById('playerModal');if(!m||m.classList.contains('hidden')||active247||!autoRestartOn||!extCap.url)return;const v=document.querySelector('#playerContainer video');if(!v){return;}if(v.paused&&v.readyState>=3){extLastP=Date.now();return;}if(Math.abs(v.currentTime-extLastT)>0.25){extLastT=v.currentTime;extLastP=Date.now();}else if(Date.now()-extLastP>15000){extLastP=Date.now();restartExtStream();}},2500);}
-    }
-
-    function wrapPlayerActions(){
-      if(!window.__origClosePlayer){
-        window.__origClosePlayer=typeof window.closePlayer==='function'?window.closePlayer:function(){document.getElementById('playerContainer').innerHTML='';document.getElementById('playerModal').classList.add('hidden');};
-        window.closePlayer=function(){clear247();clearExt();active247=null;extCap={url:'',type:''};document.getElementById('player247Overlay')?.classList.add('hidden');document.getElementById('playerRxPanel')?.classList.add('hidden');window.__origClosePlayer();};
-      }
-      if(!window.__origPrev){window.__origPrev=window.prevPlayerCh||function(){};window.prevPlayerCh=function(){if(active247){active247.retry=0;play247Idx(active247.idx-1,0);}else window.__origPrev();};}
-      if(!window.__origNext){window.__origNext=window.nextPlayerCh||function(){};window.nextPlayerCh=function(){if(active247){active247.retry=0;advance247();}else window.__origNext();};}
-      if(!window.__origRx){window.__origRx=window.togglePlayerRx||function(){};window.togglePlayerRx=function(){if(active247)document.getElementById('playerRxPanel').classList.toggle('hidden');else window.__origRx();};}
-      if(!window.__origSrv){window.__origSrv=window.changePlayerServer||function(){};window.changePlayerServer=function(i){if(active247&&active247.servers){const s=active247.servers[parseInt(i,10)];if(s)attach247(s.url,0);}else window.__origSrv(i);};}
-      if(!window.__origFit){window.__origFit=window.toggleVideoFit||function(){};window.toggleVideoFit=function(){if(active247){fitCover=!fitCover;const v=document.querySelector('#playerContainer video');if(v){v.classList.toggle('video-cover',fitCover);v.classList.toggle('video-contain',!fitCover);}document.getElementById('fitBtn').innerText=fitCover?'⤡':'⤢';}else window.__origFit();};}
-    }
-
-    function init247Sync(){
-      renderHome247();window.renderUser247();hookEngines();wrapPlayerActions();
-      if(!window.firebase)return;if(!firebase.apps.length)firebase.initializeApp(fbCfg);
-      const db=firebase.firestore();
-      ['custom_tv_channels','custom_tv_channels_1','custom_tv_channels_2','custom_tv_channels_3','custom_tv_channels_4'].forEach((dn,idx)=>{
-        db.collection('settings').doc(dn).onSnapshot(snap=>{
-          shards[idx]=(snap.exists&&Array.isArray(snap.data().channels))?snap.data().channels:[];
-          custom247=[].concat(shards[0],shards[1],shards[2],shards[3],shards[4]);
-          try{localStorage.setItem('livetv_custom247_cache',JSON.stringify(custom247));}catch(e){}
-          renderHome247();window.renderUser247();
-        },()=>{});
-      });
-    }
-    window.addEventListener('online',()=>{const m=document.getElementById('playerModal');if(m&&!m.classList.contains('hidden')&&autoRestartOn){if(active247)play247Idx(active247.idx,0);else if(extCap.url)restartExtStream();}});
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init247Sync);else init247Sync();
-    window.addEventListener('load',()=>{hookEngines();wrapPlayerActions();});
-  })();
+    Object.assign(window,{loginAdmin,toggleLoginPass,diagnoseConnection,resetAdminPassword,changeLoggedAdminPass,playAdminLocalFile,adminPlayOrImportUrl,adminQuickXtream,handleImageFile,handleUpdateFile,logoutAdmin,switchAdminTab,pasteIptv20Bulk,clearIptv20Slots,syncEditSlotsToUrl,syncEditUrlToSlots,openMulti20Modal,closeMulti20Modal,pasteMulti20Bulk,clearMulti20Modal,applyMulti20Modal,publishMatch,publishMedia,publishRadio,importAdminRadioPreset,playAdminRadio,stopAdminRadio,publishAffiliate,saveAppSettings,openEditDoc,closeEditDoc,saveEditDoc,selectAllIptvPresets,importSelectedPresets,startAdminChannelCheck,stopAdminChannelCheck,buildXtreamToSlot1,fetchXtreamApiAll,fetchSingleM3u,fetchAllM3uUrls,addMoreWorldSlots,publishWorldIptv,addSingleIptv,handleIptvFile,importM3uText,clearImportedM3u,setAdminIptvGroup,resetAdminIptvLimit,moreAdminIptv,renderIptvList,openEditIptv,closeEditIptv,saveIptvEdit,deleteIptvChannel,playIptv,updateCtvItem,moveCtvItem,removeCtvItem,clearCtvDraftItems,previewSingleCtvItem,addSingleCtvItem,importCtvBulkText,importCtvM3uFile,fetchCtvM3uFromUrl,checkCtvDraftLinks,toggleCtvPicker,renderCtvPickerList,addPickedToCtv,resetCtvForm,saveCustom247Channel,editCustom247Channel,toggleCustom247Active,duplicateCustom247Channel,deleteCustom247Channel,renderMyCustomChannels,playCustom247Preview,nextAdmin247,prevAdmin247,jumpAdmin247,toggleAdminAutoRestart,castAdminToTv,changeAdminServer,toggleAdminFit,toggleAdminFull,closeIptvPlayer,deleteDocItem});
   </script>
 </body>
 </html>
