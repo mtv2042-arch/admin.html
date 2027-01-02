@@ -26,7 +26,7 @@ function handleDeadStream(failedUrl) {
   if (!ch) return;
   if (typeof window.markUserChannelDead === 'function') window.markUserChannelDead(ch.url);
   const nameEl = document.getElementById('playerChName');
-  if (nameEl) nameEl.innerText = '❌ معطلة: ' + (ch.name || '') + ' (تمت إزالتها)';
+  if (nameEl) nameEl.innerText = '❌ معطلة: ' + (ch.name || '');
   if (autoSkipStreak < 4 && renderedUserIptv.length > 0) {
     autoSkipStreak++;
     setTimeout(() => {
@@ -79,19 +79,15 @@ function toggleSubtitles() {
 }
 
 function togglePlayerMute() {
-  const v = document.querySelector('#playerContainer video, #playerContainer audio');
-  const btn = document.getElementById('muteBtn');
+  const v = document.querySelector('#playerContainer video, #playerContainer audio'), btn = document.getElementById('muteBtn');
   if (extAudio) { extAudio.muted = !extAudio.muted; if (btn) btn.innerText = extAudio.muted ? '🔇' : '🔊'; return; }
   if (v) { v.muted = !v.muted; if (btn) btn.innerText = v.muted ? '🔇' : '🔊'; }
 }
 
 function setPlayerVolume(val) {
-  const vol = Math.max(0, Math.min(1, parseFloat(val)));
-  const v = document.querySelector('#playerContainer video, #playerContainer audio');
-  const txt = document.getElementById('playerVolTxt'), btn = document.getElementById('muteBtn');
+  const vol = Math.max(0, Math.min(1, parseFloat(val))), v = document.querySelector('#playerContainer video, #playerContainer audio'), txt = document.getElementById('playerVolTxt'), btn = document.getElementById('muteBtn');
   if (txt) txt.innerText = Math.round(vol * 100) + '%';
-  if (extAudio) { extAudio.volume = vol; extAudio.muted = vol === 0; }
-  else if (v) { v.volume = vol; v.muted = vol === 0; }
+  if (extAudio) { extAudio.volume = vol; extAudio.muted = vol === 0; } else if (v) { v.volume = vol; v.muted = vol === 0; }
   if (btn) btn.innerText = vol === 0 ? '🔇' : '🔊';
 }
 
@@ -100,9 +96,7 @@ function applyVideoFitClass() {
   if (v) { v.classList.toggle('video-cover', videoFillCover); v.classList.toggle('video-contain', !videoFillCover); }
   const fb = document.getElementById('fitBtn'); if (fb) fb.innerText = videoFillCover ? '⤡' : '⤢';
 }
-
 function toggleVideoFit() { videoFillCover = !videoFillCover; applyVideoFitClass(); }
-
 function togglePlayerBars() {
   playerBarsHidden = !playerBarsHidden;
   const btm = document.getElementById('playerBottomBar'), showBtn = document.getElementById('showBarsBtn');
@@ -126,8 +120,7 @@ function attachVideo(box, rawUrl, isStream, subUrl, seekSec) {
   else if (gd) box.innerHTML = '<iframe class="w-full h-full bg-black" src="https://drive.google.com/file/d/' + gd[1] + '/preview" frameborder="0" allowfullscreen></iframe>';
   else if (/\.(mp3|aac|m4a|wav|ogg|flac|opus)(\?|$)/i.test(url)) {
     box.innerHTML = '<div class="w-full h-full bg-black flex flex-col items-center justify-center p-6 space-y-5 text-center"><div class="w-24 h-24 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-5xl">🎵</div><p class="text-sm font-bold text-yellow-300 max-w-sm truncate">' + escapeHtml(curMediaTitle) + '</p><audio class="w-full max-w-md" src="' + escapeHtml(url) + '" controls autoplay playsinline></audio></div>';
-    const a = box.querySelector('audio');
-    if (a) { a.onplaying = () => { autoSkipStreak = 0; }; a.onerror = () => handleDeadStream(url); }
+    const a = box.querySelector('audio'); if (a) { a.onplaying = () => { autoSkipStreak = 0; }; a.onerror = () => handleDeadStream(url); }
   } else if (/\.mpd(\?|$)/i.test(url) && window.dashjs) {
     box.innerHTML = '<video id="vDash" class="w-full h-full bg-black ' + fitCls + '" controls autoplay playsinline crossorigin="anonymous"></video>';
     const v = box.firstChild; v.onplaying = () => { autoSkipStreak = 0; }; v.onerror = () => handleDeadStream(url);
@@ -135,14 +128,7 @@ function attachVideo(box, rawUrl, isStream, subUrl, seekSec) {
     if (dashjs.MediaPlayer.events && dashjs.MediaPlayer.events.ERROR) dashInst.on(dashjs.MediaPlayer.events.ERROR, () => handleDeadStream(url));
     if (dashjs.MediaPlayer.events && dashjs.MediaPlayer.events.STREAM_INITIALIZED) {
       dashInst.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => {
-        try {
-          const tracks = dashInst.getTracksFor('audio') || [];
-          const aSel = document.getElementById('audioSelect');
-          if (aSel && tracks.length > 1) {
-            aSel.innerHTML = tracks.map((t, i) => '<option value="dash:' + i + '">🔊 ' + escapeHtml(t.lang || ('صوت ' + (i + 1))) + '</option>').join('');
-            aSel.classList.remove('hidden');
-          }
-        } catch(e) {}
+        try { const tracks = dashInst.getTracksFor('audio') || [], aSel = document.getElementById('audioSelect'); if (aSel && tracks.length > 1) { aSel.innerHTML = tracks.map((t, i) => '<option value="dash:' + i + '">🔊 ' + escapeHtml(t.lang || ('صوت ' + (i + 1))) + '</option>').join(''); aSel.classList.remove('hidden'); } } catch(e) {}
       });
     }
     attachSubtitles(v, curSubUrl);
@@ -190,24 +176,16 @@ function parseAudioList(raw) {
 function changeAudioTrack(val) {
   const v = document.querySelector('#playerContainer video');
   if (val.startsWith('hls:') && hlsInst) { hlsInst.audioTrack = parseInt(val.slice(4), 10); return; }
-  if (val.startsWith('dash:') && dashInst) { try { const tracks = dashInst.getTracksFor('audio') || []; const tk = tracks[parseInt(val.slice(5), 10)]; if (tk) dashInst.setCurrentTrack(tk); } catch(e) {} return; }
+  if (val.startsWith('dash:') && dashInst) { try { const tracks = dashInst.getTracksFor('audio') || [], tk = tracks[parseInt(val.slice(5), 10)]; if (tk) dashInst.setCurrentTrack(tk); } catch(e) {} return; }
   if (extAudioHls) { extAudioHls.destroy(); extAudioHls = null; }
   if (extAudio) { extAudio.pause(); extAudio.src = ''; extAudio = null; }
   if (val === '__main__') { if (v) v.muted = false; attachVideo(document.getElementById('playerContainer'), curRawUrl, curIsStream, curSubUrl, v ? v.currentTime : 0); return; }
   const cleanA = safeUrl(val);
   if (v && (/\.(mp3|m4a|aac|ogg|wav|flac|opus)(\?|$)/i.test(cleanA) || /^(blob:|data:)/i.test(cleanA) || /\.m3u8(\?|$)/i.test(cleanA))) {
-    v.muted = true;
-    extAudio = new Audio();
-    if (/\.m3u8(\?|$)/i.test(cleanA) && window.Hls && Hls.isSupported()) {
-      extAudioHls = new Hls(); extAudioHls.loadSource(cleanA); extAudioHls.attachMedia(extAudio);
-      extAudioHls.on(Hls.Events.MANIFEST_PARSED, () => extAudio.play().catch(() => {}));
-    } else {
-      extAudio.src = cleanA;
-      try { if (!curIsStream && v.currentTime) extAudio.currentTime = v.currentTime; } catch(e) {}
-      extAudio.play().catch(() => {});
-    }
-    v.onpause = () => extAudio && extAudio.pause();
-    v.onplay = () => extAudio && extAudio.play().catch(() => {});
+    v.muted = true; extAudio = new Audio();
+    if (/\.m3u8(\?|$)/i.test(cleanA) && window.Hls && Hls.isSupported()) { extAudioHls = new Hls(); extAudioHls.loadSource(cleanA); extAudioHls.attachMedia(extAudio); extAudioHls.on(Hls.Events.MANIFEST_PARSED, () => extAudio.play().catch(() => {})); }
+    else { extAudio.src = cleanA; try { if (!curIsStream && v.currentTime) extAudio.currentTime = v.currentTime; } catch(e) {} extAudio.play().catch(() => {}); }
+    v.onpause = () => extAudio && extAudio.pause(); v.onplay = () => extAudio && extAudio.play().catch(() => {});
     v.onseeked = () => { try { if (extAudio && !curIsStream) extAudio.currentTime = v.currentTime; } catch(e) {} };
     const mb = document.getElementById('muteBtn'); if (mb) mb.innerText = '🔊';
   } else { attachVideo(document.getElementById('playerContainer'), val, curIsStream, curSubUrl, v ? v.currentTime : 0); }
@@ -221,33 +199,19 @@ function restoreMainAudio() {
 }
 
 function openPlayerAudioModal() {
-  const box = document.getElementById('audioModalTracks');
-  const sl = document.getElementById('playerVolSlider'), vt = document.getElementById('playerVolTxt');
+  const box = document.getElementById('audioModalTracks'), sl = document.getElementById('playerVolSlider'), vt = document.getElementById('playerVolTxt');
   const activeMedia = extAudio || document.querySelector('#playerContainer video, #playerContainer audio');
-  if (activeMedia && sl && vt) {
-    const curV = activeMedia.muted ? 0 : activeMedia.volume;
-    sl.value = String(curV); vt.innerText = Math.round(curV * 100) + '%';
-  }
+  if (activeMedia && sl && vt) { const curV = activeMedia.muted ? 0 : activeMedia.volume; sl.value = String(curV); vt.innerText = Math.round(curV * 100) + '%'; }
   if (box) {
     let html = '<button onclick="restoreMainAudio();document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-emerald-700 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300">🔊 الصوت الرئيسي</button>';
-    if (hlsInst && hlsInst.audioTracks && hlsInst.audioTracks.length) {
-      html += hlsInst.audioTracks.map((t, i) => '<button onclick="changeAudioTrack(\'hls:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2.5 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.name || t.lang || ('صوت ' + (i + 1))) + '</button>').join('');
-    }
-    if (dashInst && dashInst.getTracksFor) {
-      try {
-        const dTracks = dashInst.getTracksFor('audio') || [];
-        if (dTracks.length > 1) html += dTracks.map((t, i) => '<button onclick="changeAudioTrack(\'dash:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2.5 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.lang || ('صوت ' + (i + 1))) + '</button>').join('');
-      } catch(e) {}
-    }
-    if (curAudiosList.length) {
-      html += curAudiosList.map(a => '<button onclick="changeAudioTrack(\'' + escapeHtml(a.url) + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-purple-700 px-3 py-2.5 rounded-xl text-xs font-bold">🎵 ' + escapeHtml(a.label) + '</button>').join('');
-    }
+    if (hlsInst && hlsInst.audioTracks && hlsInst.audioTracks.length) html += hlsInst.audioTracks.map((t, i) => '<button onclick="changeAudioTrack(\'hls:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2.5 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.name || t.lang || ('صوت ' + (i + 1))) + '</button>').join('');
+    if (dashInst && dashInst.getTracksFor) { try { const dTracks = dashInst.getTracksFor('audio') || []; if (dTracks.length > 1) html += dTracks.map((t, i) => '<button onclick="changeAudioTrack(\'dash:' + i + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-blue-800 px-3 py-2.5 rounded-xl text-xs font-bold">🔊 ' + escapeHtml(t.lang || ('صوت ' + (i + 1))) + '</button>').join(''); } catch(e) {} }
+    if (curAudiosList.length) html += curAudiosList.map(a => '<button onclick="changeAudioTrack(\'' + escapeHtml(a.url) + '\');document.getElementById(\'audioModal\').classList.add(\'hidden\')" class="w-full text-right bg-[#090d1a] border border-purple-700 px-3 py-2.5 rounded-xl text-xs font-bold">🎵 ' + escapeHtml(a.label) + '</button>').join('');
     box.innerHTML = html;
   }
   document.getElementById('audioModal').classList.remove('hidden');
 }
 
-// ==================== مشاركة شاشة المباريات مع التلفاز (بدون كشف الروابط) ====================
 function openTvShareModal(rawUrl, title, matchId) {
   _curTvStreamUrl = safeUrl(parseServerUrls(rawUrl)[0] ? parseServerUrls(rawUrl)[0].url : rawUrl);
   const base = location.origin + location.pathname;
@@ -258,47 +222,23 @@ function openTvShareModal(rawUrl, title, matchId) {
 }
 
 async function triggerBrowserCast() {
-  const st = document.getElementById('tvShareStat');
-  const v = document.querySelector('#playerContainer video');
-  if (v && v.remote && typeof v.remote.prompt === 'function') {
-    try { await v.remote.prompt(); return; } catch(e) {}
-  }
-  if (window.PresentationRequest && _curTvPageUrl) {
-    try { const req = new PresentationRequest([_curTvPageUrl]); await req.start(); return; } catch(e) {}
-  }
-  if (st) {
-    st.classList.remove('hidden');
-    st.innerText = '💡 تأكد أن الهاتف والتلفاز على نفس شبكة Wi-Fi، أو فعّل «بث الشاشة / Smart View» من أعلى هاتفك، أو اضغط «مشاركة مع تطبيق التلفاز».';
-  }
+  const st = document.getElementById('tvShareStat'), v = document.querySelector('#playerContainer video');
+  if (v && v.remote && typeof v.remote.prompt === 'function') { try { await v.remote.prompt(); return; } catch(e) {} }
+  if (window.PresentationRequest && _curTvPageUrl) { try { const req = new PresentationRequest([_curTvPageUrl]); await req.start(); return; } catch(e) {} }
+  if (st) { st.classList.remove('hidden'); st.innerText = '💡 تأكد أن الهاتف والتلفاز على نفس شبكة Wi-Fi، أو فعّل «بث الشاشة / Smart View» من شريط الهاتف.'; }
 }
 
 async function shareTvNative() {
-  const title = document.getElementById('tvShareTitle').innerText || 'LIVE TV';
-  const st = document.getElementById('tvShareStat');
-  if (navigator.share) {
-    try { await navigator.share({ title: title, text: '📺 ' + title + ' — LIVE TV', url: _curTvPageUrl }); return; } catch(e) {}
-  }
+  const title = document.getElementById('tvShareTitle').innerText || 'LIVE TV', st = document.getElementById('tvShareStat');
+  if (navigator.share) { try { await navigator.share({ title: title, text: '📺 ' + title + ' — LIVE TV', url: _curTvPageUrl }); return; } catch(e) {} }
   if (st) { st.classList.remove('hidden'); st.innerText = '💡 استخدم ميزة «بث الشاشة / Cast» من إعدادات هاتفك لمشاركة الشاشة مع التلفاز.'; }
 }
 
 function castCurrentToTv() { openTvShareModal(curRawUrl, curMediaTitle, curMatchId); }
-function castLiveToTv() {
-  if (!appSettings || !appSettings.liveUrl) return;
-  if (document.getElementById('playerModal').classList.contains('hidden')) openLivePlayer();
-  openTvShareModal(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', '');
-}
-function castMatchToTv(id) {
-  const m = matchesList.find(x => x.id === id); if (!m) return;
-  if (m.link && document.getElementById('playerModal').classList.contains('hidden')) openMatchPlayer(id);
-  openTvShareModal(m.link || '', m.team1 + ' - ' + m.team2, m.id);
-}
+function castLiveToTv() { if (!appSettings || !appSettings.liveUrl) return; if (document.getElementById('playerModal').classList.contains('hidden')) openLivePlayer(); openTvShareModal(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', ''); }
+function castMatchToTv(id) { const m = matchesList.find(x => x.id === id); if (!m) return; if (m.link && document.getElementById('playerModal').classList.contains('hidden')) openMatchPlayer(id); openTvShareModal(m.link || '', m.team1 + ' - ' + m.team2, m.id); }
 
-function changePlayerServer(idx) {
-  idx = parseInt(idx, 10); if (!curServerList[idx]) return;
-  curServerIdx = idx; const sSel = document.getElementById('serverSelect'); if (sSel) sSel.value = String(idx);
-  attachVideo(document.getElementById('playerContainer'), curServerList[idx].url, curIsStream, curSubUrl, 0);
-}
-
+function changePlayerServer(idx) { idx = parseInt(idx, 10); if (!curServerList[idx]) return; curServerIdx = idx; const sSel = document.getElementById('serverSelect'); if (sSel) sSel.value = String(idx); attachVideo(document.getElementById('playerContainer'), curServerList[idx].url, curIsStream, curSubUrl, 0); }
 function triggerPlayerAd() { if (appSettings && appSettings.adsEnabled && window.AndroidAds && window.LIVETV_ADMOB) { try { if (window.AndroidAds.showInterstitial && window.LIVETV_ADMOB.interstitialId) window.AndroidAds.showInterstitial(window.LIVETV_ADMOB.interstitialId); } catch(e) {} } }
 function openLivePlayer() { if (appSettings && appSettings.liveUrl) { curMatchId = ''; openPlayer(appSettings.liveUrl, appSettings.liveTitle || 'البث المباشر', false, -1); } }
 function openMediaIdx(idx) { const m = renderedMedia[idx]; if (m) { curMatchId = ''; openPlayer(m.link, m.title, !!m.fromIptv, -1, m.audioTracks, m.subUrl); } }
@@ -316,7 +256,9 @@ function openPlayer(rawUrl, title, isStream, iptvIdx, audioRaw, subUrl) {
   document.getElementById('prevChBtn').classList.toggle('hidden', !isCh);
   document.getElementById('nextChBtn').classList.toggle('hidden', !isCh);
   document.getElementById('toggleRxBtn').classList.toggle('hidden', !isCh);
-  rxOpen = false; syncRxLayout(false); playerBarsHidden = false;
+  /* إظهار قائمة القنوات مباشرة عند دخول مشغل القنوات */
+  rxOpen = isCh; syncRxLayout(isCh);
+  playerBarsHidden = false;
   document.getElementById('playerBottomBar').classList.remove('hidden');
   document.getElementById('showBarsBtn').classList.add('hidden');
 
@@ -339,6 +281,7 @@ function openPlayer(rawUrl, title, isStream, iptvIdx, audioRaw, subUrl) {
 
   attachVideo(document.getElementById('playerContainer'), curServerList.length ? curServerList[0].url : rawUrl, isStream, subUrl, 0);
   document.getElementById('playerModal').classList.remove('hidden');
+  if (isCh) { const actRow = document.querySelector('#playerChStrip [data-act="1"]'); if (actRow) setTimeout(() => actRow.scrollIntoView({ block: 'nearest' }), 120); }
 }
 
 function renderPlayerStrip() {
@@ -346,8 +289,10 @@ function renderPlayerStrip() {
   document.getElementById('playerChStrip').innerHTML = renderedUserIptv.slice(0, 400).map((ch, i) => {
     const num = String(i + 1).padStart(3, '0'); if (q && !(ch.name || '').toLowerCase().includes(q) && !num.includes(q)) return '';
     const act = i === activeIptvIdx, rowCls = act ? 'bg-neutral-800 border-r-4 border-yellow-400 text-yellow-300' : 'bg-neutral-950 text-white border-r-4 border-transparent';
-    const img = ch.logo ? '<img src="' + escapeHtml(ch.logo) + '" onerror="this.style.display=\'none\'" class="max-h-5 max-w-full object-contain">' : '<span class="text-[10px]">📺</span>';
-    return '<div onclick="switchPlayerCh(' + i + ')" class="cursor-pointer ' + rowCls + ' rounded-lg px-2 py-1.5 flex items-center gap-2"><span class="text-[10px] font-mono text-gray-400">' + num + '</span><div class="w-7 h-5 bg-white rounded flex items-center justify-center shrink-0 p-0.5 overflow-hidden">' + img + '</div><span class="text-xs font-bold truncate flex-1">' + escapeHtml(ch.name) + '</span><span class="text-[9px] bg-black text-gray-400 px-1 rounded">HD</span></div>';
+    const img = ch.logo
+      ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(ch.logo)) + '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline\';" class="max-h-5 max-w-full object-contain"><span style="display:none" class="text-[10px]">📺</span>'
+      : '<span class="text-[10px]">📺</span>';
+    return '<div data-act="' + (act ? '1' : '0') + '" onclick="switchPlayerCh(' + i + ')" class="cursor-pointer ' + rowCls + ' rounded-lg px-2 py-1.5 flex items-center gap-2"><span class="text-[10px] font-mono text-gray-400">' + num + '</span><div class="w-7 h-5 bg-neutral-900 border border-neutral-700 rounded flex items-center justify-center shrink-0 p-0.5 overflow-hidden">' + img + '</div><span class="text-xs font-bold truncate flex-1">' + escapeHtml(ch.name) + '</span><span class="text-[9px] bg-black text-gray-400 px-1 rounded">HD</span></div>';
   }).join('');
 }
 
@@ -357,27 +302,14 @@ function switchPlayerCh(idx, isAutoSkip) {
   document.getElementById('playerChName').innerText = 'CH ' + String(idx + 1).padStart(3, '0') + ' • ' + ch.name;
   curServerList = parseServerUrls(ch.url); curServerIdx = 0;
   const sSel = document.getElementById('serverSelect');
-  if (sSel) {
-    if (curServerList.length > 1) { sSel.innerHTML = curServerList.map((s, i) => '<option value="' + i + '">📡 ' + escapeHtml(s.label) + '</option>').join(''); sSel.classList.remove('hidden'); }
-    else { sSel.innerHTML = ''; sSel.classList.add('hidden'); }
-  }
+  if (sSel) { if (curServerList.length > 1) { sSel.innerHTML = curServerList.map((s, i) => '<option value="' + i + '">📡 ' + escapeHtml(s.label) + '</option>').join(''); sSel.classList.remove('hidden'); } else { sSel.innerHTML = ''; sSel.classList.add('hidden'); } }
   renderPlayerStrip();
+  const actRow = document.querySelector('#playerChStrip [data-act="1"]'); if (actRow) actRow.scrollIntoView({ block: 'nearest' });
   attachVideo(document.getElementById('playerContainer'), curServerList.length ? curServerList[0].url : ch.url, true, '', 0);
 }
 function prevPlayerCh() { if (renderedUserIptv.length) switchPlayerCh((activeIptvIdx - 1 + renderedUserIptv.length) % renderedUserIptv.length); }
 function nextPlayerCh() { if (renderedUserIptv.length) switchPlayerCh((activeIptvIdx + 1) % renderedUserIptv.length); }
 function toggleExpandPlayer() { togglePlayerBars(); }
-function togglePlayerFull() {
-  const box = document.getElementById('playerModalBox');
-  if (!document.fullscreenElement) { if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }
-  else document.exitFullscreen().catch(() => {});
-}
-function closePlayer() {
-  stopStream();
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  document.getElementById('playerContainer').innerHTML = '';
-  document.getElementById('playerModal').classList.add('hidden');
-}
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closePlayer(); document.getElementById('audioModal').classList.add('hidden'); document.getElementById('tvShareModal').classList.add('hidden'); document.getElementById('updateModal').classList.add('hidden'); document.getElementById('langModal').classList.add('hidden'); }
-});
+function togglePlayerFull() { const box = document.getElementById('playerModalBox'); if (!document.fullscreenElement) { if (box.requestFullscreen) box.requestFullscreen(); else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } else document.exitFullscreen().catch(() => {}); }
+function closePlayer() { stopStream(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.getElementById('playerContainer').innerHTML = ''; document.getElementById('playerModal').classList.add('hidden'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePlayer(); document.getElementById('audioModal').classList.add('hidden'); document.getElementById('tvShareModal').classList.add('hidden'); document.getElementById('updateModal').classList.add('hidden'); document.getElementById('langModal').classList.add('hidden'); } });
