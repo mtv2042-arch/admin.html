@@ -23,12 +23,12 @@ const IPTV_PRESETS = [
   { id: 'doc', name: '📚 وثائقية', url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u' },
   { id: 'music', name: '🎵 موسيقى', url: 'https://iptv-org.github.io/iptv/categories/music.m3u' },
   { id: 'freetv', name: '🌍 Free-TV', url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8' },
-  { id: 'all', name: '🌐 كل العالم (+10,000)', url: 'https://iptv-org.github.io/iptv/index.m3u' }
+  { id: 'all', name: '🌐 كل العالم', url: 'https://iptv-org.github.io/iptv/index.m3u' }
 ];
 
-function saveDeadUrls() { saveCache('dead_urls', deadUrls.slice(-2500)); const rb = document.getElementById('restoreDeadBtn'); if (rb) rb.classList.toggle('hidden', deadUrls.length === 0); }
+function saveDeadUrls() { saveCache('dead_urls', deadUrls.slice(-2500)); }
 function markUserChannelDead(url) { if (!url) return; if (!deadUrls.includes(url)) { deadUrls.push(url); saveDeadUrls(); } renderUserIptv(); if (window.renderPlayerStrip && !document.getElementById('playerModal').classList.contains('hidden')) renderPlayerStrip(); }
-function clearUserDeadUrls() { deadUrls = []; checkedOkUrls.clear(); saveDeadUrls(); const st = document.getElementById('userIptvStatus'); if (st) { st.classList.remove('hidden'); st.innerText = '✅ تمت استعادة جميع القنوات المخفية.'; } renderUserIptv(); }
+function clearUserDeadUrls() { deadUrls = []; checkedOkUrls.clear(); saveDeadUrls(); renderUserIptv(); }
 function rebuildImportedIptv() { clearTimeout(rebuildIptvTimer); rebuildIptvTimer = setTimeout(() => { iptvImported = [].concat(iptvShards[0], iptvShards[1], iptvShards[2], iptvShards[3], iptvShards[4]); saveCache('iptvI', iptvImported); renderUserIptv(); renderMedia(); }, 200); }
 function setUserIptvGroup(idx) { iptvMaxShow = 300; userIptvGroup = userIptvGroupsArr[idx] || tr('all'); renderUserIptv(); scheduleAutoCheck(); }
 
@@ -38,7 +38,11 @@ function parseUserM3uText(text) {
     l = l.trim(); if (!l) continue;
     if (l.startsWith('#EXTGRP:')) grpCur = l.slice(8).trim() || 'M3U';
     else if (l.startsWith('#EXTINF:')) cur = { kind: 'قنوات', name: l.split(',').slice(1).join(',').trim() || 'CH', group: (l.match(/group-title=["']([^"']*)["']/i) || [])[1] || grpCur, logo: (l.match(/tvg-logo=["']([^"']*)["']/i) || [])[1] || '' };
-    else if (/^(https?|rtmp|rtsp|mms):\/\//i.test(l)) { const grp = cur ? cur.group : grpCur; const kd = /movie|vod|film|أفلام/i.test(grp + ' ' + l) ? 'أفلام' : (/series|مسلسل/i.test(grp + ' ' + l) ? 'مسلسلات' : 'قنوات'); list.push({ kind: kd, name: cur ? cur.name : 'CH', group: grp, logo: cur ? cur.logo : '', url: l }); cur = null; }
+    else if (/^(https?|rtmp|rtsp|mms):\/\//i.test(l)) {
+      const grp = cur ? cur.group : grpCur, full = (grp + ' ' + (cur ? cur.name : '') + ' ' + l);
+      const kd = /kids|cartoon|anime|animation|أطفال|اطفال|رسوم|كارتون|انمي|أنمي/i.test(full) ? 'رسوم متحركة' : (/movie|vod|film|أفلام/i.test(full) ? 'أفلام' : (/series|مسلسل/i.test(full) ? 'مسلسلات' : 'قنوات'));
+      list.push({ kind: kd, name: cur ? cur.name : 'CH', group: grp, logo: cur ? cur.logo : '', url: l }); cur = null;
+    }
   }
   return list;
 }
@@ -53,14 +57,14 @@ async function smartFetchUserText(u) {
 function buildUserPresetBar() { const bar = document.getElementById('iptvPresetBar'); if (!bar || bar.children.length) return; bar.innerHTML = IPTV_PRESETS.map(p => '<button onclick="loadUserIptvPreset(\'' + p.id + '\')" class="bg-[#090d1a] hover:bg-purple-700 text-blue-200 border border-blue-800/70 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap">' + p.name + '</button>').join(''); }
 async function loadUserIptvPreset(id) {
   const p = IPTV_PRESETS.find(x => x.id === id); if (!p) return;
-  const st = document.getElementById('userIptvStatus'); if (st) { st.classList.remove('hidden'); st.innerText = "⏳ جاري تحميل سيرفر " + p.name + "..."; }
+  const st = document.getElementById('userIptvStatus'); if (st) { st.classList.remove('hidden'); st.innerText = "⏳ جاري التحميل..."; }
   try {
     const list = parseUserM3uText(await smartFetchUserText(p.url));
-    if (!list.length) { if (st) st.innerText = "⚠️ السيرفر فارغ حالياً."; return; }
+    if (!list.length) { if (st) st.classList.add('hidden'); return; }
     iptvPresetList = list; saveCache('iptvP', list); iptvMaxShow = 300; userIptvGroup = tr('all'); renderUserIptv(); renderMedia();
-    if (st) st.innerText = "✅ تم تحميل " + list.length + " قناة من " + p.name;
+    if (st) st.classList.add('hidden');
     scheduleAutoCheck();
-  } catch (e) { if (st) st.innerText = "❌ تعذر الاتصال بالسيرفر، تأكد من الإنترنت."; }
+  } catch (e) { if (st) { st.innerText = "❌ تعذر الاتصال بالسيرفر، تأكد من الإنترنت."; setTimeout(() => st.classList.add('hidden'), 2500); } }
 }
 function showMoreIptv() { iptvMaxShow += 300; renderUserIptv(); scheduleAutoCheck(); }
 
@@ -100,30 +104,39 @@ async function runAutoIptvCheck() {
       const batch = targets.slice(i, i + 4), res = await Promise.all(batch.map(ch => checkOneChannelUrl(ch.url)));
       batch.forEach((ch, idx) => { if (res[idx]) checkedOkUrls.add(ch.url); else if (!deadUrls.includes(ch.url)) { deadUrls.push(ch.url); removed++; } });
     }
-    if (removed > 0) { saveDeadUrls(); renderUserIptv(); const st = document.getElementById('userIptvStatus'); if (st) { st.classList.remove('hidden'); st.innerText = '🧹 تم فحص القنوات وإخفاء ' + removed + ' قناة غير شغالة تلقائياً.'; } }
+    if (removed > 0) { saveDeadUrls(); renderUserIptv(); }
   } catch (e) {}
   autoCheckRunning = false;
 }
 function scheduleAutoCheck() { clearTimeout(autoCheckTimer); autoCheckTimer = setTimeout(runAutoIptvCheck, 1500); }
 
+function chFallbackBadge(name) {
+  const txt = String(name || 'TV').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 2).toUpperCase() || '📺';
+  return '<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-700 to-blue-800 text-yellow-300 font-extrabold text-sm flex items-center justify-center shadow-inner">' + escapeHtml(txt) + '</div>';
+}
+
 function renderUserIptv() {
   buildUserPresetBar();
-  const rb = document.getElementById('restoreDeadBtn'); if (rb) rb.classList.toggle('hidden', deadUrls.length === 0);
   const rawAll = [...iptvSaved, ...iptvImported, ...iptvPresetList, ...iptvLocal].filter(x => !x.kind || x.kind === 'قنوات');
   const seen = new Set(), all = [];
   for (const ch of rawAll) { if (!ch || !ch.url || deadUrls.includes(ch.url)) continue; const key = (ch.url || '').trim(); if (seen.has(key)) continue; seen.add(key); all.push(ch); }
-  const c = document.getElementById('iptvUserContainer'), mw = document.getElementById('iptvMoreWrap'), badge = document.getElementById('iptvCountBadge');
+  const c = document.getElementById('iptvUserContainer'), mw = document.getElementById('iptvMoreWrap');
   if (!c) return;
-  if (!all.length) { document.getElementById('userIptvGroups').innerHTML = ''; if (mw) mw.classList.add('hidden'); if (badge) badge.innerText = '0 📺'; c.className = 'text-center py-8 text-blue-300 text-xs col-span-full'; c.innerHTML = 'اختر سيرفراً من الأعلى.'; return; }
+  if (!all.length) { document.getElementById('userIptvGroups').innerHTML = ''; if (mw) mw.classList.add('hidden'); c.className = 'text-center py-8 text-blue-300 text-xs col-span-full'; c.innerHTML = 'اختر سيرفراً من الأعلى.'; return; }
   const cleanGrp = g => (!g || g.toUpperCase() === 'IPTV') ? tr('ch') : g;
   userIptvGroupsArr = [tr('all'), ...new Set(all.map(x => cleanGrp(x.group)))].slice(0, 60);
   if (!userIptvGroupsArr.includes(userIptvGroup)) userIptvGroup = tr('all');
   document.getElementById('userIptvGroups').innerHTML = userIptvGroupsArr.map((g, idx) => '<button onclick="setUserIptvGroup(' + idx + ')" class="' + (userIptvGroup === g ? 'bg-yellow-400 text-black' : 'bg-[#121833] text-blue-200 border border-blue-800/60') + ' px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap">' + escapeHtml(g) + '</button>').join('');
   const q = (document.getElementById('iptvUserSearch').value || '').toLowerCase();
   renderedUserIptv = all.filter((x, idx) => { const g = cleanGrp(x.group), num = String(idx + 1).padStart(3, '0'); return (userIptvGroup === tr('all') || g === userIptvGroup) && ((x.name || '').toLowerCase().includes(q) || g.toLowerCase().includes(q) || num.includes(q)); });
-  if (badge) badge.innerText = renderedUserIptv.length + ' 📺';
   c.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5';
-  c.innerHTML = renderedUserIptv.slice(0, iptvMaxShow).map((ch, i) => '<button onclick="openIptvUser(' + i + ')" class="bg-white rounded-2xl border-2 border-red-600 p-2 aspect-square flex flex-col items-center justify-between text-center shadow"><div class="w-full flex-1 flex items-center justify-center overflow-hidden">' + (ch.logo ? '<img loading="lazy" src="' + escapeHtml(ch.logo) + '" onerror="this.style.display=\'none\'" class="max-h-14 max-w-full object-contain">' : '<span class="text-2xl">📺</span>') + '</div><p class="text-[10px] font-bold text-gray-900 truncate w-full mt-1">' + escapeHtml(ch.name) + '</p></button>').join('');
+  c.innerHTML = renderedUserIptv.slice(0, iptvMaxShow).map((ch, i) => {
+    const fb = chFallbackBadge(ch.name);
+    const imgHtml = ch.logo
+      ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(ch.logo)) + '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" class="max-h-14 max-w-full object-contain">' + fb.replace('<div ', '<div style="display:none" ')
+      : fb;
+    return '<button onclick="openIptvUser(' + i + ')" class="bg-[#121833] rounded-2xl border-2 border-red-600 p-2 aspect-square flex flex-col items-center justify-between text-center shadow"><div class="w-full flex-1 flex items-center justify-center overflow-hidden bg-white/95 rounded-xl p-1">' + imgHtml + '</div><p class="text-[10px] font-bold text-white truncate w-full mt-1.5">' + escapeHtml(ch.name) + '</p></button>';
+  }).join('');
   if (mw) mw.classList.toggle('hidden', renderedUserIptv.length <= iptvMaxShow);
 }
 
@@ -132,9 +145,9 @@ function renderMatches() {
   if (!matchesList.length) { c.innerHTML = '<div class="card-d text-center py-6 text-blue-300 text-xs col-span-full">...</div>'; return; }
   c.innerHTML = matchesList.map(m => {
     const b = m.status === 'مباشر الآن' ? 'bg-red-600 text-white animate-pulse' : (m.status === 'انتهى' || m.status === 'انتهت' ? 'bg-gray-700 text-gray-300' : 'bg-amber-500/20 text-amber-300');
-    const poster = m.image ? '<img loading="lazy" src="' + escapeHtml(safeUrl(m.image)) + '" onerror="this.style.display=\'none\'" class="w-full max-h-44 object-cover rounded-xl bg-black">' : '';
-    const logo1 = m.team1Logo ? '<img loading="lazy" src="' + escapeHtml(safeUrl(m.team1Logo)) + '" onerror="this.style.display=\'none\'" class="w-12 h-12 mx-auto rounded-full object-contain bg-white p-1 mb-1 shadow">' : '';
-    const logo2 = m.team2Logo ? '<img loading="lazy" src="' + escapeHtml(safeUrl(m.team2Logo)) + '" onerror="this.style.display=\'none\'" class="w-12 h-12 mx-auto rounded-full object-contain bg-white p-1 mb-1 shadow">' : '';
+    const poster = m.image ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(m.image)) + '" onerror="this.style.display=\'none\'" class="w-full max-h-44 object-cover rounded-xl bg-black">' : '';
+    const logo1 = m.team1Logo ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(m.team1Logo)) + '" onerror="this.style.display=\'none\'" class="w-12 h-12 mx-auto rounded-full object-contain bg-white p-1 mb-1 shadow">' : '';
+    const logo2 = m.team2Logo ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(m.team2Logo)) + '" onerror="this.style.display=\'none\'" class="w-12 h-12 mx-auto rounded-full object-contain bg-white p-1 mb-1 shadow">' : '';
     const btns = m.link ? '<div class="grid grid-cols-4 gap-2 pt-1"><button onclick="openMatchPlayer(\'' + m.id + '\')" class="col-span-3 bg-red-600 text-white text-xs font-bold py-2.5 rounded-xl">▶️ ' + tr('int') + '</button><button onclick="castMatchToTv(\'' + m.id + '\')" class="col-span-1 bg-blue-600 text-white text-xs font-bold py-2.5 rounded-xl" title="مشاركة مع التلفاز">📺</button></div>' : '';
     return '<div class="card-d p-4 shadow space-y-2.5">' + poster + '<div class="flex justify-between items-center text-[11px]"><span class="text-blue-300 font-bold">🏆 ' + escapeHtml(m.league || '') + '</span><span class="px-2.5 py-0.5 rounded-full font-bold ' + b + '">' + escapeHtml(m.status) + '</span></div><div class="flex items-center justify-between text-center gap-2 py-1"><div class="flex-1 font-bold text-sm text-white">' + logo1 + '<span>' + escapeHtml(m.team1) + '</span></div><div class="bg-blue-900/80 text-yellow-300 font-extrabold text-xs px-3 py-1 rounded-lg border border-blue-700 shrink-0">🕒 ' + escapeHtml(m.matchTime) + '</div><div class="flex-1 font-bold text-sm text-white">' + logo2 + '<span>' + escapeHtml(m.team2) + '</span></div></div>' + btns + '</div>';
   }).join('');
@@ -146,13 +159,17 @@ function renderMatches() {
 
 function renderMedia() {
   const c = document.getElementById('mediaContainer'); if (!c) return;
-  const iptvVod = [...iptvSaved, ...iptvImported, ...iptvPresetList, ...iptvLocal].filter(x => x.kind === 'أفلام' || x.kind === 'مسلسلات').map(x => ({ mediaType: x.kind, title: x.name, image: x.logo, link: x.url, description: x.group || '', fromIptv: true }));
+  const iptvVod = [...iptvSaved, ...iptvImported, ...iptvPresetList, ...iptvLocal].filter(x => x.kind === 'أفلام' || x.kind === 'مسلسلات' || x.kind === 'رسوم متحركة').map(x => ({ mediaType: x.kind, title: x.name, image: x.logo, link: x.url, description: x.group || '', audioTracks: x.audioTracks || '', fromIptv: true }));
   const allMedia = [...mediaList, ...iptvVod], q = (document.getElementById('mediaSearch').value || '').toLowerCase();
   renderedMedia = allMedia.filter(m => (currentMediaType === 'الكل' || m.mediaType === currentMediaType) && ((m.title || '').toLowerCase().includes(q) || (m.description || '').toLowerCase().includes(q)));
   if (!renderedMedia.length) { c.innerHTML = '<div class="card-d text-center py-10 text-blue-300 text-sm p-6 col-span-full">...</div>'; return; }
   c.innerHTML = renderedMedia.slice(0, 200).map((m, i) => {
-    const ic = m.mediaType === 'قنوات' ? '📡' : (m.mediaType === 'مسلسلات' ? '📺' : '🎬'), lbl = m.mediaType === 'قنوات' ? tr('ch') : (m.mediaType === 'مسلسلات' ? tr('ser') : tr('mov'));
-    const pic = m.image ? '<img loading="lazy" src="' + escapeHtml(m.image) + '" onerror="this.style.display=\'none\'" class="w-full aspect-square object-cover bg-black">' : '<div class="w-full aspect-square bg-[#1a224d] flex items-center justify-center text-4xl">' + ic + '</div>';
+    const ic = m.mediaType === 'رسوم متحركة' ? '🧸' : (m.mediaType === 'مسلسلات' ? '📺' : (m.mediaType === 'قنوات' ? '📡' : '🎬'));
+    const lbl = m.mediaType === 'رسوم متحركة' ? tr('ani') : (m.mediaType === 'مسلسلات' ? tr('ser') : (m.mediaType === 'قنوات' ? tr('ch') : tr('mov')));
+    const fbDiv = '<div class="w-full aspect-square bg-gradient-to-br from-[#1b2452] to-[#0f1535] flex items-center justify-center text-4xl">' + ic + '</div>';
+    const pic = m.image
+      ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(m.image)) + '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" class="w-full aspect-square object-cover bg-[#0f1535]">' + fbDiv.replace('<div ', '<div style="display:none" ')
+      : fbDiv;
     return '<article onclick="openMediaIdx(' + i + ')" class="cursor-pointer card-d overflow-hidden shadow flex flex-col justify-between">' + pic + '<div class="p-2.5 space-y-1"><span class="inline-block bg-purple-900 text-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">' + ic + ' ' + lbl + '</span><h3 class="font-bold text-xs text-white truncate">' + escapeHtml(m.title) + '</h3></div></article>';
   }).join('');
 }
@@ -161,7 +178,7 @@ function renderAffiliates() {
   const c = document.getElementById('affiliateContainer'); if (!c) return;
   if (!affList.length) { c.innerHTML = '<div class="card-d text-center py-10 text-blue-300 text-sm p-6 col-span-full">...</div>'; return; }
   c.innerHTML = affList.map(a => {
-    const pic = a.image ? '<img loading="lazy" src="' + escapeHtml(a.image) + '" onerror="this.style.display=\'none\'" class="w-full aspect-square object-cover bg-black">' : '';
+    const pic = a.image ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(a.image)) + '" onerror="this.style.display=\'none\'" class="w-full aspect-square object-cover bg-black">' : '';
     const disc = a.discount ? '<span class="bg-red-600 text-white font-bold px-2 py-0.5 rounded-full">' + escapeHtml(a.discount) + '</span>' : '';
     return '<article class="card-d overflow-hidden shadow border-amber-500/40 flex flex-col justify-between">' + pic + '<div class="p-4 space-y-2"><div class="flex justify-between items-center text-[11px]"><span class="bg-amber-500/20 text-amber-300 font-bold px-2.5 py-0.5 rounded-full">🏷️ ' + escapeHtml(a.store || '') + '</span>' + disc + '</div><h3 class="font-bold text-base text-white">' + escapeHtml(a.title) + '</h3><p class="text-yellow-300 font-extrabold text-sm">' + escapeHtml(a.price) + '</p><a href="' + escapeHtml(safeUrl(a.link)) + '" target="_blank" rel="noopener sponsored" class="block w-full text-center bg-orange-500 text-white text-xs font-bold py-2.5 rounded-xl shadow">🛒 ' + tr('buy') + '</a></div></article>';
   }).join('');
@@ -200,7 +217,8 @@ function renderRadio() {
   renderedRadio = all.filter(x => (radioGroup === tr('all') || (x.group || 'راديو') === radioGroup) && ((x.name || '').toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q)));
   c.innerHTML = renderedRadio.slice(0, 120).map((r, i) => {
     const act = i === activeRadioIdx && isRadioPlaying;
-    const img = r.logo ? '<img loading="lazy" src="' + escapeHtml(r.logo) + '" onerror="this.style.display=\'none\'" class="w-12 h-12 rounded-xl object-cover bg-white shrink-0">' : '<div class="w-12 h-12 rounded-xl bg-purple-900/60 flex items-center justify-center text-2xl shrink-0">📻</div>';
+    const fb = '<div class="w-12 h-12 rounded-xl bg-purple-900/60 flex items-center justify-center text-2xl shrink-0">📻</div>';
+    const img = r.logo ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safeUrl(r.logo)) + '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" class="w-12 h-12 rounded-xl object-cover bg-white shrink-0">' + fb.replace('<div ', '<div style="display:none" ') : fb;
     return '<button onclick="playRadioIdx(' + i + ')" class="card-d p-2.5 flex items-center gap-2.5 text-right ' + (act ? 'border-yellow-400 bg-purple-950/60' : '') + '">' + img + '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white truncate">' + escapeHtml(r.name) + '</p><p class="text-[10px] text-blue-300 truncate">' + escapeHtml(r.group || 'راديو') + '</p></div><span class="text-sm shrink-0">' + (act ? '🔊' : '▶️') + '</span></button>';
   }).join('');
 }
